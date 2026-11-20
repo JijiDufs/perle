@@ -97,6 +97,8 @@ public struct PlayerState: Codable, Sendable, Equatable {
     public var jewelCards: [JewelCard]
     /// Partie d'avant les écrins (1.1 à 1.3) : écrins des niveaux déjà franchis, annoncés en une fenêtre.
     public var ecrinCatchUp: Int?
+    /// Lettres de Rose lues (identifiants, dans l'ordre de lecture) : chacune restaure un élément de la Maison.
+    public var chaptersRead: [String]
 
     /// Nouvelle partie : stock plein, skin de départ, première huître (celle du tutoriel) déjà posée.
     public static func new(_ rng: Rng, _ tuning: Tuning, now: Double, catalog: Catalog = .shared) -> PlayerState {
@@ -108,7 +110,7 @@ public struct PlayerState: Codable, Sendable, Equatable {
             ownedSkins: starters, equippedSkin: starters.first ?? "", missions: nil, noCrackStreak: 0, adRewards: nil,
             login: .initial, stolenCard: nil, reputation: 0, rewardedLevel: 1, levelUp: nil,
             stats: PlayerStats(), achievements: [], unseenAchievements: [], achievementCatchUp: nil, title: nil,
-            ecrins: 0, currentEcrin: nil, jewelDraw: .initial, jewelCards: [], ecrinCatchUp: nil
+            ecrins: 0, currentEcrin: nil, jewelDraw: .initial, jewelCards: [], ecrinCatchUp: nil, chaptersRead: []
         )
     }
 
@@ -474,6 +476,7 @@ extension PlayerState {
         case reputation, rewardedLevel, levelUp
         case stats, achievements, unseenAchievements, achievementCatchUp, title
         case ecrins, currentEcrin, jewelDraw, jewelCards, ecrinCatchUp
+        case chaptersRead
     }
 
     /// Les anciennes sauvegardes (sans poussière, stock ni skins) se chargent avec des valeurs de départ.
@@ -514,6 +517,8 @@ extension PlayerState {
         jewelDraw = try container.decodeIfPresent(JewelDrawState.self, forKey: .jewelDraw) ?? .initial
         jewelCards = try container.decodeIfPresent([JewelCard].self, forKey: .jewelCards) ?? []
         ecrinCatchUp = try container.decodeIfPresent(Int.self, forKey: .ecrinCatchUp)
+        // Partie d'avant la Maison : aucune lettre lue ; celles de son niveau l'attendent (pastille, pas de fenêtre).
+        chaptersRead = try container.decodeIfPresent([String].self, forKey: .chaptersRead) ?? []
         if let reputation = try container.decodeIfPresent(Int.self, forKey: .reputation) {
             self.reputation = reputation
         } else {

@@ -3,6 +3,35 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-11-20 (Maison de Rose, temps 2 : l'onglet et les lettres) · Jules · Claude Code · branche `claude/ios-maison-de-rose-6d27d9`
+
+**Fait**
+- Jules a validé la maison (« je la trouve canon ») et demandé de **pouvoir l'agrandir au toucher**, chaque pièce devant plus tard ouvrir ses mini-jeux.
+- **Règles portées** (`PearlCore/House.swift`, miroir de `src/core/house.ts`) : lettres arrivées selon le niveau, une fois le tutoriel fini ; lire une lettre la marque lue, restaure son élément et rapporte sa récompense une seule fois (`readChapter`) ; étape de la maison = rang (`houseStage`). Nouveau champ de sauvegarde `chaptersRead`.
+- **Données exportées** (`npm run ios:export`) : `chapters` (lettres de la webapp **sans les annonces** `teaser`, et les deux lettres qui parlaient de l'atelier réécrites : `APP_HOUSE.letterParagraphs`, carnet et établi), `economy.house.letterRewardDust`. Parité : lettres arrivées et étape pour 18 niveaux (`parity.json`, `house`).
+- **Récompense d'une lettre (proposition)** : **10 ✦** (la webapp en donne 20) + **20 de réputation** (comme la webapp, `chapterRewardReputation`). Les 7 lettres = 70 ✦ en tout (un tiers d'écrin), une seule fois.
+- **Textes anglais** des 7 lettres dans `catalogEnglish.ts` (`chapters`) ; un test vérifie qu'aucune lettre (FR ou EN) ne parle de l'atelier.
+- **Onglet Maison** (4e, entre Écrins et Collection), absent pendant le tutoriel, **pastille = lettres à lire**. Écran `Features/HouseView.swift` : la maison 3D en haut, les lettres de Rose en bas (à lire d'abord), « Prochaine lettre au niveau N » (pas après la 7e). **Toucher une pièce s'en approche** (caméra qui glisse, `House3DScene.update(focus:)`), avec son nom, son état et ses lettres ; « La Maison » pour revenir ; glisser le doigt fait tourner la maison (± 32°). La lettre s'ouvre sur papier (`LetterView`) ; la première lecture restaure l'élément et affiche la récompense, puis en refermant on s'approche de la pièce rallumée. La plus belle perle de la collection est dans la vitrine (sa couleur).
+- **Fête de niveau** : « Une lettre de Rose t'attend à la Maison » (ou « N lettres ») et, sans écrin à ouvrir, un bouton « Lire à la Maison ».
+- **Parties d'avant la Maison** : rien à migrer, les lettres de leur niveau sont là tout de suite (pastille), sans aucune fenêtre (test `unePartie12SeChargeSansRienPerdreAvecSesLettres`). Une partie 1.0 voit le rappel dans sa fête rétroactive.
+- Une lettre n'arrive qu'avec la carte qui la fait gagner : la pastille suit le niveau de l'anneau (sinon elle trahirait la rareté pendant le suspense).
+- VoiceOver : la maison dessinée est cachée, chaque pièce s'ouvre par une action (« S'approcher : la boutique »…), les lettres sont des boutons. Dynamic Type : le panneau des lettres défile. « Réduire les animations » : décor fixe, la caméra saute à la pièce. Duo ouvert : maison à gauche du pli, lettres à droite ; en paysage, maison au-dessus du pli.
+- Noms des pièces sans le mot « atelier » (« L'établi »), ni le nom d'étape de la webapp « L'atelier de fortune » (« La maison du perlier »).
+- Rendus Mac refaits (cadrage légèrement changé) + 3 vues zoomées dans `docs/maison/` (boutique, établi endormi, bureau).
+- Tests : `swift test` (101), `npm test` (177), `npm run build` verts ; l'app se construit (Xcode 27.2).
+
+**Reste à faire**
+- Avis de Jules et Mathys : montants (10 ✦ + 20 de réputation), textes réécrits du carnet et de l'établi, la 7e lettre qui finit sur « attends ma prochaine lettre » (pas de suite dans l'app pour l'instant).
+- Mini-jeux des pièces (idée de Jules) : chaque pièce zoomée est l'endroit naturel où les ouvrir (l'établi → l'Atelier, le bureau → l'expertise…), **seulement quand ils existent** (règle Apple 2.1 : pas de bouton mort).
+- Vraie photo de la carte en vitrine (aujourd'hui une perle de sa couleur).
+- Traduction anglaise des lettres à faire relire par un anglophone (feuille de route §4).
+- Version, build, « Nouveautés », graphify : à l'envoi.
+
+**Fragile**
+- Voir la ligne « Simulateur » ci-dessous pour ce qui a été essayé ou non.
+- Deux scènes RealityKit vivent en même temps (Écrins et Maison) quand on a visité les deux onglets : mémoire à surveiller sur un vieil iPhone.
+
+---
 ## 2026-11-20 (Maison de Rose, temps 1 : la maison) · Jules · Claude Code · branche `claude/ios-maison-de-rose-6d27d9`
 
 **Fait**

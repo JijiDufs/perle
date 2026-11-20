@@ -59,6 +59,13 @@ struct RootView: View {
                 }
                 .badge(game.ecrinsToOpen)
             }
+            // La Maison de Rose, après le tutoriel ; la pastille compte les lettres à lire.
+            if game.houseUnlocked {
+                Tab("Maison", systemImage: "house.fill", value: GameModel.Tab.house) {
+                    HouseView()
+                }
+                .badge(game.lettersToRead)
+            }
             Tab("Collection", systemImage: "square.grid.2x2.fill", value: GameModel.Tab.collection) {
                 CollectionView()
             }
@@ -90,9 +97,10 @@ struct RootView: View {
         // attend la première pub (marée basse, boutique) : il ne coupe plus la première huître (audit P0-7).
         .task {
             #if DEBUG
-            // Captures App Store (`-StartTab ecrins | collection | shop`) : l'app s'ouvre sur cet onglet.
+            // Captures App Store (`-StartTab ecrins | house | collection | shop`) : l'app s'ouvre sur cet onglet.
             switch UserDefaults.standard.string(forKey: "StartTab") {
             case "ecrins": game.tab = .ecrins
+            case "house": game.tab = .house
             case "collection": game.tab = .collection
             case "shop": game.tab = .shop
             default: break

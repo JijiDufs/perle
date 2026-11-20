@@ -1102,6 +1102,95 @@
       "level": 50
     }
   ],
+  "chapters": [
+    {
+      "id": "cle",
+      "number": 1,
+      "title": "La clé sous le coquillage",
+      "level": 1,
+      "restores": "door",
+      "restoresLabel": "La porte",
+      "paragraphs": [
+        "Mon petit,",
+        "Si tu lis ceci, c’est que le notaire t’a remis la clé, et que tu as déjà ouvert tes premières huîtres. Je le savais : on a ça dans le sang.",
+        "La Maison n’est plus qu’une cabane qui grince au bout du ponton. Ne te fie pas aux planches. Autrefois, on venait de loin pour nos perles.",
+        "Pousse la porte. Le reste viendra."
+      ]
+    },
+    {
+      "id": "lanterne",
+      "number": 2,
+      "title": "La lanterne",
+      "level": 3,
+      "restores": "lantern",
+      "restoresLabel": "La lanterne",
+      "paragraphs": [
+        "La lanterne au-dessus de la porte, c’est ton grand-père qui l’a accrochée, le soir où j’ai trouvé ma première perle noire. Il disait qu’une Maison éteinte, c’est une Maison qu’on oublie.",
+        "Rallume-la. Les pêcheurs du port verront qu’il y a de nouveau quelqu’un."
+      ]
+    },
+    {
+      "id": "enseigne",
+      "number": 3,
+      "title": "L’enseigne",
+      "level": 4,
+      "restores": "sign",
+      "restoresLabel": "L’enseigne",
+      "paragraphs": [
+        "Sous la poussière, l’enseigne dit encore « Maison Rose, perles fines ». J’ai toujours trouvé ça un peu prétentieux pour une cabane. Ta mère disait que c’était justement le but.",
+        "Repeins-la. Un jour, elle sera vraie."
+      ]
+    },
+    {
+      "id": "carnet",
+      "number": 4,
+      "title": "Le carnet aux pages arrachées",
+      "level": 5,
+      "restores": "notebook",
+      "restoresLabel": "La fenêtre et le carnet",
+      "paragraphs": [
+        "Dans le tiroir de gauche, il y a mon carnet. Mes colliers, mes montages, mes petits secrets. Il manque des pages : j’en ai donné, j’en ai perdu, et une ou deux… je préfère ne pas en parler.",
+        "Pose-le sur mon bureau, près de la fenêtre, et lis-le quand la marée est basse. Tu verras que ta grand-mère n’a pas toujours été sage."
+      ]
+    },
+    {
+      "id": "etabli",
+      "number": 5,
+      "title": "L’établi",
+      "level": 6,
+      "restores": "workbench",
+      "restoresLabel": "L’établi",
+      "paragraphs": [
+        "Te voilà perlier. Je suis fière de toi.",
+        "L’établi est sous la bâche, au fond. Les outils ont rouillé, mais une pince, ça se dérouille. Accroche-les au mur, comme ton grand-père : une Maison où les outils brillent est une Maison qui travaille."
+      ]
+    },
+    {
+      "id": "vitrine",
+      "number": 6,
+      "title": "La vitrine",
+      "level": 8,
+      "restores": "vitrine",
+      "restoresLabel": "La vitrine, avec ta plus belle pièce",
+      "paragraphs": [
+        "Une Maison de perles sans vitrine, c’est un coffre fermé.",
+        "Nettoie le carreau, poses-y ta plus belle pièce, et regarde les passants ralentir. Ils ne s’arrêteront pas tout de suite. Mais ils ralentiront."
+      ]
+    },
+    {
+      "id": "tiroir",
+      "number": 7,
+      "title": "Ce qui dort au fond du tiroir",
+      "level": 10,
+      "restores": "box",
+      "restoresLabel": "Une boîte qui n’aurait pas dû briller",
+      "paragraphs": [
+        "Il y a une chose que je ne t’ai pas dite.",
+        "Au fond du dernier tiroir, il y a une boîte que je n’ai jamais ouverte. Ma mère non plus. Elle était là avant nous.",
+        "Si un jour une perle te paraît trop sombre, trop lourde, et qu’elle chauffe un peu la paume… ne la vends pas. Garde-la près de la boîte. Et attends ma prochaine lettre."
+      ]
+    }
+  ],
   "economy": {
     "oysterDustPrice": 20,
     "goldCoinDust": 5,
@@ -1718,6 +1807,9 @@
       "oysterEvery": 12,
       "rankEcrins": 1,
       "dustPrice": 200
+    },
+    "house": {
+      "letterRewardDust": 10
     }
   },
   "jewels": {
@@ -2893,6 +2985,67 @@
       "joaillier": "Jeweller",
       "maitre": "Master jeweller",
       "maison": "High jewellery house"
+    },
+    "chapters": {
+      "cle": {
+        "title": "The key under the shell",
+        "restoresLabel": "The door",
+        "paragraphs": [
+          "My dear,",
+          "If you are reading this, the notary has given you the key, and you have already opened your first oysters. I knew it: it runs in the family.",
+          "The House is nothing but a creaking shack at the end of the pier now. Don’t trust the planks. Once upon a time, people came from far away for our pearls.",
+          "Push the door open. The rest will follow."
+        ]
+      },
+      "lanterne": {
+        "title": "The lantern",
+        "restoresLabel": "The lantern",
+        "paragraphs": [
+          "The lantern above the door was hung by your grandfather, the night I found my first black pearl. He used to say that a dark House is a forgotten House.",
+          "Light it again. The fishermen in the harbour will see that someone is home."
+        ]
+      },
+      "enseigne": {
+        "title": "The sign",
+        "restoresLabel": "The sign",
+        "paragraphs": [
+          "Under the dust, the sign still reads “Maison Rose, fine pearls”. I always found it a little grand for a shack. Your mother said that was exactly the point.",
+          "Repaint it. One day, it will be true."
+        ]
+      },
+      "carnet": {
+        "title": "The notebook with torn pages",
+        "restoresLabel": "The window and the notebook",
+        "paragraphs": [
+          "In the left-hand drawer, you will find my notebook. My necklaces, my settings, my little secrets. Some pages are missing: I gave some away, I lost some, and one or two… I would rather not talk about.",
+          "Put it on my desk, by the window, and read it when the tide is low. You will see that your grandmother was not always well behaved."
+        ]
+      },
+      "etabli": {
+        "title": "The workbench",
+        "restoresLabel": "The workbench",
+        "paragraphs": [
+          "So you are a pearler now. I am proud of you.",
+          "The workbench is under the tarp, at the back. The tools have rusted, but pliers can be cleaned. Hang them on the wall, like your grandfather did: a House where the tools shine is a House at work."
+        ]
+      },
+      "vitrine": {
+        "title": "The display window",
+        "restoresLabel": "The display window, with your finest piece",
+        "paragraphs": [
+          "A pearl House without a display window is a locked chest.",
+          "Clean the glass, set your finest piece in it, and watch the passers-by slow down. They won’t stop straight away. But they will slow down."
+        ]
+      },
+      "tiroir": {
+        "title": "What sleeps at the bottom of the drawer",
+        "restoresLabel": "A box that should not have been shining",
+        "paragraphs": [
+          "There is something I never told you.",
+          "At the bottom of the last drawer, there is a box I never opened. Neither did my mother. It was there before us.",
+          "If one day a pearl seems too dark to you, too heavy, and a little warm in your palm… don’t sell it. Keep it near the box. And wait for my next letter."
+        ]
+      }
     },
     "achievements": {
       "premiere-perle": {

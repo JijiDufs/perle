@@ -63,6 +63,23 @@ struct LevelUpView: View {
 
                     rewards
 
+                    // Une lettre de Rose est arrivée avec ce niveau : elle attend à la Maison.
+                    if game.lettersArrived(in: levelUp) > 0 {
+                        Label {
+                            let letters = game.lettersArrived(in: levelUp)
+                            if letters == 1 {
+                                Text("Une lettre de Rose t’attend à la Maison")
+                            } else {
+                                Text("\(letters) lettres de Rose t’attendent à la Maison")
+                            }
+                        } icon: {
+                            Image(systemName: "envelope.fill").foregroundStyle(Palette.gold)
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+
                     if let next = catalog.nextRank(after: levelUp.to) {
                         Text("Prochain rang : \(next.title), au niveau \(next.level)")
                             .font(.footnote)
@@ -82,6 +99,14 @@ struct LevelUpView: View {
                 }
                 .buttonStyle(PearlButtonStyle())
                 .padding(.top, 4)
+            }
+            if (levelUp.ecrins ?? 0) == 0 && game.lettersArrived(in: levelUp) > 0 {
+                Button {
+                    withAnimation { game.acknowledgeLevelUp(); game.tab = .house }
+                } label: {
+                    Text("Lire à la Maison")
+                }
+                .buttonStyle(GlassButtonStyle())
             }
             Button {
                 withAnimation { game.acknowledgeLevelUp() }

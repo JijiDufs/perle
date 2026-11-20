@@ -1,7 +1,7 @@
 // La Maison de Rose (House3DScene, RealityKit, et son décor 2D HouseBackdropArt) rendue sur le Mac, sans simulateur,
 // dans l'état voulu. La scène 3D est rendue sur fond noir puis sur fond blanc : l'écart donne sa transparence, et on
 // la pose entre le décor et les halos, comme dans l'app (scripts/maison/rendus.sh).
-// usage : maison3d <dossier> <largeur pt> <hauteur pt> <nom>=<étape>:<éléments séparés par des virgules | tout | rien>[:<angle>] …
+// usage : maison3d <dossier> <largeur pt> <hauteur pt> <nom>=<étape>:<éléments séparés par des virgules | tout | rien>[:<angle>[:<pièce>]] …
 //         → <dossier>/<nom>.png (× 2)
 import AppKit
 import PearlCore
@@ -16,6 +16,7 @@ struct Shot {
     var name: String
     var look: HouseLook
     var yaw: Double
+    var focus: House3DScene.Kind?
 }
 
 let shots: [Shot] = args.dropFirst(4).map { spec in
@@ -27,7 +28,7 @@ let shots: [Shot] = args.dropFirst(4).map { spec in
     default: Set(fields[1].split(separator: ",").map { HouseFeature(rawValue: String($0))! })
     }
     return Shot(name: parts[0], look: HouseLook(restored: restored, stage: Int(fields[0])!, showcaseHex: "#e2b04a"),
-                yaw: fields.count > 2 ? Double(fields[2])! : 0)
+                yaw: fields.count > 2 ? Double(fields[2])! : 0, focus: fields.count > 3 ? House3DScene.Kind(rawValue: fields[3])! : nil)
 }
 
 @MainActor func snapshot(_ view: ARView) async -> NSImage? {
@@ -71,7 +72,7 @@ MainActor.assumeIsolated {
     scene.install(in: view)
     Task { @MainActor in
         for shot in shots {
-            scene.update(look: shot.look, yaw: shot.yaw, size: size)
+            scene.update(look: shot.look, yaw: shot.yaw, focus: shot.focus, size: size)
             var sides: [NSImage] = []
             for color in [NSColor.black, .white] {
                 view.environment.background = .color(color)

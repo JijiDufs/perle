@@ -20,6 +20,8 @@ export interface CatalogEnglish {
   consumables: Readonly<Record<string, string>>;
   /** Titres des rangs (src/core/levels.ts). */
   ranks: Readonly<Record<string, string>>;
+  /** Lettres de Rose dans l'app (src/core/house.ts, avec les paragraphes de APP_HOUSE), par identifiant. */
+  chapters: Readonly<Record<string, { title: string; restoresLabel: string; paragraphs: readonly string[] }>>;
   /** Succès de l'app (APP_ACHIEVEMENTS) ; `title` seulement pour ceux qui en donnent un. */
   achievements: Readonly<Record<string, { name: string; description: string; title?: string }>>;
   /** Les bijoux des écrins (src/core/jewels.ts) : mêmes clés, mêmes modèles de noms ({one}, {with}, {of}, {metal}). */
@@ -140,6 +142,67 @@ export const CATALOG_ENGLISH: CatalogEnglish = {
     joaillier: 'Jeweller',
     maitre: 'Master jeweller',
     maison: 'High jewellery house',
+  },
+  chapters: {
+    cle: {
+      title: 'The key under the shell',
+      restoresLabel: 'The door',
+      paragraphs: [
+        'My dear,',
+        'If you are reading this, the notary has given you the key, and you have already opened your first oysters. I knew it: it runs in the family.',
+        'The House is nothing but a creaking shack at the end of the pier now. Don’t trust the planks. Once upon a time, people came from far away for our pearls.',
+        'Push the door open. The rest will follow.',
+      ],
+    },
+    lanterne: {
+      title: 'The lantern',
+      restoresLabel: 'The lantern',
+      paragraphs: [
+        'The lantern above the door was hung by your grandfather, the night I found my first black pearl. He used to say that a dark House is a forgotten House.',
+        'Light it again. The fishermen in the harbour will see that someone is home.',
+      ],
+    },
+    enseigne: {
+      title: 'The sign',
+      restoresLabel: 'The sign',
+      paragraphs: [
+        'Under the dust, the sign still reads “Maison Rose, fine pearls”. I always found it a little grand for a shack. Your mother said that was exactly the point.',
+        'Repaint it. One day, it will be true.',
+      ],
+    },
+    carnet: {
+      title: 'The notebook with torn pages',
+      restoresLabel: 'The window and the notebook',
+      paragraphs: [
+        'In the left-hand drawer, you will find my notebook. My necklaces, my settings, my little secrets. Some pages are missing: I gave some away, I lost some, and one or two… I would rather not talk about.',
+        'Put it on my desk, by the window, and read it when the tide is low. You will see that your grandmother was not always well behaved.',
+      ],
+    },
+    etabli: {
+      title: 'The workbench',
+      restoresLabel: 'The workbench',
+      paragraphs: [
+        'So you are a pearler now. I am proud of you.',
+        'The workbench is under the tarp, at the back. The tools have rusted, but pliers can be cleaned. Hang them on the wall, like your grandfather did: a House where the tools shine is a House at work.',
+      ],
+    },
+    vitrine: {
+      title: 'The display window',
+      restoresLabel: 'The display window, with your finest piece',
+      paragraphs: [
+        'A pearl House without a display window is a locked chest.',
+        'Clean the glass, set your finest piece in it, and watch the passers-by slow down. They won’t stop straight away. But they will slow down.',
+      ],
+    },
+    tiroir: {
+      title: 'What sleeps at the bottom of the drawer',
+      restoresLabel: 'A box that should not have been shining',
+      paragraphs: [
+        'There is something I never told you.',
+        'At the bottom of the last drawer, there is a box I never opened. Neither did my mother. It was there before us.',
+        'If one day a pearl seems too dark to you, too heavy, and a little warm in your palm… don’t sell it. Keep it near the box. And wait for my next letter.',
+      ],
+    },
   },
   achievements: {
     'premiere-perle': { name: 'First pearl', description: 'Find your first pearl.' },

@@ -78,6 +78,8 @@ public struct Tuning: Codable, Sendable, Equatable {
     public var repLustreS: Int
     public var repLustreA: Int
     public var repDiscovery: Int
+    /// Réputation d'une lettre de Rose lue (la Maison).
+    public var chapterRewardReputation: Int
     /// Réputation d'un écrin ouvert, et bonus d'éclat parfait.
     public var repEcrin: Int
     public var repPerfect: Int

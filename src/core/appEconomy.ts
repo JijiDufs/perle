@@ -295,3 +295,25 @@ export const APP_REVIEW = {
   /** Une belle prise : une perle de ce niveau de rareté ou mieux (4 = ★), ou une sorte jamais trouvée. */
   minPearlTier: 4,
 } as const;
+
+/**
+ * La Maison de Rose dans l'app (lot « Maison ») : les lettres de la webapp (src/core/house.ts), débloquées aux mêmes
+ * niveaux, restaurent les mêmes éléments. Chaque lettre lue rapporte une fois la réputation de la webapp
+ * (`chapterRewardReputation`) et un peu de poussière d'or, moitié moins que la webapp (20 ✦) : 7 lettres = 70 ✦ en tout,
+ * un tiers d'écrin. Les deux lettres qui annonçaient l'atelier sont réécrites : l'app n'en a pas (règle Apple 2.1).
+ * **Montants et textes provisoires, à valider avec Mathys.**
+ */
+export const APP_HOUSE = {
+  letterRewardDust: 10,
+  /** Paragraphes de l'app, à la place de ceux de la webapp, pour les lettres qui parlaient de l'atelier. */
+  letterParagraphs: {
+    carnet: [
+      'Dans le tiroir de gauche, il y a mon carnet. Mes colliers, mes montages, mes petits secrets. Il manque des pages : j’en ai donné, j’en ai perdu, et une ou deux… je préfère ne pas en parler.',
+      'Pose-le sur mon bureau, près de la fenêtre, et lis-le quand la marée est basse. Tu verras que ta grand-mère n’a pas toujours été sage.',
+    ],
+    etabli: [
+      'Te voilà perlier. Je suis fière de toi.',
+      'L’établi est sous la bâche, au fond. Les outils ont rouillé, mais une pince, ça se dérouille. Accroche-les au mur, comme ton grand-père : une Maison où les outils brillent est une Maison qui travaille.',
+    ],
+  } as Readonly<Record<string, readonly string[]>>,
+} as const;

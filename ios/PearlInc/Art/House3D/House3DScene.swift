@@ -29,7 +29,18 @@ struct HouseLook: Equatable {
     /// Caméra : hauteur au-dessus de l'horizon, côté (négatif : on voit le mur de gauche, la porte et la lanterne), champ.
     nonisolated static let elevation = 13.0, baseYaw = -27.0, fieldOfView = 40.0
 
-    enum Kind { case boutique, atelier, bureau, grenier, salon, musee }
+    enum Kind: String, CaseIterable { case boutique, atelier, bureau, grenier, salon, musee }
+
+    /// La pièce où se voit chaque élément restauré : la devanture de la boutique (porte, lanterne, enseigne, vitrine),
+    /// l'établi, le bureau de Rose (fenêtre et carnet), le grenier (la boîte).
+    static func room(for feature: HouseFeature) -> Kind {
+        switch feature {
+        case .door, .lantern, .sign, .vitrine: .boutique
+        case .workbench: .atelier
+        case .notebook: .bureau
+        case .box: .grenier
+        }
+    }
 
     struct Room {
         var kind: Kind
@@ -106,6 +117,10 @@ struct HouseLook: Equatable {
     // La caméra, pour projeter les points du monde à l'écran (décor 2D).
     private var eye = SIMD3<Float>(0, 0, 8), right = SIMD3<Float>(1, 0, 0), up = SIMD3<Float>(0, 1, 0), forward = SIMD3<Float>(0, 0, -1)
     private var distance: Float = 8
+    /// Ce que la caméra cadre (la Maison, ou la pièce touchée), lissé d'une image à l'autre pour le zoom.
+    private var frameLo = SIMD3<Float>(repeating: 0), frameHi = SIMD3<Float>(repeating: 0)
+    private var framed = false
+    private var lastFrameAt: Double?
 
     func install(in view: ARView) {
         // Fin de journée : le ciel éclaire doucement de face (ombres), le soleil couchant rase par l'arrière.
@@ -124,29 +139,73 @@ struct HouseLook: Equatable {
         view.environment.lighting.intensityExponent = -1.0
     }
 
-    /// `yaw` : degrés ajoutés au point de vue (le joueur fait tourner la Maison du doigt).
-    func update(look: HouseLook, yaw: Double = 0, size: CGSize) {
+    /// `yaw` : degrés ajoutés au point de vue (le joueur fait tourner la Maison du doigt). `focus` : la pièce dont on
+    /// s'approche (nil : toute la Maison). `area` : où poser la Maison dans l'image (nil : le haut de l'écran).
+    /// `time` (secondes) fait glisser la caméra vers son cadre ; nil = tout de suite (« Réduire les animations »).
+    func update(look: HouseLook, yaw: Double = 0, focus: Kind? = nil, area: CGRect? = nil, size: CGSize, time: Double? = nil) {
         if look != self.look {
             self.look = look
             build(look)
         }
-        let key = "\(look.stage) \(yaw) \(size.width) \(size.height)"
+        let plan = Self.plan(look.stage)
+        let (lo, hi) = Self.bounds(plan, focus: focus)
+        if let time, framed, let last = lastFrameAt {
+            let blend = Float(min(1, max(0, time - last) * 7))
+            frameLo += (lo - frameLo) * blend
+            frameHi += (hi - frameHi) * blend
+            if simd_length(frameLo - lo) + simd_length(frameHi - hi) < 0.002 { frameLo = lo; frameHi = hi }
+        } else {
+            frameLo = lo
+            frameHi = hi
+        }
+        framed = true
+        lastFrameAt = time
+        let area = area ?? Self.defaultArea(size)
+        let key = "\(look.stage) \(yaw) \(size.width) \(size.height) \(area) \(frameLo) \(frameHi)"
         if key != viewKey {
             viewKey = key
-            aim(Self.plan(look.stage), yaw: yaw, size: size)
+            aim(yaw: yaw, size: size, area: area)
         }
+    }
+
+    /// Par défaut, la Maison occupe le haut de l'écran : le bas reçoit les lettres.
+    static func defaultArea(_ size: CGSize) -> CGRect {
+        CGRect(x: 0, y: size.height * 0.04, width: size.width, height: size.height * 0.72)
+    }
+
+    /// Ce qu'il faut voir : la Maison et sa plateforme, ou une pièce et un peu autour.
+    static func bounds(_ plan: Plan, focus: Kind?) -> (SIMD3<Float>, SIMD3<Float>) {
+        if let focus, let room = plan.rooms.first(where: { $0.kind == focus }) {
+            return (SIMD3(room.x - 0.1, room.y - 0.06, -depth), SIMD3(room.x + room.w + 0.1, room.y + room.h + 0.06, 0.12))
+        }
+        return (SIMD3(-0.5, waterY, -depth - 0.1), SIMD3(plan.width + 0.2, plan.roofTop, 0.3))
+    }
+
+    /// La pièce sous le doigt (sa coupe, vue de face), nil ailleurs.
+    func room(at point: CGPoint, size: CGSize) -> Kind? {
+        guard let look else { return nil }
+        let project = projector(size: size)
+        for room in Self.plan(look.stage).rooms {
+            let corners = [SIMD3<Float>(room.x, room.y, 0), SIMD3(room.x + room.w, room.y, 0), SIMD3(room.x + room.w, room.y + room.h, 0),
+                           SIMD3(room.x, room.y + room.h, 0), SIMD3(room.x, room.y + room.h, -Self.depth), SIMD3(room.x, room.y, -Self.depth)]
+            let points = corners.compactMap(project)
+            guard points.count == corners.count else { continue }
+            let path = Path { $0.addLines(points); $0.closeSubpath() }
+            if path.contains(point) { return room.kind }
+        }
+        return nil
     }
 
     // MARK: - Caméra
 
-    private func aim(_ plan: Plan, yaw: Double, size: CGSize) {
+    private func aim(yaw: Double, size: CGSize, area: CGRect) {
         let elevation = Float(Self.elevation * .pi / 180), angle = Float((Self.baseYaw + yaw) * .pi / 180)
         let toCamera = SIMD3<Float>(sin(angle) * cos(elevation), sin(elevation), cos(angle) * cos(elevation))
         forward = -toCamera
         right = simd_normalize(simd_cross([0, 1, 0], toCamera))
         up = simd_cross(toCamera, right)
-        // Ce qui doit tenir dans l'image : la Maison et sa plateforme.
-        let lo = SIMD3<Float>(-0.5, Self.waterY, -Self.depth - 0.1), hi = SIMD3<Float>(plan.width + 0.2, plan.roofTop, 0.3)
+        // Ce qui doit tenir dans `area` : la Maison et sa plateforme, ou la pièce touchée.
+        let lo = frameLo, hi = frameHi
         let center = (lo + hi) / 2
         var halfW: Float = 0, halfH: Float = 0
         for i in 0..<8 {
@@ -154,13 +213,14 @@ struct HouseLook: Equatable {
             halfW = max(halfW, abs(simd_dot(corner, right)))
             halfH = max(halfH, abs(simd_dot(corner, up)))
         }
-        let aspect = Float(size.width / max(1, size.height))
-        // Demi-hauteur visible, en unités du monde : la Maison prend la largeur (portrait) ou la hauteur (paysage).
-        let span = max(halfW / aspect / 0.97, halfH / 0.6)
+        // Demi-hauteur visible de l'écran entier, en unités du monde, pour que le cadre remplisse `area`.
+        let height = Float(max(1, size.height))
+        let span = max(halfW / 0.97 * height / Float(max(1, area.width)), halfH / 0.97 * height / Float(max(1, area.height)))
         let fov = Float(Self.fieldOfView * .pi / 180)
         distance = span / tan(fov / 2)
-        // La Maison un peu au-dessus du milieu : le bas de l'écran reçoit les lettres.
-        let target = center - up * span * 0.1
+        // Le centre du cadre au centre de `area` (unités du monde par point, à la distance du cadre).
+        let perPoint = 2 * span / height
+        let target = center - right * Float(area.midX - size.width / 2) * perPoint + up * Float(area.midY - size.height / 2) * perPoint
         eye = target + toCamera * distance
         camera.camera.fieldOfViewInDegrees = Float(Self.fieldOfView)
         camera.look(at: target, from: eye, relativeTo: nil)
