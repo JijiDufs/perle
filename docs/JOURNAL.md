@@ -3,6 +3,28 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-11-20 (Maison de Rose, temps 1 : la maison) · Jules · Claude Code · branche `claude/ios-maison-de-rose-6d27d9`
+
+**Fait**
+- Lot iOS « La Maison de Rose », **temps 1 seulement : la maison elle-même, à montrer à Jules avant la suite** (onglet, lettres, règles : pas commencés).
+- **La maison est en 3D (RealityKit), comme l'huître et l'écrin**, construite par code dans `ios/PearlInc/Art/House3D/` : `House3DScene` (caméra, outils), `House3DExterior` (ponton, pilotis, murs, toit, enseigne, porte, lanterne, jardinières, guirlande, fanion, tour), `House3DRooms` (boutique, atelier de Rose, bureau, grenier, salon, musée et leurs meubles), `House3DTextures` (bois, tuiles, papiers peints, enseigne, tableaux, dessinés avec `Canvas2D`). Le décor autour (ciel du soir, lagon, reflets, halos, fumée) est en 2D par code (`HouseBackdropArt`), avec la même caméra que la scène. `House3DView` assemble le tout pour l'app (pas encore branchée à un écran).
+- Pourquoi la 3D : une pièce qui se rallume est une vraie lampe qui s'allume et déborde sur le ponton, le rendu est celui du reste de la nouvelle DA, et on peut faire tourner la maison du doigt (`yaw`).
+- Tout se pilote par `HouseLook` (éléments restaurés, étape 0 à 5, couleur de la perle en vitrine) : pièce endormie (pénombre, draps, toiles d'araignée) ou rallumée, porte clouée ou repeinte, lanterne, enseigne passée / « Maison Rose » / « Pearl Inc. », étage, façade repeinte, salon, aile du musée, tour.
+- Point de vue : de trois quarts **depuis la gauche**, pour voir la porte, la lanterne et le ponton (les trois premières lettres se passent dehors). Les meubles sont rangés vers la droite de chaque pièce, la cloison cachant le fond à gauche.
+- `PearlCore/House.swift` : seulement l'énumération `HouseFeature` pour l'instant (le portage de `house.ts` est au temps 2).
+- Rendu sur le Mac, sans simulateur : `sh scripts/maison/rendus.sh` (outil `maison3d` du paquet `scripts/app-store-visuels/vitrine`) → **8 images dans `docs/maison/`** (tout endormi, trois premières lettres, à moitié restaurée, tout restauré, Pearl Inc., aile du musée, haute joaillerie, vue tournée).
+- `swift test` (96 tests) vert ; l'app se construit pour le simulateur avec Xcode 27.2 (`BUILD SUCCEEDED`). Rien n'a changé dans `src/` (`npm test` et `npm run build` non relancés).
+
+**Reste à faire**
+- **Avis de Jules sur la maison**, puis temps 2 : portage de `house.ts`, onglet, lettres FR / EN adaptées (sans annoncer l'Atelier), récompenses en économie lente, parité, Duo, VoiceOver.
+- La plus belle pièce en vitrine n'est qu'une perle de couleur : y mettre la photo de la vraie carte au temps 2.
+
+**Fragile**
+- **Jamais vu sur iPhone ni au simulateur** : seulement rendu sur le Mac. Fluidité à vérifier (≈ 400 petits volumes, jusqu'à 9 lampes à l'étape 5 ; si un iPhone ancien peine, fusionner les volumes ou réduire les lampes).
+- L'ambiance (fin de journée, lagon turquoise) est un choix : une variante de nuit ou de plein jour reste possible, tout est en réglages.
+- `scripts/app-store-visuels/vitrine/Package.swift` : les autres outils excluent `Art/House3D`.
+
+---
 ## 2026-11-19 (écrin suivant bloqué) · Jules · Claude Code · branche `jules/ecrin-suivant`
 
 **Fait**
