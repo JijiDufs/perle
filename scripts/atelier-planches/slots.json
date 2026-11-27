@@ -1,0 +1,150 @@
+{
+ "jumelles": [
+  {
+   "x": 0.2312,
+   "y": 0.4983,
+   "r": 0.1224,
+   "pearl": "rose-ronde"
+  },
+  {
+   "x": 0.6103,
+   "y": 0.4983,
+   "r": 0.1224,
+   "pearl": "rose-ronde"
+  }
+ ],
+ "maree-basse": [
+  {
+   "x": 0.3415,
+   "y": 0.7619,
+   "r": 0.0724,
+   "pearl": "white-ronde"
+  },
+  {
+   "x": 0.4983,
+   "y": 0.7895,
+   "r": 0.0724,
+   "pearl": "white-ronde"
+  },
+  {
+   "x": 0.6551,
+   "y": 0.7619,
+   "r": 0.0724,
+   "pearl": "white-ronde"
+  }
+ ],
+ "baroque": [
+  {
+   "x": 0.4983,
+   "y": 0.3173,
+   "r": 0.1172,
+   "pearl": "baroque-baroque"
+  },
+  {
+   "x": 0.4983,
+   "y": 0.4828,
+   "r": 0.0862,
+   "pearl": "baroque-baroque-lavande"
+  }
+ ],
+ "rivage": [
+  {
+   "x": 0.3001,
+   "y": 0.6291,
+   "r": 0.0379,
+   "pearl": "white-ronde"
+  },
+  {
+   "x": 0.3346,
+   "y": 0.7188,
+   "r": 0.0431,
+   "pearl": "white-ronde"
+  },
+  {
+   "x": 0.3983,
+   "y": 0.8015,
+   "r": 0.0483,
+   "pearl": "white-ronde"
+  },
+  {
+   "x": 0.4897,
+   "y": 0.8359,
+   "r": 0.0534,
+   "pearl": "white-ronde"
+  },
+  {
+   "x": 0.581,
+   "y": 0.8015,
+   "r": 0.0483,
+   "pearl": "white-ronde"
+  },
+  {
+   "x": 0.6448,
+   "y": 0.7188,
+   "r": 0.0431,
+   "pearl": "white-ronde"
+  },
+  {
+   "x": 0.6878,
+   "y": 0.6291,
+   "r": 0.0379,
+   "pearl": "white-ronde"
+  }
+ ],
+ "aube-rosee": [
+  {
+   "x": 0.3259,
+   "y": 0.7061,
+   "r": 0.0483,
+   "pearl": "rose-goutte"
+  },
+  {
+   "x": 0.3983,
+   "y": 0.8121,
+   "r": 0.0569,
+   "pearl": "rose-goutte"
+  },
+  {
+   "x": 0.4897,
+   "y": 0.8616,
+   "r": 0.0672,
+   "pearl": "rose-goutte"
+  },
+  {
+   "x": 0.581,
+   "y": 0.8121,
+   "r": 0.0569,
+   "pearl": "rose-goutte"
+  },
+  {
+   "x": 0.6534,
+   "y": 0.7061,
+   "r": 0.0483,
+   "pearl": "rose-goutte"
+  }
+ ],
+ "nuit-encre": [
+  {
+   "x": 0.4897,
+   "y": 0.5241,
+   "r": 0.1534,
+   "pearl": "black-ronde"
+  }
+ ],
+ "soleil": [
+  {
+   "x": 0.4983,
+   "y": 0.7344,
+   "r": 0.0896,
+   "pearl": "golden-ronde"
+  }
+ ],
+ "soleil-medaille": [
+  {
+   "x": 0.4983,
+   "y": 0.6413,
+   "r": 0.1224,
+   "pearl": "golden-ronde"
+  }
+ ]
+}

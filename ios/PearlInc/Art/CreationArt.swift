@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Les créations de l'atelier : une monture dessinée par code, dans le style des photos de bijoux (métal poli, liseré
-/// clair), et par-dessus les vraies perles utilisées, avec leur photo (forme, reflet, marque, fêlure : `PearlArt`).
+/// Les créations de l'atelier. Chaque recette a sa photo (`CreationPhotos/creation-<recette>.png`, bijoux inventés par
+/// Kling dans le style des écrins, choix de Jules) ; sans photo, on retombe sur le dessin par code : une monture
+/// dessinée et par-dessus les vraies perles utilisées, avec leur photo (`PearlArt`).
 /// Tout tient dans le carré (−1…1)², y vers le bas : à l'appelant de placer et d'agrandir. Aucune règle de jeu.
 enum CreationArt {
     struct Look {
@@ -92,11 +93,28 @@ enum CreationArt {
         }
     }
 
-    /// Dessine la création. `pearls: false` : la monture seule, emplacements vides (sur l'établi, avant le sertissage).
+    /// Photo de la recette, si elle est dans le bundle. `-CreationDrawn` force le dessin par code.
+    nonisolated(unsafe) private static var photos: [String: Image?] = [:]  // lu et écrit seulement en dessinant (fil principal)
+    static func photo(_ recipeId: String) -> Image? {
+        guard !ProcessInfo.processInfo.arguments.contains("-CreationDrawn") else { return nil }
+        if photos[recipeId] == nil {
+            photos[recipeId] = Bundle.main.url(forResource: "creation-" + recipeId, withExtension: "png")
+                .flatMap { UIImage(contentsOfFile: $0.path) }.map { Image(uiImage: $0) }
+        }
+        return photos[recipeId] ?? nil
+    }
+
+    /// Dessine la création. `pearls: false` : avant le sertissage, sur l'établi (la photo du bijou, estompée comme un
+    /// modèle à suivre ; en dessin par code, la monture seule, emplacements vides).
     static func draw(_ c: Canvas2D, _ look: Look, pearls: Bool = true) {
         let m = look.metal, slots = Self.slots(look)
         c.save()
         defer { c.restore() }
+        if let image = photo(look.recipeId) {
+            if !pearls { c.globalAlpha = 0.3 }
+            c.drawImage(image, -1, -1, 2, 2)
+            return
+        }
         func set(_ i: Int, cup: Bool = true) {
             let s = slots[i]
             if cup { bezel(c, m, s, empty: !pearls) }

@@ -3,6 +3,22 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-11-27 (L'Atelier, temps 1 bis : les créations en photo Kling) · Jules · Claude Code · branche `claude/ios-atelier-b9415b`
+
+**Fait**
+- Jules n'a pas aimé les créations dessinées par code : **les bijoux de l'atelier sont inventés par Kling**, dans le style des écrins, d'après les photos de bijoux et de perles de l'app. Générés sur kling.ai dans Chrome (le connecteur est à 0 crédit), compte de Jules : **24 crédits dépensés sur 30, il en reste 6**.
+- **20 bijoux** : les 8 recettes du carnet (`ios/PearlInc/Art/CreationPhotos/creation-<recette>.png`, 512 px, fond transparent) et 12 en réserve pour de futures pages (`scripts/atelier-planches/reserve/` : broches corail, hippocampe, coquillage à perle noire, méduse, pieuvre, phare ; diadème, bague toi et moi, pendentif ancre, peigne, deux colliers).
+- `CreationArt.draw` prend la photo de la recette si elle existe (sinon le dessin par code ; `-CreationDrawn` le force). Sur l'établi, avant le sertissage, la photo est estompée comme un modèle à suivre ; après, le bijou.
+- Méthode, consignes et ce qui ne marche pas : `scripts/atelier-planches/LISEZMOI.md` (un bijou par image en 1K = 1 crédit ; une planche de 9 = 4 crédits et 3 bons sur 8). `sh scripts/atelier-planches/decoupe.sh` refait les découpes.
+- Images de `docs/atelier/` refaites avec les photos ; aperçus `kling-recettes.jpg` et `kling-reserve.jpg`.
+
+**Reste à faire**
+- La photo montre des perles types, pas celles du joueur (forme, reflet). « Première lueur » accepte n'importe quelle perle et sa photo a une perle blanche : une photo par sorte (6 crédits), ou la vraie perle posée par-dessus.
+- Écarts avec les recettes : « Aube rosée » a un rang de petites perles en plus de ses 5 gouttes ; « Baroque » a deux perles rondes lavande, pas deux baroques.
+- L'effet « modèle estompé » sur l'établi est à soigner (la transparence fait un grain).
+- Le temps 2 (règles, écrans) n'est pas commencé ; les 4 choix d'équilibrage attendent toujours Jules.
+
+---
 ## 2026-11-27 (L'Atelier, temps 1 : l'établi et les créations) · Jules · Claude Code · branche `claude/ios-atelier-b9415b`
 
 **Fait** (dessin seulement : aucune règle, aucun écran, rien de branché dans l'app ; la webapp ne change pas)
