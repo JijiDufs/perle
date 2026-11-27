@@ -28,7 +28,8 @@ Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 - Version, build, « Nouveautés », graphify : à l'envoi.
 
 **Fragile**
-- Voir la ligne « Simulateur » ci-dessous pour ce qui a été essayé ou non.
+- **Simulateur** (iPhone 18 Pro, iOS 27.3, partie 1.0 au niveau 7) : essayé en français et en anglais : onglet et pastille, liste des lettres (le panneau s'arrête au-dessus des onglets et défile, aussi en très grand texte), lecture de deux lettres (texte, signature, « + 10 ✦ · + 20 de réputation », porte et lanterne rallumées, pastille 5 → 3), zoom sur la boutique (avec sa devanture) et sur le bureau, retour « La Maison », rappel dans la fête rétroactive « Tu es niveau 7 ». Duo **simulé** (`-SimulatedHinge -SimulatedFold`, pli vertical sur un iPhone 18 Pro) : maison à gauche du pli, lettres à droite, zoom sur une pièce. **Pas essayé** : un vrai Duo ni le Duo du simulateur (le toucher n'y marche pas), le pli horizontal (paysage), « Réduire les animations », VoiceOver, la rotation au doigt, une montée de niveau en jeu (seulement la fête rétroactive). Le Mac manquait de mémoire : l'app mettait près d'une minute à s'ouvrir.
+- Corrigé en essayant : le panneau des lettres passait sous les onglets (`fixedSize` → `ViewThatFits`) ; la fête comptait aussi les lettres déjà lues ; le titre d'une pièce était écrasé à côté du bouton retour dans la colonne du Duo (le retour passe au-dessus) ; le zoom sur la boutique coupait la lanterne.
 - Deux scènes RealityKit vivent en même temps (Écrins et Maison) quand on a visité les deux onglets : mémoire à surveiller sur un vieil iPhone.
 
 ---

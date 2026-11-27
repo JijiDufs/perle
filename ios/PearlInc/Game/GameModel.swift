@@ -715,9 +715,10 @@ final class GameModel {
     /// La prochaine lettre de Rose (son niveau donne un horizon) ; nil après la dernière.
     var nextLetter: Chapter? { catalog.chapters.first { chapter in !availableLetters.contains { $0.id == chapter.id } } }
 
-    /// Lettres arrivées pendant une montée de niveau (rappel dans la fête).
+    /// Lettres arrivées pendant une montée de niveau et pas encore lues (rappel dans la fête ; une fête rétroactive peut
+    /// attendre alors que des lettres ont déjà été lues).
     func lettersArrived(in levelUp: LevelUp) -> Int {
-        houseUnlocked ? catalog.chapters.filter { $0.level > levelUp.from && $0.level <= levelUp.to }.count : 0
+        houseUnlocked ? catalog.chapters.filter { $0.level > levelUp.from && $0.level <= levelUp.to && !isRead($0) }.count : 0
     }
 
     /// Ce que montre la Maison : les éléments restaurés, l'étape du rang, la plus belle perle en vitrine.

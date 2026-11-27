@@ -23,24 +23,27 @@ struct HouseView: View {
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            ZStack {
-                House3DView(look: game.houseLook, yaw: yaw, focus: focus, area: houseArea(size), animated: !reduceMotion) { room in
+            // Lettres et en-tête dans la zone sûre (au-dessus des onglets) ; la Maison dessous, sur tout l'écran.
+            VStack(spacing: 10) {
+                header
+                Spacer(minLength: 0)
+                panel
+                    // Duo ouvert : toute la colonne à côté du pli, ou la moitié sous un pli horizontal ; sinon sous la Maison.
+                    .frame(maxHeight: size.height * (game.foldX != nil ? 0.8 : game.foldY != nil ? 0.5 : 0.36))
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
+            .padding(.top, game.foldY.map { max(0, $0 - proxy.frame(in: .global).minY) } ?? 0)
+            .besideFold(game.foldX)
+            .frame(width: size.width, height: size.height)
+            .background {
+                House3DView(look: game.houseLook, yaw: yaw, focus: focus, area: houseArea(size, proxy.safeAreaInsets),
+                            animated: !reduceMotion) { room in
                     select(room)
                 }
                 .simultaneousGesture(rotation)
                 .accessibilityHidden(true)
-
-                VStack(spacing: 10) {
-                    header
-                    Spacer(minLength: 0)
-                    panel
-                        .frame(maxHeight: size.height * (game.foldY == nil ? 0.36 : 0.5))
-                }
-                .padding(.horizontal, 12)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
-                .padding(.top, game.foldY.map { max(0, $0 - proxy.frame(in: .global).minY) } ?? 0)
-                .besideFold(game.foldX)
             }
         }
         .foregroundStyle(.white)
@@ -65,10 +68,14 @@ struct HouseView: View {
     // MARK: - Mise en page
 
     /// Où poser la Maison : au-dessus des lettres ; sur le Duo ouvert, du côté du pli sans texte.
-    private func houseArea(_ size: CGSize) -> CGRect {
-        if let fold = game.foldX { return CGRect(x: 8, y: size.height * 0.12, width: max(80, fold - 24), height: size.height * 0.76) }
-        if let fold = game.foldY { return CGRect(x: 0, y: 8, width: size.width, height: max(80, fold - 24)) }
-        return CGRect(x: 0, y: size.height * 0.07, width: size.width, height: size.height * 0.58)
+    /// `size` : la zone sûre ; le rectangle rendu est dans l'écran entier (la Maison passe sous les barres).
+    private func houseArea(_ size: CGSize, _ insets: EdgeInsets) -> CGRect {
+        if let fold = game.foldX {
+            return CGRect(x: 8, y: insets.top + size.height * 0.1, width: max(80, fold - 24), height: size.height * 0.8)
+        }
+        if let fold = game.foldY { return CGRect(x: 0, y: 8, width: size.width + insets.leading + insets.trailing, height: max(80, fold - 24)) }
+        return CGRect(x: 0, y: insets.top + size.height * 0.07, width: size.width + insets.leading + insets.trailing,
+                      height: size.height * 0.55)
     }
 
     private var rooms: [Room] { House3DScene.plan(game.houseStage).rooms.map(\.kind) }
@@ -92,7 +99,8 @@ struct HouseView: View {
     // MARK: - En-tête
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 10) {
+        // Le retour au-dessus du titre : le titre garde toute la largeur (colonne du Duo, grand texte).
+        VStack(alignment: .leading, spacing: 10) {
             if focus != nil {
                 Button { select(nil) } label: { Label("La Maison", systemImage: "chevron.left") }
                     .buttonStyle(GlassButtonStyle(compact: true))
@@ -107,8 +115,8 @@ struct HouseView: View {
             .shadow(color: .black.opacity(0.5), radius: 6)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Le nom de la Maison selon le rang (cahier §8), de la cabane à la haute joaillerie.
@@ -136,8 +144,16 @@ struct HouseView: View {
 
     // MARK: - Les lettres
 
+    /// Le panneau épouse son contenu ; il ne défile que s'il dépasse la hauteur permise (grand texte, beaucoup de lettres).
     private var panel: some View {
-        ScrollView {
+        ViewThatFits(in: .vertical) {
+            panelContent
+            ScrollView { panelContent }
+        }
+        .glassPanel(cornerRadius: 24, shade: 0.35)
+    }
+
+    private var panelContent: some View {
             VStack(alignment: .leading, spacing: 10) {
                 if let focus {
                     roomPanel(focus)
@@ -153,10 +169,6 @@ struct HouseView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .fixedSize(horizontal: false, vertical: true)
-        .glassPanel(cornerRadius: 24, shade: 0.35)
     }
 
     @ViewBuilder private var footer: some View {

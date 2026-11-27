@@ -176,7 +176,9 @@ struct HouseLook: Equatable {
     /// Ce qu'il faut voir : la Maison et sa plateforme, ou une pièce et un peu autour.
     static func bounds(_ plan: Plan, focus: Kind?) -> (SIMD3<Float>, SIMD3<Float>) {
         if let focus, let room = plan.rooms.first(where: { $0.kind == focus }) {
-            return (SIMD3(room.x - 0.1, room.y - 0.06, -depth), SIMD3(room.x + room.w + 0.1, room.y + room.h + 0.06, 0.12))
+            // La boutique montre aussi sa devanture, sur le mur de gauche : la porte et la lanterne (`leftWall`).
+            let left = focus == .boutique ? min(room.x - 0.1, -0.35) : room.x - 0.1
+            return (SIMD3(left, room.y - 0.06, -depth), SIMD3(room.x + room.w + 0.1, room.y + room.h + 0.06, 0.12))
         }
         return (SIMD3(-0.5, waterY, -depth - 0.1), SIMD3(plan.width + 0.2, plan.roofTop, 0.3))
     }
