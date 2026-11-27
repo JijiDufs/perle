@@ -248,21 +248,37 @@ public struct PlayerState: Codable, Sendable, Equatable {
         pearlCards.filter { $0.pearlId == pearlId }.count
     }
 
-    /// Les doublons qu'on peut revendre d'un coup : on garde le plus bel exemplaire de chaque sorte
-    /// et toutes les perles à marque rare.
+    /// Ce qu'une carte apporte à la collection de sa sorte : son lustre, sa forme, son reflet, sa marque.
+    private func variantKeys(_ card: PearlCard) -> [String] {
+        ["lustre:\(card.lustre.rawValue)"]
+            + [card.traits.map { "shape:\($0.shape)" }, card.traits.map { "overtone:\($0.overtone)" }, card.traits?.mark.map { "mark:\($0)" }].compactMap { $0 }
+    }
+
+    /// Les doublons qu'on peut revendre d'un coup. Par sorte, du plus bel exemplaire au moins beau, on garde chaque carte
+    /// qui apporte un lustre, une forme ou un reflet de plus ; et toutes les perles à marque rare.
     public func sellableDuplicates() -> [PearlCard] {
         var kept = Set<Int>()
         for pearlId in Set(pearlCards.map(\.pearlId)) {
-            let best = pearlCards.filter { $0.pearlId == pearlId }
-                .max { ($0.value, -$0.serial) < ($1.value, -$1.serial) }
-            if let best { kept.insert(best.serial) }
+            var covered = Set<String>()
+            for card in pearlCards.filter({ $0.pearlId == pearlId }).sorted(by: { ($0.value, -$0.serial) > ($1.value, -$1.serial) }) {
+                let keys = variantKeys(card)
+                if !covered.isSuperset(of: keys) { kept.insert(card.serial); covered.formUnion(keys) }
+            }
         }
         return pearlCards.filter { !kept.contains($0.serial) && $0.traits?.mark == nil }
     }
 
-    /// Revend une perle. Jamais le dernier exemplaire d'une sorte. Renvoie la poussière gagnée.
+    /// Vrai si on peut revendre cette perle sans rien perdre : une autre carte de sa sorte a son lustre, sa forme,
+    /// son reflet et sa marque.
+    public func canSell(serial: Int) -> Bool {
+        guard let card = pearlCards.first(where: { $0.serial == serial }) else { return false }
+        let others = Set(pearlCards.filter { $0.pearlId == card.pearlId && $0.serial != serial }.flatMap(variantKeys))
+        return others.isSuperset(of: variantKeys(card))
+    }
+
+    /// Revend une perle. Jamais le dernier exemplaire d'une sorte, ni d'une de ses variantes. Renvoie la poussière gagnée.
     public mutating func sell(serial: Int, catalog: Catalog = .shared) -> Int? {
-        guard let card = pearlCards.first(where: { $0.serial == serial }), count(of: card.pearlId) > 1 else { return nil }
+        guard canSell(serial: serial), let card = pearlCards.first(where: { $0.serial == serial }) else { return nil }
         pearlCards.removeAll { $0.serial == serial }
         let gained = catalog.sellDust(card.pearlId)
         dust += gained

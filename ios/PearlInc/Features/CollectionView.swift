@@ -157,7 +157,7 @@ struct CollectionView: View {
                 Spacer()
                 Text("✦ \(game.player.dust)").font(.headline.monospacedDigit()).foregroundStyle(Palette.gold)
             }
-            Text("Revends tes doublons contre de la poussière d’or. On garde toujours un exemplaire de chaque sorte.")
+            Text("Revends tes doublons contre de la poussière d’or. On garde toujours une perle de chaque sorte, forme, reflet et lustre.")
                 .font(.footnote).opacity(0.75)
             Button {
                 confirmSellAll = true
@@ -520,7 +520,7 @@ private struct PearlRow: View {
 
     var body: some View {
         let pearl = game.catalog.pearl(card.pearlId)
-        let isDuplicate = game.player.count(of: card.pearlId) > 1
+        let isDuplicate = game.player.canSell(serial: card.serial)
         Button(action: open) {
             HStack {
                 PearlThumb(look: PearlLook(pearl, traits: card.traits, catalog: game.catalog), glow: pearl.glow, size: 12)
@@ -538,6 +538,8 @@ private struct PearlRow: View {
         .contextMenu {
             if isDuplicate {
                 Button("Revendre · + \(game.catalog.sellDust(card.pearlId)) ✦", systemImage: "sparkles") { game.sell(card) }
+            } else if game.player.count(of: card.pearlId) > 1 {
+                Text("Ta seule avec cette forme, ce reflet ou ce lustre : on la garde.")
             } else {
                 Text("Ta seule \(pearl.name.lowercased()) : on la garde.")
             }

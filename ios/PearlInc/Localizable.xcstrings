@@ -3705,18 +3705,18 @@
         }
       }
     },
-    "Revends tes doublons contre de la poussière d’or. On garde toujours un exemplaire de chaque sorte." : {
+    "Revends tes doublons contre de la poussière d’or. On garde toujours une perle de chaque sorte, forme, reflet et lustre." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sell your duplicates for gold dust. We always keep one of each kind."
+            "value" : "Sell your duplicates for gold dust. We always keep one pearl of each kind, shape, overtone and lustre."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revends tes doublons contre de la poussière d’or. On garde toujours un exemplaire de chaque sorte."
+            "value" : "Revends tes doublons contre de la poussière d’or. On garde toujours une perle de chaque sorte, forme, reflet et lustre."
           }
         }
       }
@@ -3941,6 +3941,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta première perle ! Elle rejoint ta collection."
+          }
+        }
+      }
+    },
+    "Ta seule avec cette forme, ce reflet ou ce lustre : on la garde." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your only one with this shape, overtone or lustre: we’re keeping it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta seule avec cette forme, ce reflet ou ce lustre : on la garde."
           }
         }
       }

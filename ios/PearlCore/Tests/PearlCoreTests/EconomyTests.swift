@@ -86,6 +86,24 @@ private func newPlayer() -> PlayerState {
     #expect(gained == catalog.sellDust("white") + catalog.sellDust("black"))
 }
 
+@Test func onGardeUnePerleDeChaqueVariante() {
+    func variant(_ serial: Int, value: Double, _ shape: String, _ overtone: String, _ lustre: Lustre) -> PearlCard {
+        PearlCard(serial: serial, pearlId: "white", sizeMm: 6, value: value, lustre: lustre, cracked: false, foundAt: 0,
+                  traits: PearlTraits(shape: shape, overtone: overtone, mark: nil, seed: 0.5))
+    }
+    var player = newPlayer()
+    player.pearlCards = [variant(1, value: 12, "ronde", "argente", .B), variant(2, value: 11, "ronde", "argente", .B),
+                         variant(3, value: 9, "goutte", "argente", .B), variant(4, value: 8, "ronde", "rose", .B),
+                         variant(5, value: 7, "ronde", "argente", .S), variant(6, value: 6, "goutte", "rose", .S)]
+    // La 2 est la même que la 1 ; la 6 n'apporte rien que les 3, 4 et 5 n'aient déjà.
+    #expect(Set(player.sellableDuplicates().map(\.serial)) == [2, 6])
+    #expect(player.sellAllDuplicates() == 2 * catalog.sellDust("white"))
+    #expect(Set(player.pearlCards.map(\.serial)) == [1, 3, 4, 5])
+    // À la main : la 1 peut partir (les autres ont sa forme, son reflet, son lustre), pas les 3, 4 et 5.
+    #expect([1, 3, 4, 5].filter { player.canSell(serial: $0) } == [1])
+    #expect(player.sell(serial: 3) == nil)   // la seule goutte qui reste
+}
+
 @Test func laPoussiereAchete() {
     var player = newPlayer()
     player.dust = catalog.economy.oysterDustPrice
