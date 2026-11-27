@@ -17,9 +17,9 @@ Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 - Captures dans `docs/collection/` (iPhone 18 Pro simulé, FR et EN, et pli simulé `-SimulatedFold`).
 - `npm test` (177), `swift test` (103), build de l'app : passent.
 
-**À valider par Jules**
+**Validé par Jules** (2026-11-27, sur les captures du simulateur : « Oui, on garde »)
 - La forme du présentoir (plateau à compartiments, deux velours) et ce qu'on lit sur une case (lustre, valeur, cœur).
-- La taille des pages : 20 au présentoir (12 pages pour 237 perles), 10 en liste (24 pages : c'est beaucoup, 20 lignes diviserait par deux mais dépasserait l'écran).
+- La taille des pages : 20 au présentoir (12 pages pour 237 perles), 10 en liste (24 pages).
 
 **Reste à faire / pas essayé**
 - Un vrai iPhone et un vrai Duo (ni le Duo du simulateur : le toucher n'y marche pas). VoiceOver, très grand texte et « Réduire les animations » sont codés mais **pas essayés**. Les Trouvailles gardent leurs albums (pas de pages).
