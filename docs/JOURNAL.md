@@ -11,7 +11,7 @@ Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 - `CreationArt.draw` prend la photo de la recette si elle existe (sinon le dessin par code ; `-CreationDrawn` le force). Sur l'établi, avant le sertissage, la photo est estompée comme un modèle à suivre ; après, le bijou.
 - Méthode, consignes et ce qui ne marche pas : `scripts/atelier-planches/LISEZMOI.md` (un bijou par image en 1K = 1 crédit ; une planche de 9 = 4 crédits et 3 bons sur 8). `sh scripts/atelier-planches/decoupe.sh` refait les découpes.
 - Images de `docs/atelier/` refaites avec les photos ; aperçus `kling-recettes.jpg` et `kling-reserve.jpg`.
-- **« Première lueur » a une photo par sorte de perle** (blanche, rosée, baroque, noire, dorée, géante, maudite) : la bague six fois avec les vraies photos des perles posées dessus, finie par Kling en une seule planche (2 crédits, demande de Jules). `CreationArt.photo` prend `creation-premiere-lueur-<perle>.png` selon la perle utilisée. Aperçu : `docs/atelier/kling-bagues.jpg`. **26 crédits dépensés sur 30, il en reste 3** (le compteur de Kling en affichait 5 avant cette planche).
+- **« Première lueur » a une photo par sorte de perle** (blanche, rosée, baroque, noire, dorée, géante, maudite) : la bague six fois avec les vraies photos des perles posées dessus, finie par Kling en une seule planche (2 crédits, demande de Jules). `CreationArt.photo` prend `creation-premiere-lueur-<perle>.png` selon la perle utilisée. Aperçu : `docs/atelier/kling-bagues.jpg`. **27 crédits dépensés sur 30, il en reste 3** (compteur de kling.ai relu après la planche).
 
 **Reste à faire**
 - La photo montre une perle type de la bonne sorte, pas celle du joueur (forme, reflet, fêlure).
