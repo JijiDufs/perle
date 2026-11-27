@@ -112,6 +112,23 @@ let shots = [
 ]
 
 MainActor.assumeIsolated {
+    // `atelier3d <dossier> refs` : chaque création seule, fond transparent, perles blanches rondes : les modèles donnés à
+    // Kling pour refaire les montures en photo (scripts/atelier-planches).
+    if CommandLine.arguments.count > 2, CommandLine.arguments[2] == "refs" {
+        let white = catalog.pearl("white")
+        for item in creations {
+            var look = item.look
+            look.pearls = look.pearls.map { _ in PearlLook(id: white.id, color: white.color, glow: white.glow, shape: "ronde") }
+            look.cracked = []
+            save(render(width: 600, height: 600, scale: 1) { context, _ in
+                let c = Canvas2D(context)
+                c.translate(300, 300)
+                c.scale(272, 272)
+                CreationArt.draw(c, look)
+            }, "ref-\(look.recipeId)")
+        }
+        exit(0)
+    }
     // Les créations : la planche des huit, et deux en grand.
     save(render(width: 880, height: 2060) { context, size in
         context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(hex: "#0b1220")))
