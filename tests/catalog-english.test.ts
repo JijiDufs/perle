@@ -1,7 +1,8 @@
 // Chaque élément du catalogue a son texte anglais (app iOS) : une trouvaille, un skin ou un produit
 // ajouté sans traduction ferait échouer ce test.
 import { describe, expect, it } from 'vitest';
-import { APP_ACHIEVEMENTS, APP_CONSUMABLES, APP_SKINS } from '../src/core/appEconomy';
+import { APP_ACHIEVEMENTS, APP_CONSUMABLES, APP_HOUSE, APP_SKINS } from '../src/core/appEconomy';
+import { CHAPTERS } from '../src/core/house';
 import { PEARLS } from '../src/core/catalog';
 import { RANKS } from '../src/core/levels';
 import { CATALOG_ENGLISH } from '../src/core/catalogEnglish';
@@ -41,6 +42,17 @@ describe('textes anglais du catalogue', () => {
       expect(filled(text?.title), a.id).toBe(a.title !== undefined);
     }
     expect(Object.keys(CATALOG_ENGLISH.achievements).sort()).toEqual(APP_ACHIEVEMENTS.map((a) => a.id).sort());
+  });
+
+  it('lettres de Rose : en anglais, et sans parler de l’atelier (l’app n’en a pas)', () => {
+    for (const chapter of CHAPTERS) {
+      const paragraphs = APP_HOUSE.letterParagraphs[chapter.id] ?? chapter.paragraphs;
+      const text = CATALOG_ENGLISH.chapters[chapter.id];
+      expect(filled(text?.title) && filled(text?.restoresLabel), chapter.id).toBe(true);
+      expect(text?.paragraphs.length, chapter.id).toBe(paragraphs.length);
+      expect(paragraphs.join(' ') + text?.paragraphs.join(' '), chapter.id).not.toMatch(/atelier|workshop|bijoux de tes perles|colliers\. Bientôt/i);
+    }
+    expect(Object.keys(CATALOG_ENGLISH.chapters).sort()).toEqual(CHAPTERS.map((c) => c.id).sort());
   });
 
   it('rangs', () => {

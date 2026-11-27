@@ -22,7 +22,7 @@ final class GameModel {
     }
 
     /// Les onglets (sur l'iPhone Duo, la charnière ouvre l'huître ou l'écrin selon l'onglet).
-    enum Tab: Hashable { case fishing, ecrins, collection, shop }
+    enum Tab: Hashable { case fishing, ecrins, house, collection, shop }
 
     /// Où en est l'écrin posé.
     enum EcrinStage: Equatable {
@@ -694,6 +694,51 @@ final class GameModel {
         guard gain > 0 else { return }
         reputationGain = gain
         reputationBump += 1
+    }
+
+    // MARK: - La Maison
+
+    /// L'onglet Maison s'ouvre après le tutoriel (cahier §15 : les fonctions arrivent une à une).
+    var houseUnlocked: Bool { !inTutorial }
+
+    /// Lettres de Rose arrivées. Le niveau est celui de l'anneau : une lettre n'arrive qu'avec la carte qui la fait
+    /// gagner (pendant le suspense, la pastille trahirait la rareté de la perle).
+    var availableLetters: [Chapter] {
+        houseUnlocked ? player.availableChapters(catalog: catalog).filter { $0.level <= levelProgress.level } : []
+    }
+
+    /// Lettres à lire (pastille de l'onglet).
+    var lettersToRead: Int { availableLetters.filter { !isRead($0) }.count }
+
+    func isRead(_ chapter: Chapter) -> Bool { player.chaptersRead.contains(chapter.id) }
+
+    /// La prochaine lettre de Rose (son niveau donne un horizon) ; nil après la dernière.
+    var nextLetter: Chapter? { catalog.chapters.first { chapter in !availableLetters.contains { $0.id == chapter.id } } }
+
+    /// Lettres arrivées pendant une montée de niveau et pas encore lues (rappel dans la fête ; une fête rétroactive peut
+    /// attendre alors que des lettres ont déjà été lues).
+    func lettersArrived(in levelUp: LevelUp) -> Int {
+        houseUnlocked ? catalog.chapters.filter { $0.level > levelUp.from && $0.level <= levelUp.to && !isRead($0) }.count : 0
+    }
+
+    /// Ce que montre la Maison : les éléments restaurés, l'étape du rang, la plus belle perle en vitrine.
+    var houseLook: HouseLook {
+        let best = player.pearlCards.max { ($0.value, -$0.serial) < ($1.value, -$1.serial) }
+        return HouseLook(restored: player.restoredFeatures(catalog: catalog), stage: houseStage,
+                         showcaseHex: best.map { catalog.pearl($0.pearlId).color })
+    }
+
+    var houseStage: Int { catalog.houseStage(level: levelProgress.level) }
+
+    /// Lit une lettre arrivée : elle restaure son élément et rapporte sa récompense (une fois). Rend la poussière gagnée.
+    @discardableResult
+    func readLetter(_ id: String) -> Int? {
+        guard availableLetters.contains(where: { $0.id == id }), let dust = player.readChapter(id, catalog: catalog) else { return nil }
+        gainedDust(dust)
+        showReputation()
+        haptics.reveal(tier: 1)
+        audio.reward()
+        return dust
     }
 
     // MARK: - Écrins

@@ -1,4 +1,210 @@
 {
+  "house": [
+    {
+      "level": 1,
+      "chapters": [
+        "cle"
+      ],
+      "stage": 0
+    },
+    {
+      "level": 2,
+      "chapters": [
+        "cle"
+      ],
+      "stage": 0
+    },
+    {
+      "level": 3,
+      "chapters": [
+        "cle",
+        "lanterne"
+      ],
+      "stage": 0
+    },
+    {
+      "level": 4,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne"
+      ],
+      "stage": 0
+    },
+    {
+      "level": 5,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet"
+      ],
+      "stage": 1
+    },
+    {
+      "level": 6,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli"
+      ],
+      "stage": 1
+    },
+    {
+      "level": 7,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli"
+      ],
+      "stage": 1
+    },
+    {
+      "level": 8,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine"
+      ],
+      "stage": 1
+    },
+    {
+      "level": 9,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine"
+      ],
+      "stage": 1
+    },
+    {
+      "level": 10,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine",
+        "tiroir"
+      ],
+      "stage": 2
+    },
+    {
+      "level": 15,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine",
+        "tiroir"
+      ],
+      "stage": 2
+    },
+    {
+      "level": 19,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine",
+        "tiroir"
+      ],
+      "stage": 2
+    },
+    {
+      "level": 20,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine",
+        "tiroir"
+      ],
+      "stage": 3
+    },
+    {
+      "level": 34,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine",
+        "tiroir"
+      ],
+      "stage": 3
+    },
+    {
+      "level": 35,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine",
+        "tiroir"
+      ],
+      "stage": 4
+    },
+    {
+      "level": 49,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine",
+        "tiroir"
+      ],
+      "stage": 4
+    },
+    {
+      "level": 50,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine",
+        "tiroir"
+      ],
+      "stage": 5
+    },
+    {
+      "level": 60,
+      "chapters": [
+        "cle",
+        "lanterne",
+        "enseigne",
+        "carnet",
+        "etabli",
+        "vitrine",
+        "tiroir"
+      ],
+      "stage": 5
+    }
+  ],
   "ecrinSeed": 77,
   "ecrins": [
     {

@@ -3,6 +3,58 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-11-20 (Maison de Rose, temps 2 : l'onglet et les lettres) · Jules · Claude Code · branche `claude/ios-maison-de-rose-6d27d9`
+
+**Fait**
+- Jules a validé la maison (« je la trouve canon ») et demandé de **pouvoir l'agrandir au toucher**, chaque pièce devant plus tard ouvrir ses mini-jeux.
+- **Règles portées** (`PearlCore/House.swift`, miroir de `src/core/house.ts`) : lettres arrivées selon le niveau, une fois le tutoriel fini ; lire une lettre la marque lue, restaure son élément et rapporte sa récompense une seule fois (`readChapter`) ; étape de la maison = rang (`houseStage`). Nouveau champ de sauvegarde `chaptersRead`.
+- **Données exportées** (`npm run ios:export`) : `chapters` (lettres de la webapp **sans les annonces** `teaser`, et les deux lettres qui parlaient de l'atelier réécrites : `APP_HOUSE.letterParagraphs`, carnet et établi), `economy.house.letterRewardDust`. Parité : lettres arrivées et étape pour 18 niveaux (`parity.json`, `house`).
+- **Récompense d'une lettre (proposition)** : **10 ✦** (la webapp en donne 20) + **20 de réputation** (comme la webapp, `chapterRewardReputation`). Les 7 lettres = 70 ✦ en tout (un tiers d'écrin), une seule fois.
+- **Textes anglais** des 7 lettres dans `catalogEnglish.ts` (`chapters`) ; un test vérifie qu'aucune lettre (FR ou EN) ne parle de l'atelier.
+- **Onglet Maison** (4e, entre Écrins et Collection), absent pendant le tutoriel, **pastille = lettres à lire**. Écran `Features/HouseView.swift` : la maison 3D en haut, les lettres de Rose en bas (à lire d'abord), « Prochaine lettre au niveau N » (pas après la 7e). **Toucher une pièce s'en approche** (caméra qui glisse, `House3DScene.update(focus:)`), avec son nom, son état et ses lettres ; « La Maison » pour revenir ; glisser le doigt fait tourner la maison (± 32°). La lettre s'ouvre sur papier (`LetterView`) ; la première lecture restaure l'élément et affiche la récompense, puis en refermant on s'approche de la pièce rallumée. La plus belle perle de la collection est dans la vitrine (sa couleur).
+- **Fête de niveau** : « Une lettre de Rose t'attend à la Maison » (ou « N lettres ») et, sans écrin à ouvrir, un bouton « Lire à la Maison ».
+- **Parties d'avant la Maison** : rien à migrer, les lettres de leur niveau sont là tout de suite (pastille), sans aucune fenêtre (test `unePartie12SeChargeSansRienPerdreAvecSesLettres`). Une partie 1.0 voit le rappel dans sa fête rétroactive.
+- Une lettre n'arrive qu'avec la carte qui la fait gagner : la pastille suit le niveau de l'anneau (sinon elle trahirait la rareté pendant le suspense).
+- VoiceOver : la maison dessinée est cachée, chaque pièce s'ouvre par une action (« S'approcher : la boutique »…), les lettres sont des boutons. Dynamic Type : le panneau des lettres défile. « Réduire les animations » : décor fixe, la caméra saute à la pièce. Duo ouvert : maison à gauche du pli, lettres à droite ; en paysage, maison au-dessus du pli.
+- Noms des pièces sans le mot « atelier » (« L'établi »), ni le nom d'étape de la webapp « L'atelier de fortune » (« La maison du perlier »).
+- Rendus Mac refaits (cadrage légèrement changé) + 3 vues zoomées dans `docs/maison/` (boutique, établi endormi, bureau).
+- Tests : `swift test` (101), `npm test` (177), `npm run build` verts ; l'app se construit (Xcode 27.2).
+
+**Reste à faire**
+- Avis de Jules et Mathys : montants (10 ✦ + 20 de réputation), textes réécrits du carnet et de l'établi, la 7e lettre qui finit sur « attends ma prochaine lettre » (pas de suite dans l'app pour l'instant).
+- Mini-jeux des pièces (idée de Jules) : chaque pièce zoomée est l'endroit naturel où les ouvrir (l'établi → l'Atelier, le bureau → l'expertise…), **seulement quand ils existent** (règle Apple 2.1 : pas de bouton mort).
+- Vraie photo de la carte en vitrine (aujourd'hui une perle de sa couleur).
+- Traduction anglaise des lettres à faire relire par un anglophone (feuille de route §4).
+- Version, build, « Nouveautés », graphify : à l'envoi.
+
+**Fragile**
+- **Simulateur** (iPhone 18 Pro, iOS 27.3, partie 1.0 au niveau 7) : essayé en français et en anglais : onglet et pastille, liste des lettres (le panneau s'arrête au-dessus des onglets et défile, aussi en très grand texte), lecture de deux lettres (texte, signature, « + 10 ✦ · + 20 de réputation », porte et lanterne rallumées, pastille 5 → 3), zoom sur la boutique (avec sa devanture) et sur le bureau, retour « La Maison », rappel dans la fête rétroactive « Tu es niveau 7 ». Duo **simulé** (`-SimulatedHinge -SimulatedFold`, pli vertical sur un iPhone 18 Pro) : maison à gauche du pli, lettres à droite, zoom sur une pièce. **Pas essayé** : un vrai Duo ni le Duo du simulateur (le toucher n'y marche pas), le pli horizontal (paysage), « Réduire les animations », VoiceOver, la rotation au doigt, une montée de niveau en jeu (seulement la fête rétroactive). Le Mac manquait de mémoire : l'app mettait près d'une minute à s'ouvrir.
+- Corrigé en essayant : le panneau des lettres passait sous les onglets (`fixedSize` → `ViewThatFits`) ; la fête comptait aussi les lettres déjà lues ; le titre d'une pièce était écrasé à côté du bouton retour dans la colonne du Duo (le retour passe au-dessus) ; le zoom sur la boutique coupait la lanterne.
+- Deux scènes RealityKit vivent en même temps (Écrins et Maison) quand on a visité les deux onglets : mémoire à surveiller sur un vieil iPhone.
+
+---
+## 2026-11-20 (Maison de Rose, temps 1 : la maison) · Jules · Claude Code · branche `claude/ios-maison-de-rose-6d27d9`
+
+**Fait**
+- Lot iOS « La Maison de Rose », **temps 1 seulement : la maison elle-même, à montrer à Jules avant la suite** (onglet, lettres, règles : pas commencés).
+- **La maison est en 3D (RealityKit), comme l'huître et l'écrin**, construite par code dans `ios/PearlInc/Art/House3D/` : `House3DScene` (caméra, outils), `House3DExterior` (ponton, pilotis, murs, toit, enseigne, porte, lanterne, jardinières, guirlande, fanion, tour), `House3DRooms` (boutique, atelier de Rose, bureau, grenier, salon, musée et leurs meubles), `House3DTextures` (bois, tuiles, papiers peints, enseigne, tableaux, dessinés avec `Canvas2D`). Le décor autour (ciel du soir, lagon, reflets, halos, fumée) est en 2D par code (`HouseBackdropArt`), avec la même caméra que la scène. `House3DView` assemble le tout pour l'app (pas encore branchée à un écran).
+- Pourquoi la 3D : une pièce qui se rallume est une vraie lampe qui s'allume et déborde sur le ponton, le rendu est celui du reste de la nouvelle DA, et on peut faire tourner la maison du doigt (`yaw`).
+- Tout se pilote par `HouseLook` (éléments restaurés, étape 0 à 5, couleur de la perle en vitrine) : pièce endormie (pénombre, draps, toiles d'araignée) ou rallumée, porte clouée ou repeinte, lanterne, enseigne passée / « Maison Rose » / « Pearl Inc. », étage, façade repeinte, salon, aile du musée, tour.
+- Point de vue : de trois quarts **depuis la gauche**, pour voir la porte, la lanterne et le ponton (les trois premières lettres se passent dehors). Les meubles sont rangés vers la droite de chaque pièce, la cloison cachant le fond à gauche.
+- `PearlCore/House.swift` : seulement l'énumération `HouseFeature` pour l'instant (le portage de `house.ts` est au temps 2).
+- Rendu sur le Mac, sans simulateur : `sh scripts/maison/rendus.sh` (outil `maison3d` du paquet `scripts/app-store-visuels/vitrine`) → **8 images dans `docs/maison/`** (tout endormi, trois premières lettres, à moitié restaurée, tout restauré, Pearl Inc., aile du musée, haute joaillerie, vue tournée).
+- `swift test` (96 tests) vert ; l'app se construit pour le simulateur avec Xcode 27.2 (`BUILD SUCCEEDED`). Rien n'a changé dans `src/` (`npm test` et `npm run build` non relancés).
+
+**Reste à faire**
+- **Avis de Jules sur la maison**, puis temps 2 : portage de `house.ts`, onglet, lettres FR / EN adaptées (sans annoncer l'Atelier), récompenses en économie lente, parité, Duo, VoiceOver.
+- La plus belle pièce en vitrine n'est qu'une perle de couleur : y mettre la photo de la vraie carte au temps 2.
+
+**Fragile**
+- **Jamais vu sur iPhone ni au simulateur** : seulement rendu sur le Mac. Fluidité à vérifier (≈ 400 petits volumes, jusqu'à 9 lampes à l'étape 5 ; si un iPhone ancien peine, fusionner les volumes ou réduire les lampes).
+- L'ambiance (fin de journée, lagon turquoise) est un choix : une variante de nuit ou de plein jour reste possible, tout est en réglages.
+- `scripts/app-store-visuels/vitrine/Package.swift` : les autres outils excluent `Art/House3D`.
+
+---
 ## 2026-11-20 (idée : lagons en séries) · Jules · Claude Code · `main`
 
 **Fait**
@@ -11,6 +63,7 @@ Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 **Reste à faire**
 - Au moment du lot des lagons : trancher les questions listées dans `docs/a-faire.md` n° 11 (même huître partout, séries qui restent pêchables, garantie, collection par série), puis passer la décision dans `AGENTS.md` §6.
 
+---
 ## 2026-11-19 (écrin suivant bloqué) · Jules · Claude Code · branche `jules/ecrin-suivant`
 
 **Fait**

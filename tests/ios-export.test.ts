@@ -7,7 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../src/core/achievements';
-import { APP_ACHIEVEMENT_REWARDS, APP_ACHIEVEMENTS, APP_CALENDAR, APP_CONSUMABLES, APP_ECONOMY, APP_ECRINS, APP_FISH_THIEF, APP_REVIEW, APP_LEVELS, APP_MISSIONS, APP_RARE_MISSION_TIER, APP_SELL_DUST_BY_TIER, APP_SKINS } from '../src/core/appEconomy';
+import { APP_ACHIEVEMENT_REWARDS, APP_ACHIEVEMENTS, APP_CALENDAR, APP_CONSUMABLES, APP_ECONOMY, APP_ECRINS, APP_FISH_THIEF, APP_HOUSE, APP_REVIEW, APP_LEVELS, APP_MISSIONS, APP_RARE_MISSION_TIER, APP_SELL_DUST_BY_TIER, APP_SKINS } from '../src/core/appEconomy';
 import { FIND_PROBABILITY, PEARLS } from '../src/core/catalog';
 import { INITIAL_LOGIN, streakIfClaimed, type LoginState } from '../src/core/daily';
 import { CATALOG_ENGLISH } from '../src/core/catalogEnglish';
@@ -17,6 +17,7 @@ import {
   TOC_VARIANTS, TYPE_MULTIPLIER, TYPE_WEIGHTS, JEWEL_TYPE_LABELS, MAIN_JEWEL_TYPES,
 } from '../src/core/jewels';
 import { GlintEngine, rollSweetAngle } from '../src/core/glint';
+import { CHAPTERS, houseStage } from '../src/core/house';
 import { levelFromXp, RANKS, reputationFor, xpToNext } from '../src/core/levels';
 import { INITIAL_DRAW_STATE } from '../src/core/draw';
 import { FIND_TIER_WEIGHTS, FINDS, FIND_ALBUMS, BOTTLE_MESSAGES } from '../src/core/finds';
@@ -61,6 +62,11 @@ function catalog() {
     tutorialPearls: TUTORIAL_PEARLS,
     // Ce que le rang ouvre (`opens`) n'est pas exporté : l'app ne parle pas des fonctions à venir (règle Apple 2.1).
     ranks: RANKS.map(({ id, title, level }) => ({ id, title, level })),
+    // Les lettres de Rose (src/core/house.ts), sans les annonces (`teaser`) et avec les paragraphes réécrits de l'app :
+    // l'app n'a pas d'atelier (règle Apple 2.1).
+    chapters: CHAPTERS.map(({ id, number, title, level, restores, restoresLabel, paragraphs }) => ({
+      id, number, title, level, restores, restoresLabel, paragraphs: APP_HOUSE.letterParagraphs[id] ?? paragraphs,
+    })),
     economy: {
       ...APP_ECONOMY,
       sellDustByTier: APP_SELL_DUST_BY_TIER,
@@ -75,6 +81,7 @@ function catalog() {
       achievements: APP_ACHIEVEMENTS,
       achievementRewards: APP_ACHIEVEMENT_REWARDS,
       ecrins: APP_ECRINS,
+      house: { letterRewardDust: APP_HOUSE.letterRewardDust },
     },
     // Les bijoux des écrins (src/core/jewels.ts) : les poids en listes de paires, car leur ordre compte pour le tirage.
     jewels: {
@@ -289,7 +296,15 @@ function parity() {
     glintCase('relâché pendant la résistance', 80, rampTo(0, 10, 0, 5, 30)),
   ];
 
+  // La Maison : lettres débloquées et étape de la maison, selon le niveau (même règle que la webapp).
+  const house = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 19, 20, 34, 35, 49, 50, 60].map((level) => ({
+    level,
+    chapters: CHAPTERS.filter((chapter) => level >= chapter.level).map((chapter) => chapter.id),
+    stage: houseStage(level),
+  }));
+
   return {
+    house,
     ecrinSeed: 77, ecrins, jewelValues, jewelSorts, jewelRarityRanks, glints,
     rngSeed: 2026, rngValues, oysterSeed: 42, oysters, tutorialSeed: 7, tutorialOysters, openings, thumbAngles, values, logins,
     xpToNextLevels, levelProgress, reputations, collectionCards, cardSorts, rarityRanks, achievementStates,

@@ -5,6 +5,7 @@ public struct CatalogEnglish: Codable, Sendable {
     public struct NameFlavor: Codable, Sendable { public let name: String; public let flavor: String }
     public struct NameDescription: Codable, Sendable { public let name: String; public let description: String }
     public struct Mark: Codable, Sendable { public let label: String; public let description: String }
+    public struct ChapterText: Codable, Sendable { public let title: String; public let restoresLabel: String; public let paragraphs: [String] }
     public struct AchievementText: Codable, Sendable { public let name: String; public let description: String; public let title: String? }
 
     public let pearls: [String: NameFlavor]
@@ -18,6 +19,7 @@ public struct CatalogEnglish: Codable, Sendable {
     public let skins: [String: NameDescription]
     public let consumables: [String: String]
     public let ranks: [String: String]
+    public let chapters: [String: ChapterText]
     public let achievements: [String: AchievementText]
     public let jewels: Jewels
 
@@ -127,6 +129,15 @@ extension Catalog {
             var rank = rank
             if let title = english.ranks[rank.id] { rank.title = title }
             return rank
+        }
+        catalog.chapters = chapters.map { chapter in
+            var chapter = chapter
+            if let text = english.chapters[chapter.id] {
+                chapter.title = text.title
+                chapter.restoresLabel = text.restoresLabel
+                chapter.paragraphs = text.paragraphs
+            }
+            return chapter
         }
         return catalog
     }

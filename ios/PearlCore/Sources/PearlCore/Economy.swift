@@ -108,6 +108,8 @@ public struct Economy: Codable, Sendable {
     public internal(set) var achievements: [Achievement]
     public let achievementRewards: AchievementRewards
     public let ecrins: EcrinEconomy
+    /// La Maison de Rose : ce que rapporte une lettre lue.
+    public let house: HouseEconomy
     public internal(set) var skins: [AppSkin]
     public internal(set) var consumables: [AppConsumable]
 

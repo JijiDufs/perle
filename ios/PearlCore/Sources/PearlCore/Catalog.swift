@@ -76,6 +76,8 @@ public struct Catalog: Codable, Sendable {
     public let tutorialPearls: [String]
     /// Rangs de prestige (src/core/levels.ts), du Pêcheur à la Maison de haute joaillerie.
     public internal(set) var ranks: [Rank]
+    /// Les lettres de Rose (src/core/house.ts, réécrites pour l'app sans l'atelier) ; voir House.swift.
+    public internal(set) var chapters: [Chapter]
     public internal(set) var economy: Economy
     /// Les bijoux des écrins (src/core/jewels.ts) ; voir Jewels.swift.
     public internal(set) var jewels: JewelCatalog
