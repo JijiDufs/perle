@@ -3,6 +3,34 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-11-27 (Collection : présentoir, liste en option, pages) · Jules · Claude Code · branche `jules/charniere-onglets`
+
+**Fait** (app iOS seulement ; ni les règles de `ios/PearlCore` ni la webapp ne changent)
+- **Présentoir par défaut** pour « Mes perles » et « Mes bijoux » : un plateau de joaillier à compartiments, velours bleu nuit pour les perles, bordeaux pour les bijoux, filet d'or. Chaque perle est posée avec sa photo (forme, reflet, fêlure), son lustre en haut à gauche, sa valeur dessous, un cœur doré si elle est en favori ; chaque bijou avec une étincelle s'il a l'éclat parfait. Toucher une case ouvre la carte agrandie ; l'appui long garde le même menu que la liste (favori, revente, « on la garde »).
+- **Liste en option** : sélecteur présentoir / liste à côté du titre, choix gardé sur le téléphone (`collection.layout`), le même pour les perles et les bijoux.
+- **Pages** dans les deux affichages : 20 cases par page au présentoir (4 colonnes × 5 rangées sur iPhone), 10 lignes par page en liste ; flèches et « Page 3 / 12 » sous les cartes, ou glisser à l'horizontale. Changer de tri, de filtre ou d'affichage revient à la page 1. Au présentoir, la dernière page est complétée par des cases vides : les flèches ne bougent pas sous le doigt.
+- Seule la page affichée est dessinée (20 vignettes au plus, plus 237 d'un coup) ; `canSell` n'est donc appelé que pour ces cartes.
+- iPhone Duo ouvert : nombre pair de colonnes, gouttière plus large au milieu (sur le pli), numéro de page à gauche du pli et flèches à droite.
+- VoiceOver : chaque case a son libellé (nom, lustre, valeur, favori ; pour un bijou : nom, rareté, éclat parfait, valeur), les flèches « Page précédente / suivante », le changement de page est annoncé, et le défilement à trois doigts tourne la page. Très grand texte : compartiments deux fois plus larges (2 colonnes). « Réduire les animations » : la page change sans glisser.
+- Textes FR / EN ajoutés (`Localizable.xcstrings`). Tout est dans `Features/CollectionShowcase.swift` (dimensions et taille des pages : constantes de `Showcase`) ; `CollectionView.swift` ne fait que le brancher. `PearlThumb` sait dessiner une perle fêlée.
+- Partie de test : `GROSSE_COLLECTION=200 VITRINE_BIJOUX=3 python3 scripts/app-store-visuels/seed.py golden lagon 10 1240 3 rubis:aurore` (237 perles, 45 bijoux).
+- Captures dans `docs/collection/` (iPhone 18 Pro simulé, FR et EN, et pli simulé `-SimulatedFold`).
+- `npm test` (177), `swift test` (103), build de l'app : passent.
+
+**À valider par Jules**
+- La forme du présentoir (plateau à compartiments, deux velours) et ce qu'on lit sur une case (lustre, valeur, cœur).
+- La taille des pages : 20 au présentoir (12 pages pour 237 perles), 10 en liste (24 pages : c'est beaucoup, 20 lignes diviserait par deux mais dépasserait l'écran).
+
+**Reste à faire / pas essayé**
+- Un vrai iPhone et un vrai Duo (ni le Duo du simulateur : le toucher n'y marche pas). VoiceOver, très grand texte et « Réduire les animations » sont codés mais **pas essayés**. Les Trouvailles gardent leurs albums (pas de pages).
+- Sur le Duo ouvert, le reste de l'écran Collection n'évite toujours pas le pli (titre, tri « Récentes », lignes de la liste) : c'était déjà le cas.
+- Pas de saut direct à une page (première, dernière) : à ajouter si 12 pages semblent longues.
+
+**Fragile**
+- Le glissement de page est un geste UIKit (`HorizontalSwipe`), pas un `ScrollView` horizontal ni un `DragGesture` : au simulateur, le défilement horizontal natif ne répondait pas au doigt dans cet écran, et un `DragGesture` semblait bloquer le défilement vertical. Le geste abandonne si le doigt part à la verticale (l'écran défile) ou ne bouge pas dans les 0,2 s (sinon l'appui long n'ouvrait plus son menu). Essayé au simulateur : glissement lent et vif, défilement vertical depuis le plateau, toucher, appui long. À ressentir sur un vrai téléphone.
+- Le simulateur était très lent (Mac à court de mémoire) : des gestes simulés se perdaient, d'où des essais répétés.
+
+---
 ## 2026-11-27 (charnière et onglets, revente par variante) · Jules · Claude Code · branche `jules/charniere-onglets`
 
 **Fait**

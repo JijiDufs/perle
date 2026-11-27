@@ -3,7 +3,8 @@ import PearlCore
 
 /// La collection, comme dans le prototype de pearl-inc.app : les huit perles en cases (toucher une perle
 /// ne montre que ses cartes, avec son carnet des variantes), le comptoir (revente des doublons), les cartes
-/// triées, les albums de trouvailles et les probabilités. Toucher une carte l'agrandit.
+/// en présentoir ou en liste, page par page (`CollectionShowcase.swift`), les albums de trouvailles et les
+/// probabilités. Toucher une carte l'agrandit.
 /// Nombre pair de colonnes partout, pour se couper proprement au pli du Duo.
 struct CollectionView: View {
     private enum Shelf: Hashable { case pearls, jewels, finds }
@@ -12,6 +13,7 @@ struct CollectionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("collection.sort") private var sort: CardSort = .rarity
+    @AppStorage("collection.layout") private var layout: CollectionLayout = .showcase
     @State private var shelf: Shelf = .pearls
     /// La sorte de perle touchée dans l'encyclopédie ; nil = toutes les cartes.
     @State private var filter: String?
@@ -81,7 +83,10 @@ struct CollectionView: View {
 
         if !game.player.pearlCards.isEmpty {
             VStack(spacing: 12) {
-                section("Mes perles", note: "Appui long sur une perle pour la revendre ou la mettre en favori.")
+                HStack(alignment: .top, spacing: 12) {
+                    section("Mes perles", note: "Appui long sur une perle pour la revendre ou la mettre en favori.")
+                    layoutPicker
+                }
                 Picker("Trier les cartes", selection: $sort) {
                     Text("Rareté").tag(CardSort.rarity)
                     Text("Récentes").tag(CardSort.recent)
@@ -92,13 +97,12 @@ struct CollectionView: View {
                     filterBar(filter)
                     VariantNotebook(pearlId: filter)
                 }
-                GlassList {
-                    LazyVStack(spacing: 0) {
-                        ForEach(cards) { card in
-                            PearlRow(card: card) { open(.pearl(card)) }
-                        }
-                    }
+                CardPages(cards: cards, layout: layout, velvet: Showcase.pearlVelvet) { card in
+                    PearlWell(card: card) { open(.pearl(card)) }
+                } row: { card in
+                    PearlRow(card: card) { open(.pearl(card)) }
                 }
+                .id(pagesKey(filter))
             }
             .id(Self.cardsAnchor)
         }
@@ -108,6 +112,19 @@ struct CollectionView: View {
     }
 
     private static let cardsAnchor = "cards"
+
+    /// Présentoir ou liste, pour les perles comme pour les bijoux.
+    private var layoutPicker: some View {
+        Picker("Affichage des cartes", selection: $layout) {
+            Image(systemName: "square.grid.2x2.fill").accessibilityLabel("Présentoir").tag(CollectionLayout.showcase)
+            Image(systemName: "list.bullet").accessibilityLabel("Liste").tag(CollectionLayout.list)
+        }
+        .pickerStyle(.segmented)
+        .frame(width: 96)
+    }
+
+    /// Changer de tri, de filtre ou d'affichage ramène à la première page.
+    private func pagesKey(_ filter: String?) -> [String] { [sort.rawValue, filter ?? "", layout.rawValue] }
 
     /// Toucher une perle ne garde que ses cartes ; la retoucher les montre toutes.
     private func toggleFilter(_ pearlId: String, _ scroll: ScrollViewProxy) {
@@ -205,7 +222,10 @@ struct CollectionView: View {
         }
 
         VStack(spacing: 12) {
-            section("Mes bijoux", note: "Appui long sur un bijou en double pour le revendre.")
+            HStack(alignment: .top, spacing: 12) {
+                section("Mes bijoux", note: "Appui long sur un bijou en double pour le revendre.")
+                layoutPicker
+            }
             Picker("Trier les cartes", selection: $sort) {
                 Text("Rareté").tag(CardSort.rarity)
                 Text("Récents").tag(CardSort.recent)
@@ -222,13 +242,12 @@ struct CollectionView: View {
                         .foregroundStyle(Palette.gold)
                 }
             }
-            GlassList {
-                LazyVStack(spacing: 0) {
-                    ForEach(jewelCards) { card in
-                        JewelRow(card: card) { open(.jewel(card)) }
-                    }
-                }
+            CardPages(cards: jewelCards, layout: layout, velvet: Showcase.jewelVelvet) { card in
+                JewelWell(card: card) { open(.jewel(card)) }
+            } row: { card in
+                JewelRow(card: card) { open(.jewel(card)) }
             }
+            .id(pagesKey(jewelFilter))
         }
         .id(Self.cardsAnchor)
 
@@ -520,7 +539,6 @@ private struct PearlRow: View {
 
     var body: some View {
         let pearl = game.catalog.pearl(card.pearlId)
-        let isDuplicate = game.player.canSell(serial: card.serial)
         Button(action: open) {
             HStack {
                 PearlThumb(look: PearlLook(pearl, traits: card.traits, catalog: game.catalog), glow: pearl.glow, size: 12)
@@ -538,22 +556,7 @@ private struct PearlRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .contextMenu {
-            if card.favorite == true {
-                Button("Retirer des favoris", systemImage: "heart.slash") { game.toggleFavorite(card) }
-                Text("En favori : on la garde.")
-            } else {
-                Button("Mettre en favori", systemImage: "heart") { game.toggleFavorite(card) }
-            }
-            if card.favorite == true {
-            } else if isDuplicate {
-                Button("Revendre · + \(game.catalog.sellDust(card.pearlId)) ✦", systemImage: "sparkles") { game.sell(card) }
-            } else if game.player.count(of: card.pearlId) > 1 {
-                Text("Ta plus belle avec cette forme, ce reflet ou ce lustre : on la garde.")
-            } else {
-                Text("Ta seule \(pearl.name.lowercased()) : on la garde.")
-            }
-        }
+        .contextMenu { pearlMenu(card, game) }
     }
 }
 
@@ -614,13 +617,7 @@ private struct JewelRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .contextMenu {
-            if game.player.count(ofJewel: rarity.id) > 1 {
-                Button("Revendre · + \(game.catalog.sellDust(jewel: rarity.id)) ✦", systemImage: "sparkles") { game.sellJewel(card) }
-            } else {
-                Text("Ton seul bijou \(rarity.label.lowercased()) : on le garde.")
-            }
-        }
+        .contextMenu { jewelMenu(card, game) }
     }
 }
 

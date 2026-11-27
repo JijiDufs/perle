@@ -149,12 +149,13 @@ struct PearlThumb: View {
     let look: PearlLook?
     let glow: String?
     var size: CGFloat = 40
+    var cracked = false
 
     var body: some View {
         Canvas { c, canvasSize in
             let x = Double(canvasSize.width) / 2, y = Double(canvasSize.height) / 2
             PearlArt.glow(&c, x, y, Double(size) * 1.1, glow, 0.45)
-            if let look { PearlArt.draw(&c, x, y, Double(size) / 2, look, cracked: false) }
+            if let look { PearlArt.draw(&c, x, y, Double(size) / 2, look, cracked: cracked) }
         }
         .frame(width: size * 2.2, height: size * 2.2)
         .accessibilityHidden(true)

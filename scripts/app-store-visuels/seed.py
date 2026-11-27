@@ -45,6 +45,17 @@ card('golden', 13.1, 'S', age_min=600)
 card('golden', 11.4, 'A', mark='lune', age_min=300)
 card('giant', 24.8, 'A', age_min=60)
 
+# Grosse collection pour essayer les pages de la Collection : GROSSE_COLLECTION=200 python3 seed.py …
+# (perles tirées au hasard, quelques fêlées, marquées et favorites ; VITRINE_BIJOUX=3 triple les bijoux).
+for i in range(int(os.environ.get('GROSSE_COLLECTION', 0))):
+    pid = random.choices(['white', 'rose', 'baroque', 'black', 'golden', 'giant', 'cursed'], [45, 25, 15, 8, 4, 2, 1])[0]
+    pick = lambda table: random.choices([w['id'] for w in table], [w['weight'] for w in table])[0]
+    lo, hi = PEARLS[pid]['sizeMm']
+    card(pid, round(random.uniform(lo, hi), 1), random.choice('SAABBC'), mark=random.choice(list(CAT['marks'])) if random.random() < 0.04 else None,
+         overtone=pick(CAT['overtoneWeights'][pid]), shape=pick(CAT['shapeWeights'][pid]), age_min=5000 + i)
+    if random.random() < 0.1: cards[-1].update(cracked=True, value=round(cards[-1]['value'] / 2))
+    if random.random() < 0.05: cards[-1]['favorite'] = True
+
 finds = []
 for fid in ['canard', 'coeur-ocean', 'cartouche', 'piece-or', 'champignon', 'bouteille']:
     f = next(x for x in CAT['finds'] if x['id'] == fid)

@@ -35,7 +35,8 @@ let owned: [(String, Int, Bool, String?)] = [  // rareté, combien, éclat parfa
 var serial = player.nextSerial
 let now = Date().timeIntervalSince1970 * 1000
 for (rarity, count, perfect, variant) in owned {
-    for jewel in byRarity[rarity]!.prefix(count) {
+    // VITRINE_BIJOUX=3 : trois fois plus de bijoux (essais de la Collection en pages).
+    for jewel in byRarity[rarity]!.prefix(count * (Int(ProcessInfo.processInfo.environment["VITRINE_BIJOUX"] ?? "") ?? 1)) {
         let factor = variant != nil ? catalog.tuning.glintRareVariantMultiplier : perfect ? catalog.tuning.glintPerfectMultiplier : 1
         var card: [String: Any] = ["serial": serial, "jewel": object(jewel), "value": rounded(jewel.value * factor),
                                    "perfect": perfect, "foundAt": now - Double(serial) * 60_000]
