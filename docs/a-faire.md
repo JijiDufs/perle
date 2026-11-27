@@ -14,3 +14,4 @@
 | 8 | Ajouter des amis et faire des échanges | Premier point qui demande un vrai serveur de jeu (Supabase possible, autre échelle que la sauvegarde) |
 | 9 | Installer RevenueCat | |
 | 10 | Plusieurs pages produits sur l'App Store | |
+| 11 | **Plusieurs lagons, chacun sa série de perles** (comme les séries de cartes Pokémon) et **ses propres trouvailles** | Idée de Jules (2026-11-20). Va plus loin que la feuille de route (lots 1.6 et 1.8+, qui proposaient les mêmes 8 perles partout avec une perle « signature ») : chaque lagon = une nouvelle série à compléter, avec ses perles, ses raretés, son album de trouvailles. À trancher au moment du lot : la même huître partout (pas de hasard vendu plus cher) ; une série reste pêchable après la sortie de la suivante (pas d'édition limitée) ; garantie par lagon ou commune ; place dans la collection (un volet par série) |

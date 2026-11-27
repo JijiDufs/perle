@@ -3,6 +3,14 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-11-20 (idée : lagons en séries) · Jules · Claude Code · `main`
+
+**Fait**
+- Idée de Jules notée pour plus tard : **plusieurs lagons, chacun avec sa propre série de perles (comme les séries Pokémon) et ses propres trouvailles**. Dans `docs/a-faire.md` (n° 11) et dans la question « lagons » de `docs/ios-feuille-de-route.md` §4. Rien de décidé, rien codé.
+
+**Reste à faire**
+- Au moment du lot des lagons : trancher les questions listées dans `docs/a-faire.md` n° 11 (même huître partout, séries qui restent pêchables, garantie, collection par série), puis passer la décision dans `AGENTS.md` §6.
+
 ## 2026-11-19 (écrin suivant bloqué) · Jules · Claude Code · branche `jules/ecrin-suivant`
 
 **Fait**
