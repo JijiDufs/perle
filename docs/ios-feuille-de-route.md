@@ -80,8 +80,8 @@ Une seule version peut être en revue à la fois : on ne prépare l'envoi du lot
 | 1.4 | La charnière ouvre l'écrin comme l'huître ? | Oui : tenir le téléphone immobile dans l'angle d'éclat, c'est le geste le plus naturel du Duo |
 | 1.6 | Textes des lettres de Rose en anglais | Traduction relue par un anglophone |
 | 1.7 | Sertissage sur le Duo | Refermer le téléphone = refermer l'établi (`SettingSample` est déjà prêt pour ça) |
-| 1.8 | Les lagons : tables de tirage propres, ou mêmes perles avec d'autres trouvailles ? | **Envie de Jules (2026-11-20) : chaque lagon = une série de perles à lui, comme les séries de cartes Pokémon, avec ses propres trouvailles** (`docs/a-faire.md` n° 11). Ancienne proposition : mêmes 8 perles et même garantie partout, une perle « signature » par lagon. Dans les deux cas : débloqués par niveau, choisis sur la carte avant de pêcher ; les pistes de `features/map/finds.ts` servent de point de départ |
-| 1.8 | Coût en huîtres d'un lagon lointain ? | Non : même huître partout, sinon on vend du hasard plus cher |
+| 1.8 | Les lagons : tables de tirage propres, ou mêmes perles avec d'autres trouvailles ? | **Tranché (Jules, 2026-11-27)** : chaque lagon est une série de 7 perles à lui, sur la même table de chances que la Crique, avec son album de trouvailles ; garantie commune ; déblocage par niveau et lettre de Rose. Détail : `docs/lagons.md` |
+| 1.8 | Coût en huîtres d'un lagon lointain ? | **Tranché (Jules, 2026-11-27) : non.** Même huître partout, voyage gratuit et sans limite |
 
 Les montants et textes restent **provisoires, à valider avec Mathys**, comme dans la webapp.
 

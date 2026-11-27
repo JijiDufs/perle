@@ -3,6 +3,17 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-11-27 (lagons : proposition de game design) · Jules · Claude Code · `main`
+
+**Fait**
+- **`docs/lagons.md`** : proposition complète pour les lagons où l'on va en bateau (idée de Jules, `docs/a-faire.md` n° 11). En bref : la barque de Rose et sa carte des marées ; 4 lagons (Crique, Jardin d'algues, Épave des échos, Faille d'azur) ; chaque lagon = une série de 7 perles sur **la même table de chances** que la Crique, son album de 8 trouvailles, son décor, son voleur ; même huître partout, voyage gratuit, garantie commune, une huître posée par lagon (pas de retirage) ; déblocage par niveau (15 / 25 / 40, estimés) annoncé par une lettre de Rose ; volet par série, succès à 5 / 7 et 7 / 7, coquille du lagon offerte à la série complète.
+- **Validé par Jules le jour même** (les 7 choix du §11) : décision ajoutée dans `AGENTS.md` §6, questions du lot tranchées dans `docs/ios-feuille-de-route.md` §4. Rien n'est codé.
+
+**Reste à faire**
+- Avis de Mathys ; noms des perles, des albums et des voleurs (§11, point 8).
+- Les jours d'arrivée des lagons sont estimés à la main d'après la courbe de niveaux : à vérifier dans `EconomySimulationTests` au moment du lot.
+
+---
 ## 2026-11-27 (Collection : présentoir, liste en option, pages) · Jules · Claude Code · branche `jules/charniere-onglets`
 
 **Fait** (app iOS seulement ; ni les règles de `ios/PearlCore` ni la webapp ne changent)
