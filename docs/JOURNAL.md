@@ -3,6 +3,13 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-11-27 (charnière et onglets) · Jules · Claude Code · branche `jules/charniere-onglets`
+
+**Fait**
+- **Maison de Rose fusionnée dans `main`** (tests et build relancés avant la fusion) et poussée.
+- **iPhone Duo : la charnière n'agit plus sur l'huître depuis la Maison, la Collection ou la Boutique.** Avant, refermer puis rouvrir le téléphone sur un de ces onglets ouvrait l'huître cachée (ou passait à la suivante). Une garde dans `GameModel.hingeChanged` : hors Pêche et Écrins, la charnière ne pilote rien. L'app se construit ; **pas essayé au simulateur ni sur un Duo**.
+
+---
 ## 2026-11-20 (Maison de Rose, temps 2 : l'onglet et les lettres) · Jules · Claude Code · branche `claude/ios-maison-de-rose-6d27d9`
 
 **Fait**

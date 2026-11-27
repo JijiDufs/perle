@@ -349,6 +349,8 @@ final class GameModel {
         // Le joueur a choisi le pouce : la charnière ne pilote plus rien.
         guard hingePlay else { return }
         if tab == .ecrins { return ecrinHingeChanged(action) }
+        // Maison, Collection, Boutique : l'huître n'est pas à l'écran, la charnière ne l'ouvre pas et ne passe pas à la suivante.
+        guard tab == .fishing else { return }
         switch action {
         case .none:
             break
