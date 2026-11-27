@@ -93,15 +93,21 @@ enum CreationArt {
         }
     }
 
-    /// Photo de la recette, si elle est dans le bundle. `-CreationDrawn` force le dessin par code.
+    /// Photo de la recette, si elle est dans le bundle : `creation-<recette>-<perle>` quand la recette a une photo par
+    /// sorte de perle (« Première lueur » accepte n'importe laquelle), sinon `creation-<recette>`.
+    /// `-CreationDrawn` force le dessin par code.
     nonisolated(unsafe) private static var photos: [String: Image?] = [:]  // lu et écrit seulement en dessinant (fil principal)
-    static func photo(_ recipeId: String) -> Image? {
+    static func photo(_ look: Look) -> Image? {
         guard !ProcessInfo.processInfo.arguments.contains("-CreationDrawn") else { return nil }
-        if photos[recipeId] == nil {
-            photos[recipeId] = Bundle.main.url(forResource: "creation-" + recipeId, withExtension: "png")
+        let base = "creation-" + look.recipeId
+        return look.pearls.first.flatMap { load(base + "-" + $0.id) } ?? load(base)
+    }
+    private static func load(_ name: String) -> Image? {
+        if photos[name] == nil {
+            photos[name] = Bundle.main.url(forResource: name, withExtension: "png")
                 .flatMap { UIImage(contentsOfFile: $0.path) }.map { Image(uiImage: $0) }
         }
-        return photos[recipeId] ?? nil
+        return photos[name] ?? nil
     }
 
     /// Dessine la création. `pearls: false` : avant le sertissage, sur l'établi (la photo du bijou, estompée comme un
@@ -110,7 +116,7 @@ enum CreationArt {
         let m = look.metal, slots = Self.slots(look)
         c.save()
         defer { c.restore() }
-        if let image = photo(look.recipeId) {
+        if let image = photo(look) {
             if !pearls { c.globalAlpha = 0.3 }
             c.drawImage(image, -1, -1, 2, 2)
             return

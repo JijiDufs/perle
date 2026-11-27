@@ -6,7 +6,8 @@ broches, **toujours des perles** dans le bijou. Les dessins par code de `Creatio
 
 ## Ce qui est là
 
-- `kling/<nom>.webp` : les 20 images de Kling (1024 px, fond noir), telles que générées.
+- `kling/<nom>.webp` : les 20 images de Kling (1024 px, fond noir), telles que générées, et la planche des 6 bagues
+  « Première lueur » (`bagues-premiere-lueur.webp`).
 - `decoupe.sh` : découpe tout. Les 8 recettes du carnet → `ios/PearlInc/Art/CreationPhotos/creation-<recette>.png`
   (512 px, fond transparent, chargées par `CreationArt.photo`) ; les 12 bijoux en plus → `reserve/bijou-<nom>.png`,
   hors de l'app, pour de futures pages du carnet.
@@ -38,8 +39,14 @@ Sur kling.ai : pas plus de 3 images en file à la fois (au-delà, le bouton ne f
 - Les perles baroques (irrégulières) : Kling les arrondit.
 - Le connecteur Kling de Claude Code : compte à 0 crédit. La génération se fait sur kling.ai dans Chrome.
 
+## « Première lueur », une photo par sorte de perle
+
+Cette recette accepte n'importe quelle perle. `ref-bagues.png` : la bague six fois, avec la photo de chaque perle de l'app
+posée dessus (rosée, baroque, noire, dorée, géante, maudite), faite par code. Kling l'a finie en **une planche** (2K, 3:2,
+2 crédits) : même mise en page, un petit chaton d'argent sous chaque perle. C'est la méthode « collage puis finition »,
+la seule où Kling garde une planche case par case. Photos : `creation-premiere-lueur-<perle>.png`, la blanche étant
+`creation-premiere-lueur.png` ; `CreationArt.photo` choisit d'après la perle utilisée.
+
 ## Reste à faire
 
-- « Première lueur » accepte n'importe quelle perle : il lui faut une photo par sorte (rosée, baroque, noire, dorée,
-  géante, maudite), 1 crédit chacune (« change seulement la perle »), ou poser la vraie perle du joueur par-dessus.
 - Montrer les vraies perles du joueur sur le bijou (forme, reflet) : aujourd'hui la photo montre des perles types.
