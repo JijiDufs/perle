@@ -500,6 +500,12 @@ final class GameModel {
         if let gained = player.sell(serial: card.serial) { gainedDust(gained); showReputation() }
     }
 
+    func toggleFavorite(_ card: PearlCard) {
+        player.toggleFavorite(serial: card.serial)
+        haptics.tick()
+        save()
+    }
+
     func sellAllDuplicates() {
         gainedDust(player.sellAllDuplicates())
         showReputation()

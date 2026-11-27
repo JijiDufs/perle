@@ -94,7 +94,7 @@ private func card(_ pearlId: String, serial: Int, lustre: Lustre = .B, cracked: 
 @Test func revendreMissionsNiveauEtPoissonComptent() {
     var player = PlayerState.new(seededRng(7), tuning, now: 0)
     player.pearlCards = (0..<25).map { card("white", serial: $0) }
-    _ = player.sell(serial: 0)
+    _ = player.sell(serial: 1)
     #expect(player.stats.sold == 1)
     _ = player.sellAllDuplicates()
     #expect(player.stats.sold == 24 && player.hasAchievement("alchimiste"))

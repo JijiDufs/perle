@@ -99,9 +99,23 @@ private func newPlayer() -> PlayerState {
     #expect(Set(player.sellableDuplicates().map(\.serial)) == [2, 6])
     #expect(player.sellAllDuplicates() == 2 * catalog.sellDust("white"))
     #expect(Set(player.pearlCards.map(\.serial)) == [1, 3, 4, 5])
-    // À la main : la 1 peut partir (les autres ont sa forme, son reflet, son lustre), pas les 3, 4 et 5.
-    #expect([1, 3, 4, 5].filter { player.canSell(serial: $0) } == [1])
+    // À la main non plus : chacune est la plus chère d'une forme, d'un reflet ou d'un lustre.
+    #expect(player.pearlCards.allSatisfy { !player.canSell(serial: $0.serial) })
     #expect(player.sell(serial: 3) == nil)   // la seule goutte qui reste
+}
+
+@Test func unFavoriNeSeRevendPas() {
+    var player = newPlayer()
+    player.pearlCards = [card(1, "white", value: 12), card(2, "white", value: 8), card(3, "white", value: 7)]
+    player.toggleFavorite(serial: 2)
+    #expect(!player.canSell(serial: 2) && player.sell(serial: 2) == nil)
+    #expect(player.sellAllDuplicates() == catalog.sellDust("white"))
+    #expect(player.pearlCards.map(\.serial) == [1, 2])
+    // Le favori se relit après une sauvegarde, et s'enlève.
+    let saved = try! JSONDecoder().decode(PlayerState.self, from: JSONEncoder().encode(player))
+    #expect(saved.pearlCards[1].favorite == true)
+    player.toggleFavorite(serial: 2)
+    #expect(player.canSell(serial: 2))
 }
 
 @Test func laPoussiereAchete() {

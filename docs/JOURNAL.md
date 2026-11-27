@@ -8,13 +8,14 @@ Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 **Fait**
 - **Maison de Rose fusionnée dans `main`** (tests et build relancés avant la fusion) et poussée.
 - **iPhone Duo : la charnière n'agit plus sur l'huître depuis la Maison, la Collection ou la Boutique.** Avant, refermer puis rouvrir le téléphone sur un de ces onglets ouvrait l'huître cachée (ou passait à la suivante). Une garde dans `GameModel.hingeChanged` : hors Pêche et Écrins, la charnière ne pilote rien. L'app se construit ; **pas essayé au simulateur ni sur un Duo**.
-- **Revente : on garde une perle de chaque variante** (demande de Jules, AGENTS.md §6). « Revendre les doublons » garde, par sorte, une carte pour chaque lustre, forme et reflet possédés (en commençant par les plus belles) et les marques rares ; l'appui long ne propose « Revendre » que si rien n'est perdu, sinon « Ta seule avec cette forme, ce reflet ou ce lustre : on la garde. » Texte du comptoir mis à jour, FR / EN. `PlayerState.sellableDuplicates`, `canSell(serial:)`, test `onGardeUnePerleDeChaqueVariante`. Simulation : régulier 134 ✦ par jour (143 avant), bénitier J23 (J21 avant).
-- `npm test` (177), `swift test` (102), build de l'app : passent.
+- **Revente : on garde la plus belle perle de chaque variante** (demande de Jules, AGENTS.md §6). Par sorte, la carte la plus chère pour chaque lustre, forme, reflet et marque possédés ne se revend jamais, ni par « Revendre les doublons » ni à l'appui long (« Ta plus belle avec cette forme, ce reflet ou ce lustre : on la garde. »). Une seule règle pour les deux : `PlayerState.keptSerials`. Texte du comptoir mis à jour, FR / EN. Simulation : régulier 134 ✦ par jour (143 avant), bénitier J23 (J21 avant).
+- **Favoris** (demande de Jules) : appui long sur une perle → « Mettre en favori » / « Retirer des favoris », cœur doré sur la ligne ; un favori n'est jamais revendu (`PearlCard.favorite`, champ facultatif : les anciennes sauvegardes se chargent). Perles seulement, pas les bijoux.
+- `npm test` (177), `swift test` (103), build de l'app : passent.
 
 **Reste à faire**
-- Essayer sur iPhone : le comptoir (nombre de doublons proposé) et l'appui long sur une perle unique par sa variante. Rien de tout cela n'a été vu à l'écran.
+- Essayer sur iPhone : le comptoir (nombre de doublons proposé), l'appui long sur une perle gardée, la mise en favori. Rien de tout cela n'a été vu à l'écran.
 - La charnière hors Pêche : à essayer avec la charnière simulée.
-- Les bijoux gardent leur règle (le plus beau par rareté, éclats parfaits) : à étendre aux types et métaux si Jules le veut.
+- Les bijoux gardent leur règle (le plus beau par rareté, éclats parfaits) et n'ont pas de favoris : à étendre si Jules le veut.
 
 ---
 ## 2026-11-20 (Maison de Rose, temps 2 : l'onglet et les lettres) · Jules · Claude Code · branche `claude/ios-maison-de-rose-6d27d9`

@@ -14,6 +14,8 @@ public struct PearlCard: Codable, Sendable, Equatable, Identifiable {
     public let traits: PearlTraits?
     /// Achetée avec la poussière d'or plutôt que pêchée.
     public var fromDust: Bool?
+    /// Mise en favori par le joueur : jamais revendue, ni à la main ni en lot.
+    public var favorite: Bool?
     public var id: Int { serial }
 }
 
@@ -254,9 +256,9 @@ public struct PlayerState: Codable, Sendable, Equatable {
             + [card.traits.map { "shape:\($0.shape)" }, card.traits.map { "overtone:\($0.overtone)" }, card.traits?.mark.map { "mark:\($0)" }].compactMap { $0 }
     }
 
-    /// Les doublons qu'on peut revendre d'un coup. Par sorte, du plus bel exemplaire au moins beau, on garde chaque carte
-    /// qui apporte un lustre, une forme ou un reflet de plus ; et toutes les perles à marque rare.
-    public func sellableDuplicates() -> [PearlCard] {
+    /// Les cartes qu'on ne revend jamais : par sorte, la plus chère pour chaque lustre, forme, reflet et marque possédés
+    /// (à valeur égale, la plus ancienne).
+    private func keptSerials() -> Set<Int> {
         var kept = Set<Int>()
         for pearlId in Set(pearlCards.map(\.pearlId)) {
             var covered = Set<String>()
@@ -265,18 +267,29 @@ public struct PlayerState: Codable, Sendable, Equatable {
                 if !covered.isSuperset(of: keys) { kept.insert(card.serial); covered.formUnion(keys) }
             }
         }
-        return pearlCards.filter { !kept.contains($0.serial) && $0.traits?.mark == nil }
+        return kept
     }
 
-    /// Vrai si on peut revendre cette perle sans rien perdre : une autre carte de sa sorte a son lustre, sa forme,
-    /// son reflet et sa marque.
+    /// Les doublons qu'on peut revendre d'un coup : tout sauf les cartes gardées (`keptSerials`), les perles à marque
+    /// rare et les favoris.
+    public func sellableDuplicates() -> [PearlCard] {
+        let kept = keptSerials()
+        return pearlCards.filter { !kept.contains($0.serial) && $0.traits?.mark == nil && $0.favorite != true }
+    }
+
+    /// Vrai si on peut revendre cette perle à la main : ni favori, ni la plus chère d'une de ses variantes.
     public func canSell(serial: Int) -> Bool {
         guard let card = pearlCards.first(where: { $0.serial == serial }) else { return false }
-        let others = Set(pearlCards.filter { $0.pearlId == card.pearlId && $0.serial != serial }.flatMap(variantKeys))
-        return others.isSuperset(of: variantKeys(card))
+        return card.favorite != true && !keptSerials().contains(serial)
     }
 
-    /// Revend une perle. Jamais le dernier exemplaire d'une sorte, ni d'une de ses variantes. Renvoie la poussière gagnée.
+    /// Met une perle en favori, ou l'en retire.
+    public mutating func toggleFavorite(serial: Int) {
+        guard let index = pearlCards.firstIndex(where: { $0.serial == serial }) else { return }
+        pearlCards[index].favorite = pearlCards[index].favorite == true ? nil : true
+    }
+
+    /// Revend une perle, si `canSell` le permet. Renvoie la poussière gagnée.
     public mutating func sell(serial: Int, catalog: Catalog = .shared) -> Int? {
         guard canSell(serial: serial), let card = pearlCards.first(where: { $0.serial == serial }) else { return nil }
         pearlCards.removeAll { $0.serial == serial }

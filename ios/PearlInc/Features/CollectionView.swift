@@ -81,7 +81,7 @@ struct CollectionView: View {
 
         if !game.player.pearlCards.isEmpty {
             VStack(spacing: 12) {
-                section("Mes perles", note: "Appui long sur une perle en double pour la revendre.")
+                section("Mes perles", note: "Appui long sur une perle pour la revendre ou la mettre en favori.")
                 Picker("Trier les cartes", selection: $sort) {
                     Text("Rareté").tag(CardSort.rarity)
                     Text("Récentes").tag(CardSort.recent)
@@ -157,7 +157,7 @@ struct CollectionView: View {
                 Spacer()
                 Text("✦ \(game.player.dust)").font(.headline.monospacedDigit()).foregroundStyle(Palette.gold)
             }
-            Text("Revends tes doublons contre de la poussière d’or. On garde toujours une perle de chaque sorte, forme, reflet et lustre.")
+            Text("Revends tes doublons contre de la poussière d’or. On garde toujours la plus belle perle de chaque sorte, forme, reflet et lustre, et tes favoris.")
                 .font(.footnote).opacity(0.75)
             Button {
                 confirmSellAll = true
@@ -529,6 +529,9 @@ private struct PearlRow: View {
                     Text("\(pearl.rarity) · lustre \(card.lustre.rawValue)").font(.caption).foregroundStyle(.white.opacity(0.6))
                 }
                 Spacer()
+                if card.favorite == true {
+                    Image(systemName: "heart.fill").font(.footnote).foregroundStyle(Palette.gold).accessibilityLabel("Favori")
+                }
                 Text("\(Int(card.value))").font(.headline.monospacedDigit()).foregroundStyle(Palette.gold)
             }
             .padding(.vertical, 4)
@@ -536,10 +539,17 @@ private struct PearlRow: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            if isDuplicate {
+            if card.favorite == true {
+                Button("Retirer des favoris", systemImage: "heart.slash") { game.toggleFavorite(card) }
+                Text("En favori : on la garde.")
+            } else {
+                Button("Mettre en favori", systemImage: "heart") { game.toggleFavorite(card) }
+            }
+            if card.favorite == true {
+            } else if isDuplicate {
                 Button("Revendre · + \(game.catalog.sellDust(card.pearlId)) ✦", systemImage: "sparkles") { game.sell(card) }
             } else if game.player.count(of: card.pearlId) > 1 {
-                Text("Ta seule avec cette forme, ce reflet ou ce lustre : on la garde.")
+                Text("Ta plus belle avec cette forme, ce reflet ou ce lustre : on la garde.")
             } else {
                 Text("Ta seule \(pearl.name.lowercased()) : on la garde.")
             }
