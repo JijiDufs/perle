@@ -32,7 +32,7 @@ enum JewelArt {
         return g
     }
 
-    private static func metalGradient(_ c: Canvas2D, _ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double, _ col: String) -> Gradient2D {
+    static func metalGradient(_ c: Canvas2D, _ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double, _ col: String) -> Gradient2D {
         let g = c.createLinearGradient(x0, y0, x1, y1)
         g.addColorStop(0, shadeColor(col, 0.4))
         g.addColorStop(0.3, tintColor(col, 0.6))

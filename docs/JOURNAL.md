@@ -3,6 +3,29 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-11-27 (L'Atelier, temps 1 : l'établi et les créations) · Jules · Claude Code · branche `claude/ios-atelier-b9415b`
+
+**Fait** (dessin seulement : aucune règle, aucun écran, rien de branché dans l'app ; la webapp ne change pas)
+- Lot iOS « L'Atelier », **temps 1 : l'établi de sertissage et les 8 créations, à montrer à Jules avant la suite**.
+- **L'établi est en 3D (RealityKit), comme l'écrin et la Maison** (`ios/PearlInc/Art/Atelier3D/Workbench3DScene.swift`) : une presse de joaillier en noyer et laiton, deux plateaux de velours bleu nuit autour d'une charnière, sur un sous-main de cuir vert (la couleur de l'atelier de Rose), avec ses outils dans les coins (coupelle de perles, bobine de fil d'or, loupe, brucelles). Les perles attendent sur le plateau du fond, la monture sur celui de devant ; le plateau du fond se rabat (`closure` 0…1) et chaque perle tombe à sa place : elles sont rangées **en miroir** des emplacements de la monture. Une lueur de la couleur de la perle filtre entre les plateaux quand ils se rejoignent ; refermée, on lit « Maison Rose, perles fines » doré sur le dessous. Sur le pli du Duo : vue de dessus, charnière sur le pli, perles à gauche, monture à droite, bijou serti à droite (rien sur le pli).
+- Pourquoi la 3D pour l'établi : c'est un objet qu'on referme, avec de vraies ombres et une vraie lueur, et c'est la même technique que l'écrin (une seule scène, trois points de vue).
+- **Les créations sont en 2D par code** (`ios/PearlInc/Art/CreationArt.swift`) : la monture est dessinée (métal poli, chaîne, griffes, feuilles, rayons) et **les perles sont les vraies photos des perles utilisées** (`PearlArt` : forme, reflet, marque, fêlure). Une création se dessine donc à toute taille (vignette du présentoir, carte, partage, vitrine) sans rendu 3D. 8 dessins : bague à griffes, boucles à crochet, bracelet, broche en rameau, collier en chute (Rivage), collier à pampilles (Aube rosée), bague à entourage de diamants (Nuit d'encre), pendentif soleil.
+- Sur l'établi, avant le sertissage, les perles sont de vraies perles 3D à leur forme (ronde, bouton, goutte, cerclée, baroque) ; après, le bijou posé est le dessin avec les photos.
+- Petits ajouts : `Canvas2D.drawOnScreen` (dessiner une perle en points d'écran depuis un repère agrandi) ; `JewelArt.metalGradient`, `House3DScene.texture` et `straightAlpha` ne sont plus privés (réutilisés).
+- Rendu sur le Mac, sans simulateur : `sh scripts/atelier/rendus.sh` (outil `atelier3d` du paquet `scripts/app-store-visuels/vitrine`) → **14 images dans `docs/atelier/`** : l'établi ouvert, à moitié, presque et tout à fait refermé, serti, avec une bague, avec des boucles, sur le pli du Duo (avant, après) ; la planche des 8 créations et 4 en grand. Les perles des images sont des exemples.
+- L'app se construit pour le simulateur. `npm test`, `npm run build`, `swift test` non relancés : ni `src/` ni `ios/PearlCore` n'ont changé.
+
+**Reste à faire (temps 2, après l'avis de Jules)**
+- Tout le lot : règles (`atelier.ts`, `setting.ts` → PearlCore), export, parité, écrans (carnet, choix des perles, sertissage au pincement / à un doigt / à la charnière / VoiceOver, carte, partage), volet « Créations », vitrine, lettres de Rose, succès, sauvegarde, FR / EN, simulation d'économie.
+- La carte d'une création devra garder les traits des perles utilisées (la webapp ne garde que leur couleur).
+- Questions d'équilibrage posées à Jules : prix des montures, niveau d'ouverture, ce que rapporte une création, perles gardées par la règle de revente.
+
+**Fragile**
+- Vu seulement en images rendues sur le Mac : rien n'a tourné dans l'app ni au simulateur, aucun geste. La lumière et la nacre des perles 3D sont réglées à l'œil sur ces rendus.
+- Le reflet des perles 3D de l'établi est discret (teinte seulement) ; le reflet exact se voit sur le bijou fini (photo).
+- L'outil `atelier3d` plantait avec deux fenêtres : il garde une seule fenêtre qu'il redimensionne.
+
+---
 ## 2026-11-27 (Collection : présentoir, liste en option, pages) · Jules · Claude Code · branche `jules/charniere-onglets`
 
 **Fait** (app iOS seulement ; ni les règles de `ios/PearlCore` ni la webapp ne changent)

@@ -151,6 +151,14 @@ final class Canvas2D {
         g.draw(image, in: CGRect(x: x, y: y, width: w, height: h))
     }
 
+    /// Pour les dessins écrits en points d'écran (les perles : leurs traits ont une épaisseur minimale en points) :
+    /// le contexte sans le repère courant, le point (x, y) et l'échelle du repère à l'écran.
+    func drawOnScreen(_ x: Double, _ y: Double, _ body: (inout GraphicsContext, CGPoint, Double) -> Void) {
+        var g = state.context
+        g.opacity *= state.alpha
+        body(&g, point(x, y), sqrt(abs(state.ctm.a * state.ctm.d - state.ctm.b * state.ctm.c)))
+    }
+
     // MARK: - Interne
 
     /// Contexte de dessin : repère courant, mode de fusion et transparence.

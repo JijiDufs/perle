@@ -6,7 +6,7 @@ import SwiftUI
 extension House3DScene {
     private static var textures: [String: TextureResource] = [:]
 
-    private static func texture(_ key: String, _ w: Double, _ h: Double, opaque: Bool = true, _ draw: @escaping (Canvas2D) -> Void) -> TextureResource? {
+    static func texture(_ key: String, _ w: Double, _ h: Double, opaque: Bool = true, _ draw: @escaping (Canvas2D) -> Void) -> TextureResource? {
         if let texture = textures[key] { return texture }
         let renderer = ImageRenderer(content: Canvas { context, _ in draw(Canvas2D(context)) }.frame(width: w, height: h))
         renderer.scale = 1
@@ -18,7 +18,7 @@ extension House3DScene {
     }
 
     /// RealityKit lit les couleurs comme non prémultipliées (même conversion que l'écrin 3D).
-    private static func straightAlpha(_ image: CGImage) -> CGImage? {
+    static func straightAlpha(_ image: CGImage) -> CGImage? {
         let w = image.width, h = image.height
         var pixels = [UInt8](repeating: 0, count: w * h * 4)
         let space = CGColorSpace(name: CGColorSpace.sRGB)!
