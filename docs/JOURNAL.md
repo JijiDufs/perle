@@ -3,6 +3,26 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-02 (lagons : le premier lot préparé) · Jules · Claude Code · `main`
+
+**Fait**
+- Demande de Jules : enchaîner sur les lagons après l'Atelier (bateau qui vogue, nouveau décor, game design, perles en photo par Higgsfield). `docs/ios-feuille-de-route.md` : les lagons passent juste après l'Atelier.
+- **`docs/lagons.md` §12** : le Jardin d'algues en détail. 7 perles calées case par case sur celles de la Crique ; 1re version refusée par Jules (« toutes vertes », « sois plus inventif », penser aux formes), **2e version** : bulle, pollen, raisin de mer, oursin, méduse, fougère, fleur de nacre, chacune avec ses propres formes (chapelet, graine, grappe, galette, cloche, spirale, éclose…), album « Herbier du jardin » (8 trouvailles), la pieuvre voleuse, le décor (forêt de kelp, rais vert doré), l'animation du bateau (≈ 2 s), le plan de fabrication des photos.
+- Higgsfield : 70 crédits sur le compte relié, 0,75 crédit l'image `gpt_image_2_6` (devis demandé, **rien n'est généré**). Estimation du lot : ≈ 11 images, moins de 10 crédits sans les reprises.
+- Session de l'Atelier relancée le même jour avec le nouveau design demandé par Jules (glisser-déposer, « Fusionner », pliage du Duo).
+
+- **Planche d'essai des 7 perles** générée sur Higgsfield (`gpt_image_2_6`, qualité moyenne, 1K, **1 crédit**, avec six perles de l'app en référence) : `docs/lagons/essai-jardin-perles-v1.png`. À corriger dans les vraies planches : « cœur » pris au pied de la lettre (un cœur dans la méduse et dans la fleur : écrire « centre »), le pollen ressemble à un citron, rendu un peu plus « 3D » que les perles peintes de la Crique.
+
+- **Direction validée par Jules sur la planche d'essai**, puis **les 9 planches définitives** faites le soir même (Higgsfield, `gpt_image_2_6`, 2K qualité haute, 2 crédits la planche, aucune reprise) : les 7 perles dans toutes leurs formes et les 8 trouvailles de l'« Herbier du jardin ». **35 photos découpées** dans `scripts/lagons-planches/jardin/decoupe/`, aperçus dans `docs/lagons/`. Style tenu par six perles de l'app en référence et une consigne commune (gouache, mêmes reflets) ; trouvailles en photo de studio comme les 25 existantes.
+- `scripts/lagons-planches/decoupe.py` : nouvelle découpe, qui garde la transparence rendue par le modèle (perles translucides), retire un fond noir plein depuis les bords quand il y en a un, et repère les objets eux-mêmes (le modèle ne respecte pas la grille au pixel près). Consignes et pièges : `scripts/lagons-planches/LISEZMOI.md`.
+- Higgsfield : 19 crédits dépensés en tout, 51 restants.
+
+**Reste à faire**
+- La pieuvre voleuse (pas générée) ; les reflets par teinte, la fêlure et les marques rares sur les formes nouvelles.
+- Mettre les photos dans l'app avec le lot (catalogue, formes, FR / EN) : elles ne sont dans aucun build.
+- Le code du lot attend la fusion de l'Atelier (mêmes fichiers).
+
+---
 ## 2026-11-27 (lagons : proposition de game design) · Jules · Claude Code · `main`
 
 **Fait**

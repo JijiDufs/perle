@@ -30,6 +30,8 @@ Une seule version peut être en revue à la fois : on ne prépare l'envoi du lot
 | **1.7** | Expertise à la loupe | Mini-jeu des pierres précieuses (peut rejoindre un lot « Écrins 2 ») | — |
 | **1.8+** | Lagons 3 et 4, nouvelles coquilles | Contenu régulier | — |
 
+> **2026-12-02, demande de Jules : les lagons passent juste après l'Atelier** (avant « Compte utile » et l'Expertise). Premier lot : la carte des marées, le bateau et le Jardin d'algues, décrit dans `docs/lagons.md` §12.
+
 **Pourquoi cet ordre** : d'abord une base saine (équité, rythme) ; puis le contenu qui fait revenir longtemps (écrins, Maison) et le puits qui donne un sens aux doublons (Atelier) ; l'Expertise, un raffinement, après.
 
 **Missions** : chaque lot ajoute ses sortes de missions dans `MissionKind`, sans en changer le nombre, et seulement si elles sont faisables chaque jour.
