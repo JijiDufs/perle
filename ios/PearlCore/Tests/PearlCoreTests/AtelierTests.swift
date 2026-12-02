@@ -229,3 +229,15 @@ private extension PlayerState {
         #expect(english.chapters.first { $0.id == chapter }?.paragraphs.count == catalog.chapters.first { $0.id == chapter }?.paragraphs.count)
     }
 }
+
+@Test func lesCreationsSeTrientParEtoilesRecentesOuValeur() throws {
+    var player = crafter(level: 12)
+    let cracked = player.add("white", .C, cracked: true, value: 900)
+    let fine = player.add("white", .S, value: 50)
+    let made = [player.craft("premiere-lueur", serials: [cracked], now: 1_000), player.craft("premiere-lueur", serials: [fine], now: 2_000)]
+    let first = try #require(made[0]), second = try #require(made[1])
+    #expect(second.stars > first.stars && first.value > second.value)
+    #expect(player.creations(sortedBy: .rarity).map(\.serial) == [second.serial, first.serial])
+    #expect(player.creations(sortedBy: .recent).map(\.serial) == [second.serial, first.serial])
+    #expect(player.creations(sortedBy: .value).map(\.serial) == [first.serial, second.serial])
+}

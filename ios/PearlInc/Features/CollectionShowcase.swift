@@ -37,6 +37,8 @@ enum Showcase {
     /// Velours du plateau : bleu nuit pour les perles (l'intérieur des écrins), bordeaux pour les bijoux (le salon).
     static let pearlVelvet = [Color(hex: "#2A3152"), Color(hex: "#10131F")]
     static let jewelVelvet = [Color(hex: "#4A1426"), Color(hex: "#1C060D")]
+    /// Vert sombre, comme le velours de l'établi, pour les créations.
+    static let creationVelvet = [Color(hex: "#1D4034"), Color(hex: "#08160F")]
 }
 
 /// Les cartes d'un volet, page par page (glisser, ou les flèches) : un plateau de joaillier à compartiments,
@@ -298,6 +300,53 @@ struct JewelWell: View {
         return [game.catalog.jewelName(card.jewel, variant: card.variant), game.catalog.jewelRarity(card.jewel.rarityId).rarity,
                 card.perfect ? String(localized: "Éclat parfait") : nil, String(localized: "valeur \(value)")].compactMap { $0 }.joined(separator: ", ")
     }
+}
+
+/// Une création posée dans son compartiment : sa photo, ses étoiles, sa valeur ; un sceau si elle est en vitrine.
+struct CreationWell: View {
+    @Environment(GameModel.self) private var game
+    let card: CraftedCard
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            ShowcaseWell {
+                VStack(spacing: 2) {
+                    CreationThumb(look: CreationArt.Look(card, catalog: game.catalog), size: Showcase.jewelSize, plain: true)
+                    WellValue(text: "\(Int(card.value))")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .topLeading) {
+                    Text(verbatim: "\(card.stars)★").font(.caption2.weight(.bold)).foregroundStyle(Palette.gold).padding(7)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if game.showcasedCreation?.serial == card.serial { Image(systemName: "checkmark.seal.fill").font(.caption2).foregroundStyle(Palette.gold).padding(7) }
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(creationLabel(card, game))
+        }
+        .buttonStyle(.plain)
+        .contextMenu { creationMenu(card, game) }
+    }
+}
+
+/// Ce que VoiceOver dit d'une création : son nom, ses étoiles, sa valeur, la vitrine.
+@MainActor func creationLabel(_ card: CraftedCard, _ game: GameModel) -> String {
+    let value = "\(Int(card.value))", stars = card.stars
+    return [game.catalog.recipe(card.recipeId)?.name ?? card.recipeId, String(localized: "\(stars) étoiles sur 5"), String(localized: "valeur \(value)"),
+            game.showcasedCreation?.serial == card.serial ? String(localized: "En vitrine") : nil].compactMap { $0 }.joined(separator: ", ")
+}
+
+/// L'appui long sur une création : la mettre dans la vitrine de la Maison, ou l'en retirer. Une création ne se revend pas.
+@MainActor @ViewBuilder
+func creationMenu(_ card: CraftedCard, _ game: GameModel) -> some View {
+    if game.showcasedCreation?.serial == card.serial {
+        Button("Retirer de la vitrine", systemImage: "storefront") { game.showcase(creation: nil) }
+    } else {
+        Button("Mettre en vitrine", systemImage: "storefront") { game.showcase(creation: card.serial) }
+    }
+    Text("Faite main : elle ne se revend pas.")
 }
 
 private struct WellValue: View {

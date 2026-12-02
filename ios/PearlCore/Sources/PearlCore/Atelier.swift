@@ -253,6 +253,17 @@ extension PlayerState {
     }
 
     /// La création posée dans la vitrine de la Maison, si le joueur en a choisi une et qu'il l'a toujours.
+    /// Les créations dans l'ordre choisi à la collection : « rareté » = les étoiles, puis la valeur.
+    public func creations(sortedBy sort: CardSort) -> [CraftedCard] {
+        craftedCards.sorted { a, b in
+            switch sort {
+            case .rarity: a.stars != b.stars ? a.stars > b.stars : a.value != b.value ? a.value > b.value : a.serial > b.serial
+            case .recent: a.foundAt != b.foundAt ? a.foundAt > b.foundAt : a.serial > b.serial
+            case .value: a.value != b.value ? a.value > b.value : a.serial > b.serial
+            }
+        }
+    }
+
     public var showcasedCreation: CraftedCard? {
         showcaseCreation.flatMap { serial in craftedCards.first { $0.serial == serial } }
     }

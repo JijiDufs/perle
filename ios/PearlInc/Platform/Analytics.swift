@@ -18,6 +18,8 @@ enum Analytics {
         case mission = "Mission.claimed"
         case calendar = "Calendar.claimed"
         case level = "Level.reached"
+        /// Une création sertie à l'atelier : recette, étoiles, bouton ou charnière.
+        case craft = "Atelier.crafted"
     }
 
     private static let appID = Bundle.main.object(forInfoDictionaryKey: "TelemetryDeckAppID") as? String ?? ""

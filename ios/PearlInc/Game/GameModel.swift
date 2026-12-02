@@ -348,6 +348,8 @@ final class GameModel {
         hingeOpen = !hinge.isClosed
         // Le joueur a choisi le pouce : la charnière ne pilote plus rien.
         guard hingePlay else { return }
+        // L'atelier est ouvert par-dessus la Maison : la charnière y pilote la presse, rien d'autre.
+        if atelierShown { return atelierHingeChanged(action) }
         if tab == .ecrins { return ecrinHingeChanged(action) }
         // Maison, Collection, Boutique : l'huître n'est pas à l'écran, la charnière ne l'ouvre pas et ne passe pas à la suivante.
         guard tab == .fishing else { return }
@@ -731,6 +733,11 @@ final class GameModel {
 
     /// Ce que montre la Maison : les éléments restaurés, l'étape du rang, la plus belle perle en vitrine.
     var houseLook: HouseLook {
+        // La création que le joueur a mise en vitrine ; sinon sa plus belle perle.
+        if let creation = player.showcasedCreation, let pearl = creation.pearls.first {
+            return HouseLook(restored: player.restoredFeatures(catalog: catalog), stage: houseStage,
+                             showcaseHex: catalog.pearl(pearl.pearlId).color, showcaseMetalHex: catalog.metal(creation.metal)?.color)
+        }
         let best = player.pearlCards.max { ($0.value, -$0.serial) < ($1.value, -$1.serial) }
         return HouseLook(restored: player.restoredFeatures(catalog: catalog), stage: houseStage,
                          showcaseHex: best.map { catalog.pearl($0.pearlId).color })
@@ -747,6 +754,105 @@ final class GameModel {
         haptics.reveal(tier: 1)
         audio.reward()
         return dust
+    }
+
+    // MARK: - L'Atelier
+
+    /// L'atelier s'ouvre en lisant la lettre de l'établi : avant, la pièce dort et rien n'y mène.
+    var atelierOpen: Bool { houseUnlocked && player.isAtelierOpen(catalog: catalog) }
+    /// Les pages du carnet déjà retrouvées.
+    var recipes: [Recipe] { houseUnlocked ? player.availableRecipes(catalog: catalog) : [] }
+    var nextRecipeLevel: Int? { player.nextRecipeLevel(catalog: catalog) }
+    /// L'écran de l'atelier est ouvert : sur le Duo, la charnière y pilote la presse.
+    var atelierShown = false {
+        didSet { if !atelierShown { cancelPress(); hingeCrafted = nil } }
+    }
+    /// iPhone Duo : le joueur a confirmé « Prêt » ; refermer le téléphone avant cet instant fusionne.
+    private(set) var pressReadyUntil: Date?
+    /// La création que la charnière vient de sertir, téléphone fermé : montrée quand il se rouvre.
+    private(set) var hingeCrafted: CraftedCard?
+    @ObservationIgnored private var press = AtelierPress()
+    @ObservationIgnored private var pressOrder: (recipe: Recipe, serials: [Int])?
+
+    func craftCandidates(for recipe: Recipe) -> [CraftCandidate] { player.craftCandidates(for: recipe, catalog: catalog) }
+    func craftPreview(_ recipe: Recipe, serials: [Int]) -> CraftPreview? { player.craftPreview(recipe, serials: serials, catalog: catalog) }
+    func craftBlocker(_ recipe: Recipe, serials: [Int]) -> CraftBlocker? { player.craftBlocker(recipe, serials: serials, catalog: catalog) }
+
+    /// Fusionne (bouton « Fusionner », action VoiceOver, ou presse du Duo) : le Core consomme les perles et la monture
+    /// et rend la carte ; nil si quelque chose l'empêche (rien n'est alors consommé).
+    @discardableResult
+    func craft(_ recipe: Recipe, serials: [Int]) -> CraftedCard? {
+        guard let card = player.craft(recipe.id, serials: serials, now: Clock.nowMs, catalog: catalog) else { return nil }
+        save()
+        showReputation()
+        Analytics.send(.craft, ["recipe": recipe.id, "stars": String(card.stars), "hinge": String(hasHinge)])
+        return card
+    }
+
+    /// iPhone Duo : le joueur a confirmé « Prêt » (tous les emplacements remplis, rappel de ce qui sera consommé).
+    /// Refermer le téléphone dans les `readySeconds` fusionne ; passé ce délai, ou hors de l'écran, plus rien.
+    func armPress(_ recipe: Recipe, serials: [Int]) {
+        guard hasHinge, craftBlocker(recipe, serials: serials) == nil else { return }
+        let seconds = catalog.atelier.readySeconds
+        press.arm(now: Clock.nowMs, seconds: seconds)
+        pressOrder = (recipe, serials)
+        pressReadyUntil = Date().addingTimeInterval(seconds)
+        haptics.prepare()
+        audio.tap()
+    }
+
+    func cancelPress() {
+        press.disarm()
+        pressOrder = nil
+        pressReadyUntil = nil
+    }
+
+    /// La création sertie à la charnière a été montrée.
+    func acknowledgeHingeCraft() { hingeCrafted = nil }
+
+    private func atelierHingeChanged(_ action: HingeAction) {
+        guard case .closed = action else { return }
+        let order = pressOrder
+        let fuse = press.closed(now: Clock.nowMs)
+        cancelPress()
+        guard fuse, let order, let card = craft(order.recipe, serials: order.serials) else { return }
+        hingeCrafted = card
+        // Téléphone fermé, écran caché : la fusion se sent et s'entend.
+        feel(.fuse)
+    }
+
+    /// La création mise en avant dans la vitrine de la Maison (nil : la plus belle perle, comme avant).
+    var showcasedCreation: CraftedCard? { player.showcasedCreation }
+    func showcase(creation serial: Int?) {
+        player.showcase(creation: serial)
+        save()
+    }
+
+    /// Ce que l'établi fait sentir sous le doigt.
+    enum BenchFeel {
+        /// Une perle (ou la monture) quitte le plateau du bas, passe au-dessus d'un emplacement libre, s'y pose, en est retirée.
+        case pick, magnet, drop(slot: Int), remove
+        case fuse
+        case reveal(stars: Int)
+    }
+
+    func feel(_ feel: BenchFeel) {
+        switch feel {
+        case .pick: haptics.tick()
+        case .magnet: haptics.tick()
+        case .drop(let slot):
+            haptics.softPop()
+            audio.tick(step: slot)
+        case .remove:
+            haptics.tick()
+            audio.tap()
+        case .fuse:
+            haptics.pop()
+            audio.pop()
+        case .reveal(let stars):
+            haptics.reveal(tier: stars >= 4 ? 3 : 1)
+            audio.reveal(.pearl, tier: min(3, max(0, stars - 2)))
+        }
     }
 
     // MARK: - Écrins

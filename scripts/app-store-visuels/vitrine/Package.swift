@@ -24,6 +24,6 @@ let package = Package(name: "vitrine", platforms: [.macOS("15.0")],
                       exclude: ["House3D/House3DView.swift"]),
     // L'établi de sertissage (RealityKit) et les créations de l'atelier, rendus sur le Mac (scripts/atelier/rendus.sh).
     .executableTarget(name: "atelier3d", dependencies: [.product(name: "PearlCore", package: "PearlCore")],
-                      exclude: ["Art/LagoonBackground.swift", "Art/CardStyle.swift", "Art/Oyster3D", "Art/Ecrin3D", "Art/House3D/House3DView.swift",
+                      exclude: ["Art/LagoonBackground.swift", "Art/CardStyle.swift", "Art/Oyster3D", "Art/Ecrin3D", "Art/House3D/House3DView.swift", "Art/Atelier3D/Workbench3DView.swift",
                                 "Art/PearlPhotos", "Art/JewelPhotos", "Art/FindPhotos", "Art/CreationPhotos", "Art/thief-fish.png"]),
   ])

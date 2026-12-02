@@ -10,6 +10,7 @@ struct PearlCardView: View {
         case find(FindCard, dust: Int)
         case empty(serial: Int)
         case jewel(JewelCard)
+        case creation(CraftedCard)
     }
 
     @Environment(GameModel.self) private var game
@@ -61,6 +62,7 @@ struct PearlCardView: View {
         case .find(let card, _): CardFrame.find(tier: game.catalog.find(card.findId).tier)
         case .empty: CardFrame.pearl("empty")
         case .jewel(let card): CardFrame.jewel(card, catalog: game.catalog)
+        case .creation(let card): CardFrame.creation(stars: card.stars)
         }
     }
 
@@ -71,6 +73,7 @@ struct PearlCardView: View {
         case .find(let card, _): return game.catalog.find(card.findId).name
         case .empty: return game.catalog.pearl("empty").name
         case .jewel(let card): return game.catalog.jewelName(card.jewel, variant: card.variant)
+        case .creation(let card): return game.catalog.recipe(card.recipeId)?.name ?? card.recipeId
         }
     }
 
@@ -82,11 +85,13 @@ struct PearlCardView: View {
             return String(repeating: "◆", count: min(tier, 3)) + String(repeating: "★", count: max(0, tier - 3))
         case .empty: return game.catalog.pearl("empty").rarity
         case .jewel(let card): return game.catalog.jewelRarity(card.jewel.rarityId).rarity
+        case .creation(let card): return String(repeating: "★", count: card.stars)
         }
     }
 
     private var showsHolo: Bool {
         if case .jewel(let card) = content { return card.perfect || game.catalog.jewelRarity(card.jewel.rarityId).tier >= 3 }
+        if case .creation(let card) = content { return card.stars >= 4 }
         guard case .pearl(let card) = content, !card.cracked else { return false }
         return game.catalog.pearl(card.pearlId).revealTier >= 2
     }
@@ -97,7 +102,8 @@ struct PearlCardView: View {
         Canvas { c, size in
             let time = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600)
             let w = Double(size.width), h = Double(size.height)
-            let colors = frame.well.map { Color(hex: $0) }
+            // Une création repose toujours sur le velours sombre de l'établi.
+            let colors = (isCreation ? CardFrame.pearl("black").well : frame.well).map { Color(hex: $0) }
             c.fill(Path(CGRect(origin: .zero, size: size)), with: .radialGradient(
                 Gradient(colors: colors), center: CGPoint(x: w / 2, y: h * 0.55), startRadius: 6, endRadius: w * 0.75))
             switch content {
@@ -116,6 +122,13 @@ struct PearlCardView: View {
                 let side = min(w, h) * 1.05
                 JewelArt.draw(Canvas2D(c), w / 2, h / 2 + side * (JewelArt.yOffset(card.jewel) - 0.5), side / 440,
                               JewelArt.Look(card.jewel, variant: card.variant, catalog: game.catalog))
+            case .creation(let card):
+                let look = CreationArt.Look(card, catalog: game.catalog)
+                PearlArt.glow(&c, w / 2, h / 2, w * 0.5, look.pearls.first?.glow, 0.5, additive: false)
+                let canvas = Canvas2D(c), side = min(w, h) * 0.46
+                canvas.translate(w / 2, h / 2)
+                canvas.scale(side, side)
+                CreationArt.draw(canvas, look)
             case .empty:
                 let r = w * 0.17
                 c.stroke(Path(ellipseIn: CGRect(x: w / 2 - r, y: h / 2 - r, width: r * 2, height: r * 2)),
@@ -127,6 +140,7 @@ struct PearlCardView: View {
     }
 
     private var isFind: Bool { if case .find = content { true } else { false } }
+    private var isCreation: Bool { if case .creation = content { true } else { false } }
 
     @ViewBuilder private var details: some View {
         switch content {
@@ -183,6 +197,19 @@ struct PearlCardView: View {
                 } else if card.perfect {
                     Text("Éclat parfait : valeur ×\(game.tuning.glintPerfectMultiplier.formatted())").font(.system(size: 21 * s, weight: .bold))
                 }
+            }
+        case .creation(let card):
+            let recipe = game.catalog.recipe(card.recipeId)
+            VStack(alignment: .leading, spacing: 10 * s) {
+                HStack(alignment: .top, spacing: 10 * s) {
+                    stat("Étoiles", "\(card.stars) / 5")
+                    stat("Valeur", "\(Int(card.value))")
+                    stat("N°", GameText.serialTag(card.serial))
+                }
+                Text(verbatim: GameText.creationLine(card, catalog: game.catalog))
+                    .font(.system(size: 20 * s, weight: .medium)).opacity(0.75).lineLimit(1).minimumScaleFactor(0.7)
+                Text(recipe?.flavor ?? "").font(.system(size: 23 * s)).opacity(0.88).lineLimit(3).minimumScaleFactor(0.8)
+                Text("Fait main, à l’établi de Rose").font(.system(size: 21 * s, weight: .bold))
             }
         case .empty(let serial):
             VStack(spacing: 10 * s) {

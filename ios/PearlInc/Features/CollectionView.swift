@@ -7,7 +7,7 @@ import PearlCore
 /// probabilités. Toucher une carte l'agrandit.
 /// Nombre pair de colonnes partout, pour se couper proprement au pli du Duo.
 struct CollectionView: View {
-    private enum Shelf: Hashable { case pearls, jewels, finds }
+    private enum Shelf: Hashable { case pearls, jewels, creations, finds }
 
     @Environment(GameModel.self) private var game
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -28,10 +28,11 @@ struct CollectionView: View {
                 ScrollView {
                     VStack(spacing: 22) {
                         header
-                        if !game.player.findCards.isEmpty || !game.player.jewelCards.isEmpty {
+                        if !game.player.findCards.isEmpty || !game.player.jewelCards.isEmpty || !game.player.craftedCards.isEmpty {
                             Picker("Volet de la collection", selection: $shelf) {
                                 Text("Perles").tag(Shelf.pearls)
                                 if !game.player.jewelCards.isEmpty { Text("Bijoux").tag(Shelf.jewels) }
+                                if !game.player.craftedCards.isEmpty { Text("Créations").tag(Shelf.creations) }
                                 if !game.player.findCards.isEmpty { Text("Trouvailles").tag(Shelf.finds) }
                             }
                             .pickerStyle(.segmented)
@@ -40,6 +41,8 @@ struct CollectionView: View {
                             findAlbums
                         } else if shelf == .jewels && !game.player.jewelCards.isEmpty {
                             jewelShelf(scroll)
+                        } else if shelf == .creations && !game.player.craftedCards.isEmpty {
+                            creationShelf
                         } else {
                             pearlShelf(scroll)
                         }
@@ -264,6 +267,31 @@ struct CollectionView: View {
         return game.catalog.sortJewelCards(mine, sort)
     }
 
+    // MARK: - Créations
+
+    /// Les bijoux sertis à l'atelier (le volet n'existe qu'après la première création).
+    @ViewBuilder
+    private var creationShelf: some View {
+        VStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                section("Mes créations", note: "Serties à l’atelier de la Maison. Appui long pour en mettre une en vitrine.")
+                layoutPicker
+            }
+            Picker("Trier les cartes", selection: $sort) {
+                Text("Étoiles").tag(CardSort.rarity)
+                Text("Récents").tag(CardSort.recent)
+                Text("Valeur").tag(CardSort.value)
+            }
+            .pickerStyle(.segmented)
+            CardPages(cards: game.player.creations(sortedBy: sort), layout: layout, velvet: Showcase.creationVelvet) { card in
+                CreationWell(card: card) { open(.creation(card)) }
+            } row: { card in
+                CreationRow(card: card) { open(.creation(card)) }
+            }
+            .id(pagesKey(nil))
+        }
+    }
+
     // MARK: - Trouvailles
 
     /// Les albums : les objets trouvés, et une case « ? » pour chaque objet encore caché (sans son nom).
@@ -347,6 +375,14 @@ struct CollectionView: View {
             .buttonStyle(GlassButtonStyle(compact: true))
             .fixedSize()
             .simultaneousGesture(TapGesture().onEnded { game.recordShare() })
+        }
+        if case .creation(let card) = content {
+            let inShowcase = game.showcasedCreation?.serial == card.serial
+            Button { game.showcase(creation: inShowcase ? nil : card.serial) } label: {
+                Label { inShowcase ? Text("En vitrine") : Text("Mettre en vitrine") } icon: { Image(systemName: inShowcase ? "checkmark.seal.fill" : "storefront") }
+            }
+            .buttonStyle(GlassButtonStyle(compact: true))
+            .fixedSize()
         }
         Button("Fermer") { close() }
             .buttonStyle(GlassButtonStyle(compact: true))
@@ -618,6 +654,34 @@ private struct JewelRow: View {
         }
         .buttonStyle(.plain)
         .contextMenu { jewelMenu(card, game) }
+    }
+}
+
+private struct CreationRow: View {
+    @Environment(GameModel.self) private var game
+    let card: CraftedCard
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack {
+                CreationThumb(look: CreationArt.Look(card, catalog: game.catalog), size: 34, plain: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(game.catalog.recipe(card.recipeId)?.name ?? card.recipeId).lineLimit(2)
+                    Text(verbatim: String(repeating: "★", count: card.stars) + " · " + GameText.creationLine(card, catalog: game.catalog))
+                        .font(.caption).foregroundStyle(.white.opacity(0.6)).lineLimit(2)
+                }
+                Spacer()
+                if game.showcasedCreation?.serial == card.serial { Image(systemName: "checkmark.seal.fill").font(.footnote).foregroundStyle(Palette.gold) }
+                Text(verbatim: "\(Int(card.value))").font(.headline.monospacedDigit()).foregroundStyle(Palette.gold)
+            }
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(creationLabel(card, game))
+        }
+        .buttonStyle(.plain)
+        .contextMenu { creationMenu(card, game) }
     }
 }
 

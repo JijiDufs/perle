@@ -7,8 +7,19 @@ import SwiftUI
 /// à sa place : les perles sont rangées en miroir des emplacements de la monture (`CreationArt.slots`).
 /// Sur le pli de l'iPhone Duo, la presse est vue de dessus, charnière sur le pli : c'est le téléphone qui la referme.
 /// Aucune règle de jeu ici : la scène montre une fermeture et un bijou, c'est tout.
+/// Où tombent, dans la vue, les emplacements de la presse ouverte (pour y glisser les perles et la monture).
+struct Workbench3DLayout: Equatable {
+    var slots: [CGPoint] = []
+    var slotRadii: [Double] = []
+    var mount = CGPoint.zero
+    var mountRadius = 0.0
+}
+
 @MainActor final class Workbench3DScene {
     enum Viewpoint { case thumb, fold, foldAcross }
+
+    /// Dernière mise en place signalée à la vue (voir `Workbench3DView`).
+    var reported = Workbench3DLayout()
 
     // Proportions : un plateau fait `W` de large (x) et `D` de profondeur (z) ; la charnière est l'axe x, en z = 0.
     nonisolated static let W: Float = 1, D: Float = 0.92, T: Float = 0.08
@@ -26,8 +37,14 @@ import SwiftUI
     private let jewel = ModelEntity()
     private let tools = Entity()
     private let seam = PointLight()
+    private let spool = Entity()
     private let camera = PerspectiveCamera()
     private var lookKey = "", viewKey = ""
+    // La caméra, pour dire où tombent les emplacements à l'écran (glisser-déposer).
+    private var eye = SIMD3<Float>(0, 6, 0), right = SIMD3<Float>(1, 0, 0), up = SIMD3<Float>(0, 0, -1), forward = SIMD3<Float>(0, -1, 0)
+    private var halfHeight: Float = 1
+    /// Emplacements des perles sur le plateau du fond (repère de la presse ouverte), et leur rayon.
+    private var seats: [(at: SIMD3<Float>, r: Float)] = []
 
     func install(in view: ARView) {
         let W = Self.W, D = Self.D, T = Self.T, lift = Self.lift, gap = Self.gap, mid = Self.padCenter
@@ -43,6 +60,7 @@ import SwiftUI
         box(root, [0, T / 2, gap + D + 0.007], [0.13, 0.05, 0.016], brass, radius: 0.004)
         jewel.position = [0, T + 0.004, mid]
         root.addChild(jewel)
+        root.addChild(spool)
 
         // Plateau du fond : il tourne autour de la charnière et vient se coucher sur l'autre, dessous en l'air.
         pivot.position = [0, T + lift, 0]
@@ -89,12 +107,17 @@ import SwiftUI
         view.environment.lighting.intensityExponent = -0.8
     }
 
-    /// `closure` : 0 ouverte, 1 refermée. `done` : le bijou est serti (les perles sont dans la monture).
-    func update(closure: Double, look: CreationArt.Look, done: Bool, view: Viewpoint, size: CGSize) {
-        let key = "\(view)|\(Int(size.width))x\(Int(size.height))"
+    /// `closure` : 0 ouverte, 1 refermée. `look.pearls` : une perle par emplacement ; `placed` dit lesquelles sont posées
+    /// (nil : toutes). `mount` : la monture est posée. `done` : le bijou est serti (les perles sont dans la monture).
+    /// `area` : où tenir la presse dans la vue (nil : toute la vue).
+    func update(closure: Double, look: CreationArt.Look, placed: [Bool]? = nil, mount: Bool = true, done: Bool, view: Viewpoint, size: CGSize,
+                area: CGRect? = nil) {
+        let area = area ?? CGRect(origin: .zero, size: size)
+        let key = "\(view)|\(Int(size.width))x\(Int(size.height))|\(Int(area.minX)),\(Int(area.minY)),\(Int(area.width)),\(Int(area.height))"
         if key != viewKey {
             viewKey = key
-            aim(view, size: size)
+            aim(view, size: size, area: area)
+            furnish(view)
             lookKey = ""
         }
         let k = Float(min(1, max(0, closure)))
@@ -105,15 +128,29 @@ import SwiftUI
         let rise = done ? 0 : smoothstep(0.55, 1, Double(k))
         seam.light = PointLightComponent(color: UIColor(Color(hex: glow)), intensity: Float(rise) * 60000, attenuationRadius: 2.5)
 
-        let next = look.key + (done ? "|serti" : "")
+        let placed = placed ?? look.pearls.map { _ in true }
+        let next = look.key + (done ? "|serti" : "|\(placed)|\(mount)")
         guard next != lookKey else { return }
         lookKey = next
-        dress(look, done: done, view: view)
+        dress(look, placed: placed, mount: mount, done: done, view: view)
+    }
+
+    /// Où tombent, dans la vue, les emplacements des perles, le plateau de la monture et le bijou (presse ouverte).
+    func layout(size: CGSize) -> Workbench3DLayout {
+        let f = Float(size.height) / 2 / halfHeight * Self.distance
+        func project(_ p: SIMD3<Float>) -> CGPoint {
+            let d = p - eye, z = max(0.01, simd_dot(d, forward))
+            return CGPoint(x: Double(Float(size.width) / 2 + f * simd_dot(d, right) / z), y: Double(Float(size.height) / 2 - f * simd_dot(d, up) / z))
+        }
+        let scale = Double(f / Self.distance)
+        let mountAt = SIMD3<Float>(0, Self.T, Self.padCenter)
+        return Workbench3DLayout(slots: seats.map { project(pivot.position + $0.at) }, slotRadii: seats.map { Double($0.r) * scale },
+                                 mount: project(mountAt), mountRadius: Double(Self.pad) * scale)
     }
 
     // MARK: - Le bijou et les perles
 
-    private func dress(_ look: CreationArt.Look, done: Bool, view: Viewpoint) {
+    private func dress(_ look: CreationArt.Look, placed: [Bool], mount: Bool, done: Bool, view: Viewpoint) {
         let S = Self.pad, mid = Self.padCenter, lift = Self.lift
         // Sens de l'image posée sur le plateau de devant : sa droite et son haut, dans le plan de l'établi.
         // De dessus avec le pli vertical, le haut de l'écran est +x et sa droite +z.
@@ -121,13 +158,27 @@ import SwiftUI
         let up: SIMD3<Float> = view == .fold ? [1, 0, 0] : [0, 0, -1]
 
         var material = UnlitMaterial()
-        if let texture = Self.jewelTexture(look, pearls: done) { material.color = .init(tint: .white, texture: .init(texture)) }
+        // Avant le sertissage : le modèle à suivre, estompé ; il s'affirme quand la monture est posée.
+        if let texture = Self.jewelTexture(look, pearls: done, modelAlpha: mount ? 0.62 : 0.28) { material.color = .init(tint: .white, texture: .init(texture)) }
         material.blending = .transparent(opacity: 1.0)
         material.opacityThreshold = 0.02
         jewel.model = ModelComponent(mesh: .generatePlane(width: S * 2, depth: S * 2), materials: [material])
         jewel.orientation = simd_quatf(angle: view == .fold ? -.pi / 2 : 0, axis: [0, 1, 0])
 
+        // La monture posée : une bobine de son métal, dans le coin du plateau de devant.
+        Array(spool.children).forEach { $0.removeFromParent() }
+        if mount && !done {
+            spool.position = SIMD3<Float>(0, Self.T, mid) + right * 0.37 - up * 0.33
+            for (y, r, h, material) in [(0.006, 0.062, 0.012, Self.wood("#a37248")), (0.05, 0.045, 0.076, Self.metal(look.metal, rough: 0.4)),
+                                        (0.094, 0.062, 0.012, Self.wood("#a37248"))] as [(Float, Float, Float, PhysicallyBasedMaterial)] {
+                let part = ModelEntity(mesh: .generateCylinder(height: h, radius: r), materials: [material])
+                part.position.y = y
+                spool.addChild(part)
+            }
+        }
+
         Array(pearls.children).forEach { $0.removeFromParent() }
+        seats = []
         let brass = Self.metal("#d4ab58", rough: 0.45, metallic: 0.7)
         for (i, slot) in CreationArt.slots(look).enumerated() {
             // L'emplacement sur la monture, puis son reflet de l'autre côté de la charnière.
@@ -138,7 +189,8 @@ import SwiftUI
             let cup = ModelEntity(mesh: .generateCylinder(height: 0.008, radius: r * 0.62), materials: [brass])
             cup.position = seat + [0, 0.005, 0]
             pearls.addChild(cup)
-            guard !done, i < look.pearls.count else { continue }
+            seats.append((seat + [0, r * 0.6, 0], r))
+            guard !done, i < look.pearls.count, i < placed.count, placed[i] else { continue }
             let pearl = look.pearls[i]
             let entity = ModelEntity(mesh: Self.pearlMesh(pearl.shape ?? "ronde"), materials: [Self.nacre(pearl)])
             entity.scale = SIMD3<Float>(repeating: r)
@@ -147,7 +199,6 @@ import SwiftUI
             entity.position = seat + [0, r * (pearl.shape == "bouton" ? 0.5 : 0.82), 0]
             pearls.addChild(entity)
         }
-        furnish(view)
     }
 
     /// Les outils de Rose autour de la presse : dans les coins de l'écran, hors du geste.
@@ -220,24 +271,36 @@ import SwiftUI
 
     // MARK: - Caméra
 
-    private func aim(_ view: Viewpoint, size: CGSize) {
-        let aspect = Float(size.width / max(1, size.height)), distance = Self.distance
-        let target: SIMD3<Float> = [0, Self.T, 0]
-        let halfHeight: Float
+    /// Cadre la presse dans `area` : charnière au milieu de la zone, la presse aussi grande qu'elle y tient.
+    private func aim(_ view: Viewpoint, size: CGSize, area: CGRect) {
+        let distance = Self.distance, height = Float(max(1, size.height))
+        let toCamera: SIMD3<Float>
+        // Demi-étendue de la presse à l'écran, en unités : en largeur et en hauteur (de quoi voir le plateau se lever).
+        let spanX: Float, spanY: Float
         switch view {
         case .thumb:
-            // La presse (1 de large) prend 80 % de la largeur ; en hauteur, de quoi voir le plateau se lever.
-            halfHeight = max(0.5 / 0.8 / aspect, 1.05)
             let e = Float(Self.elevation * .pi / 180)
-            camera.look(at: target, from: target + [0, distance * sin(e), distance * cos(e)], relativeTo: nil)
+            toCamera = [0, sin(e), cos(e)]
+            right = [1, 0, 0]
+            (spanX, spanY) = (0.5 / 0.84, 1.02)
         case .fold:
             // À la verticale, charnière sur le pli vertical : le plateau des perles à gauche, la monture à droite.
-            halfHeight = max((Self.D + 0.03) / 0.9 / aspect, 0.5 / 0.56)
-            camera.look(at: target, from: target + [0, distance, 0], upVector: [1, 0, 0], relativeTo: nil)
+            toCamera = [0, 1, 0]
+            right = [0, 0, 1]
+            (spanX, spanY) = ((Self.D + 0.03) / 0.94, 0.5 / 0.8)
         case .foldAcross:
-            halfHeight = max(0.5 / 0.56 / aspect, (Self.D + 0.03) / 0.9)
-            camera.look(at: target, from: target + [0, distance, 0], upVector: [0, 0, -1], relativeTo: nil)
+            toCamera = [0, 1, 0]
+            right = [1, 0, 0]
+            (spanX, spanY) = (0.5 / 0.8, (Self.D + 0.03) / 0.94)
         }
+        forward = -toCamera
+        up = view == .thumb ? simd_cross(toCamera, right) : (view == .fold ? [1, 0, 0] : [0, 0, -1])
+        // Demi-hauteur visible de la vue entière, pour que la presse remplisse `area`.
+        halfHeight = max(spanX * height / Float(max(1, area.width)), spanY * height / Float(max(1, area.height)))
+        let perPoint = 2 * halfHeight / height
+        let target = SIMD3<Float>(0, Self.T, 0) - right * Float(area.midX - size.width / 2) * perPoint + up * Float(area.midY - size.height / 2) * perPoint
+        eye = target + toCamera * distance
+        camera.look(at: target, from: eye, upVector: up, relativeTo: nil)
         camera.camera.fieldOfViewInDegrees = 2 * atan(halfHeight / distance) * 180 / .pi
     }
 
@@ -368,7 +431,7 @@ import SwiftUI
     // MARK: - Images dessinées par code
 
     /// La création posée sur le plateau : la monture seule, ou le bijou serti avec ses perles ; une ombre douce dessous.
-    private static func jewelTexture(_ look: CreationArt.Look, pearls: Bool) -> TextureResource? {
+    private static func jewelTexture(_ look: CreationArt.Look, pearls: Bool, modelAlpha: Double) -> TextureResource? {
         let px = 768.0
         let renderer = ImageRenderer(content: Canvas { context, _ in
             var shaded = context
@@ -377,7 +440,7 @@ import SwiftUI
                 let c = Canvas2D(layer)
                 c.translate(px / 2, px / 2)
                 c.scale(px / 2 * 0.95, px / 2 * 0.95)
-                CreationArt.draw(c, look, pearls: pearls)
+                CreationArt.draw(c, look, pearls: pearls, modelAlpha: modelAlpha)
             }
         }.frame(width: px, height: px))
         renderer.scale = 1

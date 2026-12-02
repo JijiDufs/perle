@@ -3,6 +3,45 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-02 (L'Atelier, temps 2 : le mini-jeu, les règles, les écrans) · Jules · Claude Code · branche `claude/ios-atelier-b9415b`
+
+**Fait** (app iOS seulement ; la webapp ne change pas, sauf `appEconomy.ts`, `catalogEnglish.ts` et l'export)
+- **Le mini-jeu demandé par Jules** : on choisit une page du carnet de Rose, on **glisse ses perles** sur le plateau du fond de la presse et **la monture** sur le plateau de devant, puis **« Fusionner »** (iPhone classique, Duo joué au pouce) ou **on referme l'iPhone Duo** (mode charnière). La presse se referme, une lueur de la couleur de la perle passe dans la fente, elle se rouvre sur le bijou, la carte monte avec sa gerbe d'étincelles.
+- Sous le doigt : la perle grossit, prend une ombre et se tient au-dessus du doigt ; un anneau d'or appelle les emplacements libres ; près d'un emplacement elle s'y **aimante** (tic) ; posée, un pop doux et une note qui monte d'un cran par emplacement. Toucher une perle du plateau la pose au premier emplacement libre ; toucher une perle posée (ou la monture) la reprend.
+- **Les étoiles ne dépendent que des perles** (`APP_ATELIER.stars`) : 1 + 4 × (0,7 × qualité + 0,3 × harmonie) ; qualité = lustre S / A / B / C → 1 / 0,8 / 0,6 / 0,4, fêlée × 0,5 ; harmonie = part des perles de même forme ou de même reflet (une seule perle : la qualité seule). La note promise s'affiche dès que les emplacements sont pleins, avant de fusionner. Même note au bouton et à la charnière : c'est l'écart voulu avec la webapp (`setting.ts`, étoiles = matériaux × geste), qui n'est donc pas porté.
+- **Rien ne part par accident** : « Fusionner » rappelle ce qui sera consommé. Sur le Duo, « Prêt » arme la presse 20 s (compte à rebours, liseré doré, « Annuler ») ; refermer le téléphone sans avoir dit « Prêt », après le délai, ou après avoir changé une perle ne fait rien (`AtelierPress`, PearlCore, testé). Le Core sertit au moment de la fusion et sauvegarde tout de suite.
+- **Perles** : le joueur les choisit, jamais de remplissage automatique. Un favori n'est jamais proposé. Une perle que la revente garde (la plus belle d'une forme, d'un reflet, d'un lustre…) porte un cadenas, passe après les autres, et demande « La sertir quand même ? ».
+- **Règles dans PearlCore** (`Atelier.swift`, commit 453d33a) : recettes et métaux exportés de `atelier.ts`, prix et étoiles de l'app dans `APP_ATELIER` (`appEconomy.ts`), 16 cas de parité `crafts`, 12 tests. Sauvegarde : `craftedCards`, `showcaseCreation` (une partie d'avant se charge sans rien perdre, test).
+- **Écrans** : `Features/AtelierView.swift` (carnet sur papier, comme les lettres ; établi) ; presse 3D `Workbench3DScene` + `Workbench3DView` (elle dit à la vue où tombent les emplacements à l'écran) ; carte d'une création (`PearlCardView.Content.creation` : cadre qui monte avec les étoiles, reflet holo à 4 étoiles et plus, « Fait main, à l'établi de Rose ») ; partage.
+- **Entrée** : dans la Maison, « Entrer dans l'atelier » (panneau des lettres, et en s'approchant de l'établi), seulement une fois la lettre de l'établi lue (niveau 6). Avant : aucun bouton, rien d'« à venir ». L'atelier monte depuis le bas, par-dessus la Maison.
+- **Lettres de Rose** : celles du carnet et de l'établi annoncent l'atelier (FR / EN).
+- **Collection** : volet « Créations » (après la première), présentoir de velours vert ou liste, tri étoiles / récentes / valeur, carte agrandie, partage. Appui long ou bouton : « Mettre en vitrine ». **Vitrine de la Maison** : la création choisie y prend la place de la plus belle perle (sa perle sur un anneau du métal de la monture).
+- **Succès** : « Fait main » (bronze), « Rivage » (argent), « Cinq étoiles » (or, titre « Maître sertisseur »). Pas de mission du jour : on ne peut pas sertir tous les jours.
+- **Duo** : presse à plat, la charnière sur le pli (perles à gauche, monture à droite ; pli horizontal : perles en haut, monture en bas), plateau des perles et boutons de part et d'autre, rien sur le pli. Joué au pouce sur le Duo ouvert : tout l'atelier d'un seul côté du pli, avec « Fusionner ».
+- **Accessibilité** : VoiceOver pose une perle ou la monture d'un toucher, reprend une perle posée, lit la note promise ; « Réduire les animations » : pas de presse qui se referme, le bijou puis la carte. Très grand texte plafonné sur l'établi (les blocs ont une hauteur fixe).
+- 48 textes anglais ajoutés (`Localizable.xcstrings`) ; recettes, métaux, succès et lettres dans `catalogEnglish.ts`.
+- Mesure d'usage : un événement de plus, `Atelier.crafted` (recette, étoiles, bouton ou charnière).
+- AGENTS.md : décision du 2026-12-02 (§6), paramètres (§3). Feuille de route : lot 1.4 « fait, à relire ».
+
+**Montants retenus (provisoires, à valider avec Mathys)**
+- Montures : argent 20 ✦, or 50 ✦, or rose 60 ✦, platine 120 ✦ (le double de la webapp : la poussière est lente dans l'app).
+- Ouverture : lettre de l'établi, niveau 6 ; pages aux niveaux 5, 5, 6, 7, 8, 9, 10, 12 (les trois premières d'un coup).
+- Une création : 30 de réputation, + 15 à 5 étoiles ; aucune poussière ; elle ne se revend pas. L'atelier ne crée donc ni poussière ni huîtres : la simulation d'économie ne bouge pas.
+- Valeur d'une création : valeur des perles × coefficient de la recette × (0,8 + 0,1 × étoiles) + valeur du métal (formule de la webapp).
+
+@@ESSAIS@@
+
+**Reste à faire**
+- Sur un vrai iPhone et un vrai Duo : sensation du glisser, vibrations, sons, délai de 20 s.
+- La photo d'une création montre une perle type de la bonne sorte, pas celle du joueur (forme, reflet, fêlure) ; « Aube rosée » et « Baroque » s'écartent un peu de leur recette (voir l'entrée du 2026-11-27).
+- L'image story 1080×1920 d'une création : le partage envoie le texte, comme pour les perles de l'app.
+- 12 bijoux Kling en réserve (`scripts/atelier-planches/reserve/`) pour de futures pages ; 3 crédits Kling restants.
+
+**Fragile**
+- `Workbench3DView` renvoie la position des emplacements par un rappel asynchrone : si la presse change de taille pendant un glisser, l'aimant vise l'ancienne position une image.
+- Le garde-fou du Duo repose sur l'horloge du téléphone (`Clock.nowMs`) et sur `hingeChanged` : à essayer sur un vrai Duo (l'app passe-t-elle bien sur l'écran extérieur sans perdre l'écran de l'atelier ?).
+
+---
 ## 2026-11-27 (L'Atelier, temps 1 bis : les créations en photo Kling) · Jules · Claude Code · branche `claude/ios-atelier-b9415b`
 
 **Fait**

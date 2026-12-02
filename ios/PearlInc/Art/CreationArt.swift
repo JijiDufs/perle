@@ -112,12 +112,12 @@ enum CreationArt {
 
     /// Dessine la création. `pearls: false` : avant le sertissage, sur l'établi (la photo du bijou, estompée comme un
     /// modèle à suivre ; en dessin par code, la monture seule, emplacements vides).
-    static func draw(_ c: Canvas2D, _ look: Look, pearls: Bool = true) {
+    static func draw(_ c: Canvas2D, _ look: Look, pearls: Bool = true, modelAlpha: Double = 0.3) {
         let m = look.metal, slots = Self.slots(look)
         c.save()
         defer { c.restore() }
         if let image = photo(look) {
-            if !pearls { c.globalAlpha = 0.3 }
+            if !pearls { c.globalAlpha = modelAlpha }
             c.drawImage(image, -1, -1, 2, 2)
             return
         }
