@@ -29,7 +29,15 @@ Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 - Une création : 30 de réputation, + 15 à 5 étoiles ; aucune poussière ; elle ne se revend pas. L'atelier ne crée donc ni poussière ni huîtres : la simulation d'économie ne bouge pas.
 - Valeur d'une création : valeur des perles × coefficient de la recette × (0,8 + 0,1 × étoiles) + valeur du métal (formule de la webapp).
 
-@@ESSAIS@@
+**Vérifié**
+- `npm test` (178 tests), `npm run build`, `swift test` dans `ios/PearlCore` (115 tests, simulation d'économie comprise) : verts.
+- L'app se construit pour le simulateur (`xcodebuild`, Debug).
+
+**PAS essayé : tout le parcours au simulateur**
+- Le Mac (8 Go) était saturé (Chrome, un serveur Next.js, d'autres apps) : le simulateur iPhone Duo est resté sur le logo de démarrage pendant plus d'une heure, deux fois. **Aucun écran de l'atelier n'a été vu tourner** : ni le carnet, ni le glisser-déposer, ni « Fusionner », ni le « Prêt » du Duo, ni la carte, ni le volet Créations, ni la vitrine ; ni en français ni en anglais ; ni VoiceOver ni très grand texte. Pas de capture dans `docs/atelier/`.
+- Il n'y a qu'un simulateur sur ce Mac (iPhone Duo, iOS 27.1 ; les autres modèles ne se créent pas sur ce runtime) : l'« iPhone classique » sera l'écran extérieur du Duo.
+- Pour essayer : `python3 scripts/app-store-visuels/seed.py white lagon 10 400 0` (niveau 14), puis `xcrun simctl launch <Duo> app.pearlinc.PearlInc -NoSound -NoLogin -StartTab house` (ajouter `-SimulatedHinge -SimulatedFold` pour la charnière simulée), lire la lettre de l'établi, « Entrer dans l'atelier ».
+- Le parcours 1.0 (tutoriel, huître, collection, boutique) n'a pas été rejoué non plus.
 
 **Reste à faire**
 - Sur un vrai iPhone et un vrai Duo : sensation du glisser, vibrations, sons, délai de 20 s.
