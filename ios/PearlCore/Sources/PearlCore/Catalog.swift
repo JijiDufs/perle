@@ -81,6 +81,8 @@ public struct Catalog: Codable, Sendable {
     public internal(set) var economy: Economy
     /// Les bijoux des écrins (src/core/jewels.ts) ; voir Jewels.swift.
     public internal(set) var jewels: JewelCatalog
+    /// L'atelier : recettes, métaux des montures, réglages de l'app ; voir Atelier.swift.
+    public internal(set) var atelier: AtelierCatalog
     /// Textes anglais du contenu (src/core/catalogEnglish.ts) ; voir `localized(_:)`.
     public let english: CatalogEnglish?
 

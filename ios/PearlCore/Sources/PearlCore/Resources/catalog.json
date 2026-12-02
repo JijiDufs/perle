@@ -1150,7 +1150,7 @@
       "restoresLabel": "La fenêtre et le carnet",
       "paragraphs": [
         "Dans le tiroir de gauche, il y a mon carnet. Mes colliers, mes montages, mes petits secrets. Il manque des pages : j’en ai donné, j’en ai perdu, et une ou deux… je préfère ne pas en parler.",
-        "Pose-le sur mon bureau, près de la fenêtre, et lis-le quand la marée est basse. Tu verras que ta grand-mère n’a pas toujours été sage."
+        "Retrouve-les. Elles t’apprendront à faire des bijoux de tes perles."
       ]
     },
     {
@@ -1162,7 +1162,7 @@
       "restoresLabel": "L’établi",
       "paragraphs": [
         "Te voilà perlier. Je suis fière de toi.",
-        "L’établi est sous la bâche, au fond. Les outils ont rouillé, mais une pince, ça se dérouille. Accroche-les au mur, comme ton grand-père : une Maison où les outils brillent est une Maison qui travaille."
+        "L’établi est sous la bâche, au fond. Les outils ont rouillé, mais une pince, ça se dérouille. Assieds-toi, ouvre mon carnet, pose tes perles sur le velours et referme la presse : c’est comme ça que naissent les bijoux de la Maison."
       ]
     },
     {
@@ -1783,6 +1783,32 @@
         "tier": "argent",
         "measure": "jewelTypes",
         "goal": 6
+      },
+      {
+        "id": "fait-main",
+        "name": "Fait main",
+        "description": "Fabriquer ton premier bijou à l’atelier.",
+        "tier": "bronze",
+        "measure": "crafted",
+        "goal": 1
+      },
+      {
+        "id": "rivage",
+        "name": "La recette de toujours",
+        "description": "Fabriquer le collier « Rivage ».",
+        "tier": "argent",
+        "measure": "craftedRecipe",
+        "target": "rivage",
+        "goal": 1
+      },
+      {
+        "id": "cinq-etoiles",
+        "name": "Pièce de maître",
+        "description": "Créer un bijou 5 étoiles.",
+        "tier": "or",
+        "measure": "fiveStars",
+        "goal": 1,
+        "title": "Maître sertisseur"
       }
     ],
     "achievementRewards": {
@@ -2751,6 +2777,145 @@
       "weight": 10
     }
   ],
+  "atelier": {
+    "recipes": [
+      {
+        "id": "premiere-lueur",
+        "name": "Bague « Première lueur »",
+        "type": "bague",
+        "pearl": null,
+        "count": 1,
+        "metal": "argent",
+        "level": 5,
+        "multiplier": 1.5,
+        "flavor": "La première que Rose a montée. Elle tremblait un peu."
+      },
+      {
+        "id": "jumelles",
+        "name": "Boucles « Jumelles »",
+        "type": "boucles",
+        "pearl": "rose",
+        "count": 2,
+        "metal": "argent",
+        "level": 5,
+        "multiplier": 1.8,
+        "flavor": "Deux perles rosées, presque pareilles. Presque."
+      },
+      {
+        "id": "maree-basse",
+        "name": "Bracelet « Marée basse »",
+        "type": "bracelet",
+        "pearl": "white",
+        "count": 3,
+        "metal": "argent",
+        "level": 6,
+        "multiplier": 2,
+        "flavor": "Ce qu’on ramasse quand la mer se retire."
+      },
+      {
+        "id": "baroque",
+        "name": "Broche « Baroque »",
+        "type": "broche",
+        "pearl": "baroque",
+        "count": 2,
+        "metal": "or",
+        "level": 7,
+        "multiplier": 2,
+        "flavor": "Bosselée, de travers, et parfaite comme ça."
+      },
+      {
+        "id": "rivage",
+        "name": "Collier « Rivage »",
+        "type": "collier",
+        "pearl": "white",
+        "count": 7,
+        "metal": "or",
+        "level": 8,
+        "multiplier": 2.4,
+        "flavor": "Sept perles blanches et un fermoir en or : la recette de toujours."
+      },
+      {
+        "id": "aube-rosee",
+        "name": "Collier « Aube rosée »",
+        "type": "collier",
+        "pearl": "rose",
+        "count": 5,
+        "metal": "or-rose",
+        "level": 9,
+        "multiplier": 2.4,
+        "flavor": "Pour les matins où la mer est rose."
+      },
+      {
+        "id": "nuit-encre",
+        "name": "Bague « Nuit d’encre »",
+        "type": "bague",
+        "pearl": "black",
+        "count": 1,
+        "metal": "platine",
+        "level": 10,
+        "multiplier": 2.5,
+        "flavor": "Les connaisseurs se taisent. Les autres aussi."
+      },
+      {
+        "id": "soleil",
+        "name": "Pendentif « Soleil »",
+        "type": "pendentif",
+        "pearl": "golden",
+        "count": 1,
+        "metal": "or",
+        "level": 12,
+        "multiplier": 3,
+        "flavor": "Il chauffe un peu la peau. Sûrement une impression."
+      }
+    ],
+    "metals": [
+      {
+        "id": "argent",
+        "name": "Argent 925",
+        "color": "#d7dbe0",
+        "price": 20,
+        "value": 80
+      },
+      {
+        "id": "or",
+        "name": "Or 18 ct",
+        "color": "#e3b54d",
+        "price": 50,
+        "value": 400
+      },
+      {
+        "id": "or-rose",
+        "name": "Or rose",
+        "color": "#e9b19a",
+        "price": 60,
+        "value": 450
+      },
+      {
+        "id": "platine",
+        "name": "Platine",
+        "color": "#eef0f3",
+        "price": 120,
+        "value": 900
+      }
+    ],
+    "opensWithChapter": "etabli",
+    "reputation": {
+      "craft": 30,
+      "fiveStars": 15
+    },
+    "stars": {
+      "lustre": {
+        "S": 1,
+        "A": 0.8,
+        "B": 0.6,
+        "C": 0.4
+      },
+      "crackedFactor": 0.5,
+      "qualityWeight": 0.7,
+      "harmonyWeight": 0.3
+    },
+    "readySeconds": 20
+  },
   "english": {
     "pearls": {
       "empty": {
@@ -3018,7 +3183,7 @@
         "restoresLabel": "The window and the notebook",
         "paragraphs": [
           "In the left-hand drawer, you will find my notebook. My necklaces, my settings, my little secrets. Some pages are missing: I gave some away, I lost some, and one or two… I would rather not talk about.",
-          "Put it on my desk, by the window, and read it when the tide is low. You will see that your grandmother was not always well behaved."
+          "Find them. They will teach you to turn your pearls into jewels."
         ]
       },
       "etabli": {
@@ -3026,7 +3191,7 @@
         "restoresLabel": "The workbench",
         "paragraphs": [
           "So you are a pearler now. I am proud of you.",
-          "The workbench is under the tarp, at the back. The tools have rusted, but pliers can be cleaned. Hang them on the wall, like your grandfather did: a House where the tools shine is a House at work."
+          "The workbench is under the tarp, at the back. The tools have rusted, but pliers can be cleaned. Sit down, open my notebook, lay your pearls on the velvet and close the press: that is how the jewels of the House are born."
         ]
       },
       "vitrine": {
@@ -3231,7 +3396,60 @@
       "types-bijoux": {
         "name": "Tidy case",
         "description": "Own a ring, a necklace, a bracelet, earrings, a pendant and a brooch."
+      },
+      "fait-main": {
+        "name": "Handmade",
+        "description": "Make your first jewel at the workbench."
+      },
+      "rivage": {
+        "name": "The recipe of always",
+        "description": "Make the “Shoreline” necklace."
+      },
+      "cinq-etoiles": {
+        "name": "Masterpiece",
+        "description": "Create a 5-star jewel.",
+        "title": "Master setter"
       }
+    },
+    "recipes": {
+      "premiere-lueur": {
+        "name": "“First Glow” ring",
+        "flavor": "The first one Rose ever set. Her hands were shaking a little."
+      },
+      "jumelles": {
+        "name": "“Twins” earrings",
+        "flavor": "Two pink pearls, almost alike. Almost."
+      },
+      "maree-basse": {
+        "name": "“Low Tide” bracelet",
+        "flavor": "What you pick up when the sea pulls back."
+      },
+      "baroque": {
+        "name": "“Baroque” brooch",
+        "flavor": "Lumpy, crooked, and perfect that way."
+      },
+      "rivage": {
+        "name": "“Shoreline” necklace",
+        "flavor": "Seven white pearls and a gold clasp: the recipe of always."
+      },
+      "aube-rosee": {
+        "name": "“Rosy Dawn” necklace",
+        "flavor": "For the mornings when the sea is pink."
+      },
+      "nuit-encre": {
+        "name": "“Ink Night” ring",
+        "flavor": "Connoisseurs fall silent. So does everyone else."
+      },
+      "soleil": {
+        "name": "“Sun” pendant",
+        "flavor": "It warms the skin a little. Surely an impression."
+      }
+    },
+    "atelierMetals": {
+      "argent": "Sterling silver",
+      "or": "18 ct gold",
+      "or-rose": "Rose gold",
+      "platine": "Platinum"
     },
     "jewels": {
       "rarities": {

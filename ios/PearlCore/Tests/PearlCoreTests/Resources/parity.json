@@ -1,4 +1,562 @@
 {
+  "crafts": [
+    {
+      "pearls": [
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": null,
+          "overtone": "argente"
+        }
+      ],
+      "quality": 0.4,
+      "harmony": 1,
+      "stars": 3,
+      "pearlsValue": 1827,
+      "recipeId": "premiere-lueur",
+      "value": 3095
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": null,
+          "overtone": "rose"
+        }
+      ],
+      "quality": 1,
+      "harmony": 1,
+      "stars": 5,
+      "pearlsValue": 3804,
+      "recipeId": "jumelles",
+      "value": 8981
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "creme"
+        }
+      ],
+      "quality": 1,
+      "harmony": 1,
+      "stars": 5,
+      "pearlsValue": 1179,
+      "recipeId": "maree-basse",
+      "value": 3145
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": "goutte",
+          "overtone": "argente"
+        }
+      ],
+      "quality": 0.6,
+      "harmony": 1,
+      "stars": 3,
+      "pearlsValue": 910,
+      "recipeId": "baroque",
+      "value": 2402
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": null
+        },
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": null
+        }
+      ],
+      "quality": 0.4,
+      "harmony": 0,
+      "stars": 2,
+      "pearlsValue": 2464,
+      "recipeId": "rivage",
+      "value": 6314
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": null,
+          "overtone": "creme"
+        },
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "creme"
+        }
+      ],
+      "quality": 0.6,
+      "harmony": 1,
+      "stars": 4,
+      "pearlsValue": 344,
+      "recipeId": "aube-rosee",
+      "value": 1441
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "A",
+          "cracked": true,
+          "shape": "bouton",
+          "overtone": "argente"
+        },
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": "creme"
+        }
+      ],
+      "quality": 0.6666666666666666,
+      "harmony": 1,
+      "stars": 4,
+      "pearlsValue": 1882,
+      "recipeId": "nuit-encre",
+      "value": 6546
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": "goutte",
+          "overtone": "argente"
+        },
+        {
+          "lustre": "A",
+          "cracked": false,
+          "shape": null,
+          "overtone": "argente"
+        },
+        {
+          "lustre": "A",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "creme"
+        }
+      ],
+      "quality": 0.6666666666666666,
+      "harmony": 0.5,
+      "stars": 3,
+      "pearlsValue": 3125,
+      "recipeId": "soleil",
+      "value": 10713
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "A",
+          "cracked": true,
+          "shape": "goutte",
+          "overtone": "argente"
+        },
+        {
+          "lustre": "A",
+          "cracked": true,
+          "shape": "goutte",
+          "overtone": null
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": "argente"
+        },
+        {
+          "lustre": "A",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": "creme"
+        }
+      ],
+      "quality": 0.6,
+      "harmony": 0.25,
+      "stars": 3,
+      "pearlsValue": 2153,
+      "recipeId": "premiere-lueur",
+      "value": 3632
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "A",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": null
+        },
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": null,
+          "overtone": "creme"
+        },
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "argente"
+        },
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": null,
+          "overtone": "rose"
+        },
+        {
+          "lustre": "A",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": null
+        }
+      ],
+      "quality": 0.64,
+      "harmony": 0.5,
+      "stars": 3,
+      "pearlsValue": 1764,
+      "recipeId": "jumelles",
+      "value": 3573
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "A",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": "creme"
+        },
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "S",
+          "cracked": true,
+          "shape": "goutte",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "C",
+          "cracked": true,
+          "shape": null,
+          "overtone": "rose"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": null,
+          "overtone": "creme"
+        },
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": null,
+          "overtone": null
+        }
+      ],
+      "quality": 0.5285714285714286,
+      "harmony": 0.5,
+      "stars": 3,
+      "pearlsValue": 1595,
+      "recipeId": "maree-basse",
+      "value": 3589
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": null,
+          "overtone": "creme"
+        },
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "S",
+          "cracked": true,
+          "shape": "goutte",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": "argente"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": null,
+          "overtone": "creme"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": null,
+          "overtone": "rose"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "goutte",
+          "overtone": null
+        }
+      ],
+      "quality": 0.7000000000000001,
+      "harmony": 0.3333333333333333,
+      "stars": 3,
+      "pearlsValue": 3207,
+      "recipeId": "baroque",
+      "value": 7455
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "A",
+          "cracked": false,
+          "shape": null,
+          "overtone": "rose"
+        },
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": null
+        },
+        {
+          "lustre": "A",
+          "cracked": true,
+          "shape": "ronde",
+          "overtone": "creme"
+        },
+        {
+          "lustre": "B",
+          "cracked": true,
+          "shape": "ronde",
+          "overtone": null
+        },
+        {
+          "lustre": "C",
+          "cracked": true,
+          "shape": "bouton",
+          "overtone": "creme"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": null
+        },
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": "rose"
+        }
+      ],
+      "quality": 0.5571428571428572,
+      "harmony": 0.3333333333333333,
+      "stars": 3,
+      "pearlsValue": 2039,
+      "recipeId": "rivage",
+      "value": 5783
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "creme"
+        },
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "A",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": "creme"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": null
+        },
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": null
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "bouton",
+          "overtone": null
+        },
+        {
+          "lustre": "A",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        }
+      ],
+      "quality": 0.7428571428571429,
+      "harmony": 0.5,
+      "stars": 4,
+      "pearlsValue": 2183,
+      "recipeId": "aube-rosee",
+      "value": 6737
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "ronde",
+          "overtone": "rose"
+        }
+      ],
+      "quality": 1,
+      "harmony": 1,
+      "stars": 5,
+      "pearlsValue": 1667,
+      "recipeId": "nuit-encre",
+      "value": 6318
+    },
+    {
+      "pearls": [
+        {
+          "lustre": "B",
+          "cracked": false,
+          "shape": "forme-0",
+          "overtone": "reflet-0"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "forme-1",
+          "overtone": "reflet-1"
+        },
+        {
+          "lustre": "B",
+          "cracked": true,
+          "shape": "forme-2",
+          "overtone": "reflet-2"
+        },
+        {
+          "lustre": "A",
+          "cracked": false,
+          "shape": "forme-3",
+          "overtone": "reflet-3"
+        },
+        {
+          "lustre": "A",
+          "cracked": true,
+          "shape": "forme-4",
+          "overtone": "reflet-4"
+        },
+        {
+          "lustre": "S",
+          "cracked": false,
+          "shape": "forme-5",
+          "overtone": "reflet-5"
+        },
+        {
+          "lustre": "C",
+          "cracked": false,
+          "shape": "forme-6",
+          "overtone": "reflet-6"
+        }
+      ],
+      "quality": 0.6428571428571429,
+      "harmony": 0,
+      "stars": 3,
+      "pearlsValue": 1423,
+      "recipeId": "soleil",
+      "value": 5096
+    }
+  ],
   "house": [
     {
       "level": 1,
@@ -16160,6 +16718,18 @@
         "types-bijoux": [
           0,
           6
+        ],
+        "fait-main": [
+          0,
+          1
+        ],
+        "rivage": [
+          0,
+          1
+        ],
+        "cinq-etoiles": [
+          0,
+          1
         ]
       }
     },
@@ -16342,6 +16912,18 @@
         "types-bijoux": [
           0,
           6
+        ],
+        "fait-main": [
+          0,
+          1
+        ],
+        "rivage": [
+          0,
+          1
+        ],
+        "cinq-etoiles": [
+          0,
+          1
         ]
       }
     },
@@ -16724,6 +17306,18 @@
         "types-bijoux": [
           0,
           6
+        ],
+        "fait-main": [
+          0,
+          1
+        ],
+        "rivage": [
+          0,
+          1
+        ],
+        "cinq-etoiles": [
+          0,
+          1
         ]
       }
     },
@@ -18009,6 +18603,18 @@
         "types-bijoux": [
           0,
           6
+        ],
+        "fait-main": [
+          0,
+          1
+        ],
+        "rivage": [
+          0,
+          1
+        ],
+        "cinq-etoiles": [
+          0,
+          1
         ]
       }
     },
@@ -21196,6 +21802,18 @@
         "types-bijoux": [
           0,
           6
+        ],
+        "fait-main": [
+          0,
+          1
+        ],
+        "rivage": [
+          0,
+          1
+        ],
+        "cinq-etoiles": [
+          0,
+          1
         ]
       }
     },
@@ -24392,6 +25010,18 @@
         "types-bijoux": [
           0,
           6
+        ],
+        "fait-main": [
+          0,
+          1
+        ],
+        "rivage": [
+          0,
+          1
+        ],
+        "cinq-etoiles": [
+          0,
+          1
         ]
       }
     }

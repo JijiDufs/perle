@@ -2,6 +2,7 @@
 // ajouté sans traduction ferait échouer ce test.
 import { describe, expect, it } from 'vitest';
 import { APP_ACHIEVEMENTS, APP_CONSUMABLES, APP_HOUSE, APP_SKINS } from '../src/core/appEconomy';
+import { METALS, RECIPES } from '../src/core/atelier';
 import { CHAPTERS } from '../src/core/house';
 import { PEARLS } from '../src/core/catalog';
 import { RANKS } from '../src/core/levels';
@@ -44,15 +45,23 @@ describe('textes anglais du catalogue', () => {
     expect(Object.keys(CATALOG_ENGLISH.achievements).sort()).toEqual(APP_ACHIEVEMENTS.map((a) => a.id).sort());
   });
 
-  it('lettres de Rose : en anglais, et sans parler de l’atelier (l’app n’en a pas)', () => {
+  it('lettres de Rose : en anglais', () => {
     for (const chapter of CHAPTERS) {
       const paragraphs = APP_HOUSE.letterParagraphs[chapter.id] ?? chapter.paragraphs;
       const text = CATALOG_ENGLISH.chapters[chapter.id];
       expect(filled(text?.title) && filled(text?.restoresLabel), chapter.id).toBe(true);
       expect(text?.paragraphs.length, chapter.id).toBe(paragraphs.length);
-      expect(paragraphs.join(' ') + text?.paragraphs.join(' '), chapter.id).not.toMatch(/atelier|workshop|bijoux de tes perles|colliers\. Bientôt/i);
     }
     expect(Object.keys(CATALOG_ENGLISH.chapters).sort()).toEqual(CHAPTERS.map((c) => c.id).sort());
+  });
+
+  it('atelier : recettes et métaux', () => {
+    for (const recipe of RECIPES) {
+      const text = CATALOG_ENGLISH.recipes[recipe.id];
+      expect(filled(text?.name) && filled(text?.flavor), recipe.id).toBe(true);
+    }
+    expect(Object.keys(CATALOG_ENGLISH.recipes).sort()).toEqual(RECIPES.map((r) => r.id).sort());
+    expect(Object.keys(CATALOG_ENGLISH.atelierMetals).sort()).toEqual(METALS.map((m) => m.id).sort());
   });
 
   it('rangs', () => {

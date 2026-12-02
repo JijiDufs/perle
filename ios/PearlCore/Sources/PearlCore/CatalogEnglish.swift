@@ -21,6 +21,8 @@ public struct CatalogEnglish: Codable, Sendable {
     public let ranks: [String: String]
     public let chapters: [String: ChapterText]
     public let achievements: [String: AchievementText]
+    public let recipes: [String: NameFlavor]
+    public let atelierMetals: [String: String]
     public let jewels: Jewels
 
     public struct Jewels: Codable, Sendable {
@@ -138,6 +140,16 @@ extension Catalog {
                 chapter.paragraphs = text.paragraphs
             }
             return chapter
+        }
+        catalog.atelier.recipes = atelier.recipes.map { recipe in
+            var recipe = recipe
+            if let text = english.recipes[recipe.id] { recipe.name = text.name; recipe.flavor = text.flavor }
+            return recipe
+        }
+        catalog.atelier.metals = atelier.metals.map { metal in
+            var metal = metal
+            if let name = english.atelierMetals[metal.id] { metal.name = name }
+            return metal
         }
         return catalog
     }

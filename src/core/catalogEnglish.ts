@@ -22,6 +22,9 @@ export interface CatalogEnglish {
   ranks: Readonly<Record<string, string>>;
   /** Lettres de Rose dans l'app (src/core/house.ts, avec les paragraphes de APP_HOUSE), par identifiant. */
   chapters: Readonly<Record<string, { title: string; restoresLabel: string; paragraphs: readonly string[] }>>;
+  /** Recettes de l'atelier (src/core/atelier.ts, RECIPES) et métaux des montures (METALS), par identifiant. */
+  recipes: Readonly<Record<string, { name: string; flavor: string }>>;
+  atelierMetals: Readonly<Record<string, string>>;
   /** Succès de l'app (APP_ACHIEVEMENTS) ; `title` seulement pour ceux qui en donnent un. */
   achievements: Readonly<Record<string, { name: string; description: string; title?: string }>>;
   /** Les bijoux des écrins (src/core/jewels.ts) : mêmes clés, mêmes modèles de noms ({one}, {with}, {of}, {metal}). */
@@ -175,7 +178,7 @@ export const CATALOG_ENGLISH: CatalogEnglish = {
       restoresLabel: 'The window and the notebook',
       paragraphs: [
         'In the left-hand drawer, you will find my notebook. My necklaces, my settings, my little secrets. Some pages are missing: I gave some away, I lost some, and one or two… I would rather not talk about.',
-        'Put it on my desk, by the window, and read it when the tide is low. You will see that your grandmother was not always well behaved.',
+        'Find them. They will teach you to turn your pearls into jewels.',
       ],
     },
     etabli: {
@@ -183,7 +186,7 @@ export const CATALOG_ENGLISH: CatalogEnglish = {
       restoresLabel: 'The workbench',
       paragraphs: [
         'So you are a pearler now. I am proud of you.',
-        'The workbench is under the tarp, at the back. The tools have rusted, but pliers can be cleaned. Hang them on the wall, like your grandfather did: a House where the tools shine is a House at work.',
+        'The workbench is under the tarp, at the back. The tools have rusted, but pliers can be cleaned. Sit down, open my notebook, lay your pearls on the velvet and close the press: that is how the jewels of the House are born.',
       ],
     },
     vitrine: {
@@ -246,7 +249,21 @@ export const CATALOG_ENGLISH: CatalogEnglish = {
     legende: { name: 'Out of the Abyss', description: 'Find the legendary jewel.', title: 'Legend of the Abyss' },
     'ecrin-complet': { name: 'Full case', description: 'Own a jewel of every rarity.', title: 'Grand collector' },
     'types-bijoux': { name: 'Tidy case', description: 'Own a ring, a necklace, a bracelet, earrings, a pendant and a brooch.' },
+    'fait-main': { name: 'Handmade', description: 'Make your first jewel at the workbench.' },
+    rivage: { name: 'The recipe of always', description: 'Make the “Shoreline” necklace.' },
+    'cinq-etoiles': { name: 'Masterpiece', description: 'Create a 5-star jewel.', title: 'Master setter' },
   },
+  recipes: {
+    'premiere-lueur': { name: '“First Glow” ring', flavor: 'The first one Rose ever set. Her hands were shaking a little.' },
+    jumelles: { name: '“Twins” earrings', flavor: 'Two pink pearls, almost alike. Almost.' },
+    'maree-basse': { name: '“Low Tide” bracelet', flavor: 'What you pick up when the sea pulls back.' },
+    baroque: { name: '“Baroque” brooch', flavor: 'Lumpy, crooked, and perfect that way.' },
+    rivage: { name: '“Shoreline” necklace', flavor: 'Seven white pearls and a gold clasp: the recipe of always.' },
+    'aube-rosee': { name: '“Rosy Dawn” necklace', flavor: 'For the mornings when the sea is pink.' },
+    'nuit-encre': { name: '“Ink Night” ring', flavor: 'Connoisseurs fall silent. So does everyone else.' },
+    soleil: { name: '“Sun” pendant', flavor: 'It warms the skin a little. Surely an impression.' },
+  },
+  atelierMetals: { argent: 'Sterling silver', or: '18 ct gold', 'or-rose': 'Rose gold', platine: 'Platinum' },
   jewels: {
     rarities: {
       toc: { label: 'Costume', flavor: '' },

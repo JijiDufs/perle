@@ -1,6 +1,8 @@
 // Économie de l'app iOS (docs/duo-gadget.md §6 bis à §6 quater) : poussière d'or lente, missions du jour,
 // skins et produits de la boutique. Données seulement : la webapp ne s'en sert pas, elles sont
 // exportées vers ios/ par `npm run ios:export`. Montants provisoires (AGENTS.md §6).
+import type { MetalId } from './atelier';
+import type { Lustre } from './lustre';
 
 /** Poussière d'or d'un doublon revendu, selon sa rareté (— ◆ ◆◆ ◆◆◆ ★ ★★). Plus bas que la webapp. */
 export const APP_SELL_DUST_BY_TIER: readonly number[] = [0, 1, 2, 4, 10, 25];
@@ -168,8 +170,8 @@ export const APP_CONSUMABLES: readonly { id: string; name: string; oysters: numb
  * Succès de l'app (lot 1.3, cahier §10) : ceux de la webapp (src/core/achievements.ts) qu'on peut obtenir dans l'app,
  * mêmes identifiants et mêmes objectifs (un test le vérifie), plus quelques-uns propres à l'app (missions, niveaux,
  * poisson voleur). Écrins et bijoux depuis le lot 1.4 (sauf « Huit tailles » : 1 chance sur 250 environ pour la taille
- * princesse, sans carnet pour suivre les tailles). Rien sur l'expertise, la Maison ou l'atelier : ils viendront avec
- * leurs lots (règle Apple 2.1). `measure` dit ce qui est compté (voir ios/PearlCore Achievements.swift), `target` la perle, trouvaille,
+ * princesse, sans carnet pour suivre les tailles), atelier depuis son lot (sans « Doigts de fée » : l'app ne note pas de
+ * geste de sertissage, voir `APP_ATELIER`). Rien sur l'expertise : elle viendra avec son lot (règle Apple 2.1). `measure` dit ce qui est compté (voir ios/PearlCore Achievements.swift), `target` la perle, trouvaille,
  * marque, reflet ou album visé. Textes anglais : catalogEnglish.ts. **Liste et textes provisoires, à valider avec Mathys.**
  */
 export type AppAchievementMeasure =
@@ -195,7 +197,10 @@ export type AppAchievementMeasure =
   | 'jewelRarities' // raretés de bijoux différentes
   | 'jewelTypes' // types de bijoux différents parmi MAIN_JEWEL_TYPES
   | 'perfectGlints' // éclats parfaits
-  | 'variants'; // variantes rares révélées
+  | 'variants' // variantes rares révélées
+  | 'crafted' // bijoux fabriqués à l'atelier
+  | 'craftedRecipe' // un bijou de cette recette
+  | 'fiveStars'; // créations 5 étoiles
 
 export type AppAchievementTier = 'bronze' | 'argent' | 'or';
 
@@ -266,6 +271,10 @@ export const APP_ACHIEVEMENTS: readonly AppAchievement[] = [
   { id: 'legende', name: 'Venu des Abysses', description: 'Trouver le bijou légendaire.', tier: 'or', measure: 'jewel', target: 'legende', goal: 1, secret: true, title: 'Légende des Abysses' },
   { id: 'ecrin-complet', name: 'Écrin complet', description: 'Posséder un bijou de chaque rareté.', tier: 'or', measure: 'jewelRarities', goal: 10, title: 'Grand collectionneur' },
   { id: 'types-bijoux', name: 'Écrin bien rangé', description: 'Posséder une bague, un collier, un bracelet, des boucles, un pendentif et une broche.', tier: 'argent', measure: 'jewelTypes', goal: 6 },
+  // L'atelier
+  { id: 'fait-main', name: 'Fait main', description: 'Fabriquer ton premier bijou à l’atelier.', tier: 'bronze', measure: 'crafted', goal: 1 },
+  { id: 'rivage', name: 'La recette de toujours', description: 'Fabriquer le collier « Rivage ».', tier: 'argent', measure: 'craftedRecipe', target: 'rivage', goal: 1 },
+  { id: 'cinq-etoiles', name: 'Pièce de maître', description: 'Créer un bijou 5 étoiles.', tier: 'or', measure: 'fiveStars', goal: 1, title: 'Maître sertisseur' },
 ];
 
 /**
@@ -300,20 +309,81 @@ export const APP_REVIEW = {
  * La Maison de Rose dans l'app (lot « Maison ») : les lettres de la webapp (src/core/house.ts), débloquées aux mêmes
  * niveaux, restaurent les mêmes éléments. Chaque lettre lue rapporte une fois la réputation de la webapp
  * (`chapterRewardReputation`) et un peu de poussière d'or, moitié moins que la webapp (20 ✦) : 7 lettres = 70 ✦ en tout,
- * un tiers d'écrin. Les deux lettres qui annonçaient l'atelier sont réécrites : l'app n'en a pas (règle Apple 2.1).
- * **Montants et textes provisoires, à valider avec Mathys.**
+ * un tiers d'écrin. La lettre de l'établi est réécrite : dans l'app, la lire ouvre l'atelier (`APP_ATELIER`), elle ne
+ * l'annonce pas « pour bientôt ». **Montants et textes provisoires, à valider avec Mathys.**
  */
 export const APP_HOUSE = {
   letterRewardDust: 10,
-  /** Paragraphes de l'app, à la place de ceux de la webapp, pour les lettres qui parlaient de l'atelier. */
+  /** Paragraphes de l'app, à la place de ceux de la webapp. */
   letterParagraphs: {
-    carnet: [
-      'Dans le tiroir de gauche, il y a mon carnet. Mes colliers, mes montages, mes petits secrets. Il manque des pages : j’en ai donné, j’en ai perdu, et une ou deux… je préfère ne pas en parler.',
-      'Pose-le sur mon bureau, près de la fenêtre, et lis-le quand la marée est basse. Tu verras que ta grand-mère n’a pas toujours été sage.',
-    ],
     etabli: [
       'Te voilà perlier. Je suis fière de toi.',
-      'L’établi est sous la bâche, au fond. Les outils ont rouillé, mais une pince, ça se dérouille. Accroche-les au mur, comme ton grand-père : une Maison où les outils brillent est une Maison qui travaille.',
+      'L’établi est sous la bâche, au fond. Les outils ont rouillé, mais une pince, ça se dérouille. Assieds-toi, ouvre mon carnet, pose tes perles sur le velours et referme la presse : c’est comme ça que naissent les bijoux de la Maison.',
     ],
   } as Readonly<Record<string, readonly string[]>>,
 } as const;
+
+/**
+ * L'Atelier dans l'app (lot « Atelier ») : les recettes et les métaux de la webapp (src/core/atelier.ts), avec les
+ * montants et le mini-jeu propres à l'app. **Provisoire, à valider avec Mathys.**
+ * - Il s'ouvre en lisant la lettre de l'établi (niveau 6), pas à un niveau nu : la pièce se rallume et on y entre.
+ * - Montures en économie lente : le double de la webapp (10 / 25 / 30 / 60 ✦). Les 8 recettes une fois = 390 ✦, trois
+ *   jours de poussière d'un joueur régulier.
+ * - Une création ne rapporte pas de poussière et ne se revend pas : l'atelier est un puits, pas une source.
+ * - **Écart avec la webapp (src/core/setting.ts)** : pas de geste de sertissage noté. Dans l'app, on glisse ses perles sur
+ *   l'établi puis on fusionne (bouton, ou iPhone Duo refermé). Un bouton d'un côté et un geste noté de l'autre, ce ne
+ *   serait pas le même jeu sur les deux appareils : les étoiles viennent donc seulement des perles choisies, et le
+ *   joueur les voit avant de fusionner. Qualité = lustre des perles (fêlure ÷ 2) ; accord = part des perles qui
+ *   partagent un même reflet ou une même forme. Une seule perle : la qualité seule.
+ */
+export const APP_ATELIER = {
+  opensWithChapter: 'etabli',
+  mountDust: { argent: 20, or: 50, 'or-rose': 60, platine: 120 } as Readonly<Record<MetalId, number>>,
+  /** Réputation d'une création, et en plus pour une création 5 étoiles. */
+  reputation: { craft: 30, fiveStars: 15 },
+  stars: {
+    lustre: { S: 1, A: 0.8, B: 0.6, C: 0.4 } as Readonly<Record<Lustre, number>>,
+    crackedFactor: 0.5,
+    qualityWeight: 0.7,
+    harmonyWeight: 0.3,
+  },
+  /** iPhone Duo : après « Prêt », refermer le téléphone fusionne pendant ce temps (s) ; au-delà, il faut reconfirmer. */
+  readySeconds: 20,
+} as const;
+
+/** Ce qui compte d'une perle pour la note d'une création. */
+export interface AppCraftPearl {
+  lustre: Lustre;
+  cracked: boolean;
+  shape?: string;
+  overtone?: string;
+}
+
+/** Qualité des perles (0…1) : la moyenne de leur lustre, divisé par deux si la perle est fêlée. */
+export function appCraftQuality(pearls: readonly AppCraftPearl[]): number {
+  const { lustre, crackedFactor } = APP_ATELIER.stars;
+  return pearls.reduce((sum, p) => sum + lustre[p.lustre] * (p.cracked ? crackedFactor : 1), 0) / pearls.length;
+}
+
+/** Accord des perles (0…1) : le plus grand groupe de même reflet ou de même forme, 0 si toutes diffèrent. */
+export function appCraftHarmony(pearls: readonly AppCraftPearl[]): number {
+  if (pearls.length < 2) return 1;
+  const largest = (key: 'shape' | 'overtone') => {
+    const counts = new Map<string, number>();
+    for (const p of pearls) if (p[key]) counts.set(p[key]!, (counts.get(p[key]!) ?? 0) + 1);
+    return Math.max(1, ...counts.values());
+  };
+  return (Math.max(largest('shape'), largest('overtone')) - 1) / (pearls.length - 1);
+}
+
+/** Étoiles d'une création, de 1 à 5 : seulement les perles choisies. */
+export function appCraftStars(pearls: readonly AppCraftPearl[]): number {
+  const { qualityWeight, harmonyWeight } = APP_ATELIER.stars;
+  const score = pearls.length < 2 ? appCraftQuality(pearls) : qualityWeight * appCraftQuality(pearls) + harmonyWeight * appCraftHarmony(pearls);
+  return Math.max(1, Math.min(5, Math.round(1 + 4 * score)));
+}
+
+/** Valeur d'une création : comme la webapp (`craft` dans atelier.ts). */
+export function appCraftValue(pearlsValue: number, multiplier: number, stars: number, metalValue: number): number {
+  return Math.round(pearlsValue * multiplier * (0.8 + 0.1 * stars) + metalValue);
+}
