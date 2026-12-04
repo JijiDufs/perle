@@ -149,7 +149,7 @@ final class GameModel {
     /// Outil de test (`-AlwaysFishThief`, Debug) : il vole toutes les perles qu'il peut.
     @ObservationIgnored private let thiefRng: Rng = {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-AlwaysFishThief") { return { 0 } }
+        if ProcessInfo.processInfo.hasFlag("-AlwaysFishThief") { return { 0 } }
         #endif
         return systemRng()
     }()

@@ -24,6 +24,7 @@ struct Workbench3DView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> ARView {
         let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
+        view.isUserInteractionEnabled = false
         context.coordinator.install(in: view)
         return view
     }

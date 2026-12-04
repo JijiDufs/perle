@@ -9,18 +9,24 @@ struct AtelierView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var recipe: Recipe?
+    /// La dernière page ouverte : la presse reste dessus pendant que le carnet revient la couvrir.
+    @State private var lastRecipe: Recipe?
 
+    private static let wood = LinearGradient(colors: [Color(hex: "#3b2619"), Color(hex: "#150c08")], startPoint: .top, endPoint: .bottom)
     private static let paper = Color(hex: "#F6EEDC"), ink = Color(hex: "#3A2A22")
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: "#3b2619"), Color(hex: "#150c08")], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-            if let recipe {
-                AtelierBench(recipe: recipe) { withAnimation(reduceMotion ? nil : .snappy) { self.recipe = nil } }
-                    .id(recipe.id)
-                    .transition(.move(edge: .trailing))
-            } else {
-                notebook.transition(.move(edge: .leading))
+            Self.wood.ignoresSafeArea()
+            // L'établi est là dès l'entrée, sous le carnet : le moteur 3D met quelques secondes à démarrer, et la presse
+            // doit être prête quand on choisit une page. Une seule presse pour toutes les pages.
+            if let shown = recipe ?? lastRecipe ?? game.recipes.first {
+                AtelierBench(recipe: shown, active: recipe != nil) { withAnimation(reduceMotion ? nil : .snappy) { self.recipe = nil } }
+                    .allowsHitTesting(recipe != nil)
+                    .accessibilityHidden(recipe == nil)
+            }
+            if recipe == nil {
+                notebook.background(Self.wood.ignoresSafeArea()).transition(.move(edge: .leading))
             }
         }
         .foregroundStyle(.white)
@@ -68,6 +74,7 @@ struct AtelierView: View {
         let price = metal?.price ?? 0
         return Button {
             game.audio.tap()
+            lastRecipe = recipe
             withAnimation(reduceMotion ? nil : .snappy) { self.recipe = recipe }
         } label: {
             HStack(spacing: 14) {
@@ -125,6 +132,8 @@ private struct AtelierBench: View {
     @Environment(GameModel.self) private var game
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let recipe: Recipe
+    /// La page est ouverte (sinon l'établi attend, caché sous le carnet).
+    var active: Bool
     var onBack: () -> Void
 
     enum Item: Equatable { case pearl(Int), mount }
@@ -146,7 +155,8 @@ private struct AtelierBench: View {
     @State private var layout = Workbench3DLayout()
     @State private var keptAsk: KeptAsk?
     @State private var phase = Phase.building
-    @State private var phaseStart = Date()
+    /// Fermeture de la presse montrée à l'écran : 0 ouverte, 1 refermée.
+    @State private var closure = 0.0
     @State private var crafted: CraftedCard?
     /// Le toucher qui vient de poser la monture ne la reprend pas dans la foulée.
     @State private var mountDroppedAt = Date.distantPast
@@ -155,18 +165,35 @@ private struct AtelierBench: View {
     /// Le fantôme tenu au-dessus du doigt, pour qu'on le voie.
     private static let lift = 34.0
     /// La presse se referme, tient, se rouvre (s).
-    private static let closeSeconds = 0.8, holdSeconds = 0.55, openSeconds = 0.8
+    private static let closeSeconds = 0.8, holdSeconds = 0.55, openSeconds = 0.8, admireSeconds = 0.7
 
-    init(recipe: Recipe, onBack: @escaping () -> Void) {
+    init(recipe: Recipe, active: Bool, onBack: @escaping () -> Void) {
         self.recipe = recipe
+        self.active = active
         self.onBack = onBack
         _slots = State(initialValue: Array(repeating: nil, count: recipe.count))
+    }
+
+    /// Les emplacements de la page ; vides tant que l'état n'a pas suivi un changement de page.
+    private var cells: [Int?] { slots.count == recipe.count ? slots : Array(repeating: nil, count: recipe.count) }
+
+    /// Établi vide : nouvelle page, ou retour au carnet.
+    private func reset() {
+        game.cancelPress()
+        slots = Array(repeating: nil, count: recipe.count)
+        mountPlaced = false
+        drag = nil
+        page = 0
+        keptAsk = nil
+        crafted = nil
+        phase = .building
+        closure = 0
     }
 
     // MARK: État lu dans le Core
 
     private var candidates: [CraftCandidate] { game.craftCandidates(for: recipe) }
-    private var serials: [Int] { slots.compactMap { $0 } }
+    private var serials: [Int] { cells.compactMap { $0 } }
     private var isFull: Bool { serials.count == recipe.count }
     private var metal: Metal? { game.catalog.metal(recipe.metal) }
     private var price: Int { metal?.price ?? 0 }
@@ -183,7 +210,7 @@ private struct AtelierBench: View {
 
     private func look(_ candidates: [CraftCandidate]) -> CreationArt.Look {
         if let crafted { return CreationArt.Look(crafted, catalog: game.catalog) }
-        return CreationArt.Look(recipe, cards: slots.map { serial in candidates.first { $0.card.serial == serial }?.card }, catalog: game.catalog)
+        return CreationArt.Look(recipe, cards: cells.map { serial in candidates.first { $0.card.serial == serial }?.card }, catalog: game.catalog)
     }
 
     // MARK: Mise en page
@@ -269,10 +296,12 @@ private struct AtelierBench: View {
             guard let card else { return }
             crafted = card
             phase = .set
-            phaseStart = .distantPast
+            closure = 0
             showCardWhenOpen()
         }
         .onChange(of: game.hingeOpen) { _, _ in showCardWhenOpen() }
+        .onChange(of: recipe.id) { _, _ in reset() }
+        .onChange(of: active) { _, active in if !active { reset() } }
     }
 
     private func place(_ view: some View, in rect: CGRect) -> some View {
@@ -282,22 +311,22 @@ private struct AtelierBench: View {
     // MARK: La presse
 
     private func bench(_ size: CGSize, _ area: CGRect, _ candidates: [CraftCandidate]) -> some View {
-        TimelineView(.animation(paused: phase != .fusing && phase != .set)) { timeline in
-            Workbench3DView(closure: closure(at: timeline.date), look: look(candidates), placed: slots.map { $0 != nil || crafted != nil },
-                            mount: mountPlaced || crafted != nil, done: phase == .set || phase == .card, viewpoint: viewpoint, size: size, area: area) {
-                layout = $0
-            }
+        // Pas de TimelineView ici : en pause, elle ne redessinait la presse qu'avec un changement de retard.
+        Workbench3DView(closure: closure, look: look(candidates), placed: cells.map { $0 != nil || crafted != nil },
+                        mount: mountPlaced || crafted != nil, done: phase == .set || phase == .card, viewpoint: viewpoint, size: size, area: area) {
+            layout = $0
         }
         .accessibilityHidden(true)
     }
 
-    private func closure(at date: Date) -> Double {
-        let t = date.timeIntervalSince(phaseStart)
-        func ease(_ x: Double) -> Double { let k = min(1, max(0, x)); return k * k * (3 - 2 * k) }
-        switch phase {
-        case .building, .card: return 0
-        case .fusing: return ease(t / Self.closeSeconds)
-        case .set: return 1 - ease(t / Self.openSeconds)
+    /// Referme ou rouvre la presse à l'écran, image par image, en douceur.
+    private func swing(to target: Double, seconds: Double) async {
+        let from = closure, start = Date()
+        while !Task.isCancelled {
+            let k = min(1, Date().timeIntervalSince(start) / seconds)
+            closure = from + (target - from) * k * k * (3 - 2 * k)
+            if k >= 1 { break }
+            try? await Task.sleep(for: .milliseconds(16))
         }
     }
 
@@ -306,7 +335,7 @@ private struct AtelierBench: View {
     @ViewBuilder
     private func seats(_ candidates: [CraftCandidate]) -> some View {
         if phase == .building {
-            ForEach(Array(slots.enumerated()), id: \.offset) { index, serial in
+            ForEach(Array(cells.enumerated()), id: \.offset) { index, serial in
                 if index < layout.slots.count {
                     let at = layout.slots[index], radius = max(layout.slotRadii[index], 9)
                     if let serial {
@@ -371,7 +400,7 @@ private struct AtelierBench: View {
     // MARK: Le plateau des perles
 
     private func tray(_ candidates: [CraftCandidate], width: CGFloat) -> some View {
-        let free = candidates.filter { !slots.contains($0.card.serial) }
+        let free = candidates.filter { !cells.contains($0.card.serial) }
         let perPage = max(3, Int((width - 96) / 54)), pages = max(1, (free.count + perPage - 1) / perPage), page = min(self.page, pages - 1)
         let shown = free.dropFirst(page * perPage).prefix(perPage)
         return VStack(spacing: 4) {
@@ -474,13 +503,13 @@ private struct AtelierBench: View {
                     Button("Prêt") { game.armPress(recipe, serials: serials) }
                         .buttonStyle(PearlButtonStyle())
                         .disabled(!isReady)
-                        .opacity(isReady ? 1 : 0.45)
+                        .opacity(isReady ? 1 : 0.6)
                         .accessibilityHint("Ensuite, referme ton iPhone pour sertir")
                 } else {
                     Button("Fusionner") { fuse() }
                         .buttonStyle(PearlButtonStyle())
                         .disabled(!isReady)
-                        .opacity(isReady ? 1 : 0.45)
+                        .opacity(isReady ? 1 : 0.6)
                 }
             }
         }
@@ -530,6 +559,8 @@ private struct AtelierBench: View {
                     else { Text("Valeur \(Int(preview.value))") }
                 }
                 .font(.footnote.weight(.semibold))
+                // Pas de fondu entre deux textes : on les lirait superposés.
+                .animation(nil, value: mountPlaced)
             }
         } else {
             Text(candidates.count < recipe.count ? "Il te manque des perles pour cette page." : "Glisse tes perles sur le velours, ou touche-les.")
@@ -568,7 +599,7 @@ private struct AtelierBench: View {
             guard !mountPlaced else { return nil }
             return hypot(point.x - layout.mount.x, point.y - layout.mount.y) < max(54, layout.mountRadius) ? Self.mountTarget : nil
         case .pearl:
-            let free = slots.indices.filter { slots[$0] == nil && $0 < layout.slots.count }
+            let free = cells.indices.filter { cells[$0] == nil && $0 < layout.slots.count }
             let nearest = free.min { distance(point, $0) < distance(point, $1) }
             return nearest.flatMap { distance(point, $0) < max(40, layout.slotRadii[$0] * 2.2) ? $0 : nil }
         }
@@ -589,7 +620,7 @@ private struct AtelierBench: View {
             mountDroppedAt = .now
             game.feel(.drop(slot: recipe.count))
         case .pearl(let serial):
-            guard let slot = target ?? slots.firstIndex(of: nil), slots[slot] == nil,
+            guard slots.count == recipe.count, let slot = target ?? slots.firstIndex(of: nil), slots.indices.contains(slot), slots[slot] == nil,
                   let candidate = candidates.first(where: { $0.card.serial == serial }) else { return }
             // Une perle que la revente garde : le joueur doit le savoir avant de la sertir.
             if candidate.kept { keptAsk = KeptAsk(serial: serial, slot: slot) } else { set(serial, in: slot) }
@@ -604,6 +635,7 @@ private struct AtelierBench: View {
     }
 
     private func remove(slot: Int) {
+        guard slots.indices.contains(slot) else { return }
         game.cancelPress()
         slots[slot] = nil
         game.feel(.remove)
@@ -652,16 +684,16 @@ private struct AtelierBench: View {
         crafted = card
         // La presse ne se referme à l'écran que vue de trois quarts ; à plat sur le pli, ou sans animation, on passe au bijou.
         let animated = viewpoint == .thumb && !reduceMotion
-        phaseStart = animated ? .now : .distantPast
         phase = animated ? .fusing : .set
         Task {
             if animated {
-                try? await Task.sleep(for: .seconds(Self.closeSeconds * 0.9))
+                await swing(to: 1, seconds: Self.closeSeconds)
                 game.feel(.fuse)
-                try? await Task.sleep(for: .seconds(Self.closeSeconds * 0.1 + Self.holdSeconds))
-                phaseStart = .now
+                try? await Task.sleep(for: .seconds(Self.holdSeconds))
                 phase = .set
-                try? await Task.sleep(for: .seconds(Self.openSeconds + 0.25))
+                await swing(to: 0, seconds: Self.openSeconds)
+                // Le bijou serti se laisse voir un instant sur le velours avant sa carte.
+                try? await Task.sleep(for: .seconds(Self.admireSeconds))
             } else {
                 game.feel(.fuse)
                 try? await Task.sleep(for: .seconds(0.5))
@@ -715,7 +747,7 @@ private struct AtelierBench: View {
                         .buttonStyle(GlassButtonStyle(compact: true))
                     }
                     .fixedSize()
-                    Button("Continuer") { onBack() }.buttonStyle(PearlButtonStyle())
+                    Button("Continuer") { onBack() }.buttonStyle(PearlButtonStyle()).padding(.horizontal, 24)
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
             }

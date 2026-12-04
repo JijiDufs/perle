@@ -3,6 +3,19 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-04 (L'Atelier : essais sur le Mac, sans simulateur) · Jules · Claude Code · branche `claude/ios-atelier-b9415b`
+
+**Fait**
+- **L'app se lance directement sur le Mac** (« Mon Mac, conçu pour iPhone ») : `scripts/mac-run.sh [options]`. Environ 60 Mo de mémoire, contre une centaine de processus pour le simulateur du Duo. Le Mac de Jules est inscrit comme appareil de test de l'équipe (accord de Jules). Partie de test : `SEED_MAC=1 python3 scripts/app-store-visuels/seed.py white lagon 10 400 0`. Les options de lancement ne passent pas à une app iOS sur Mac : le script les écrit dans les réglages de l'app, lus en Debug par `ProcessInfo.hasFlag` (`Platform/DebugFlags.swift`).
+- **Parcours de l'atelier joué de bout en bout en français, vue iPhone classique** : lettre de l'établi, « Entrer dans l'atelier », carnet, perles posées au toucher et au glisser, monture glissée, note promise, avertissement « Perle gardée », « Fusionner », carte, « Mettre en vitrine », « Continuer ». Trois créations serties. Captures : `docs/atelier/mac-*.jpg`.
+- Corrigé grâce à l'essai : la presse mettait 4 s à apparaître (elle est maintenant montée dès l'entrée, sous le carnet, une seule pour toutes les pages) ; **la presse ne se refermait pas à l'écran** pendant la fusion (animation refaite, sans `TimelineView`) ; perles posées affichées avec un temps de retard ; nom de la recette coupé sur la carte ; bouton éteint illisible ; « Continuer » collé aux bords ; lettres et atelier qui plantaient sur Mac (le jeu est repassé à la main aux panneaux).
+
+**Pas vérifié**
+- La nouvelle animation de fermeture : images prises (`docs/atelier/mac-fusion-images.jpg`) mais pas encore regardées.
+- Mode charnière du Duo (`-SimulatedHinge -SimulatedFold`), anglais, volet « Créations », vitrine dans la Maison, VoiceOver, « Réduire les animations », parcours 1.0. La fenêtre du Mac a la taille d'un iPhone : l'écran intérieur du Duo ne s'y voit pas en vraie grandeur.
+- `npm test`, `swift test` non relancés depuis ces corrections (elles ne touchent que les écrans ; l'app compile).
+
+---
 ## 2026-12-02 (L'Atelier, temps 2 : le mini-jeu, les règles, les écrans) · Jules · Claude Code · branche `claude/ios-atelier-b9415b`
 
 **Fait** (app iOS seulement ; la webapp ne change pas, sauf `appEconomy.ts`, `catalogEnglish.ts` et l'export)

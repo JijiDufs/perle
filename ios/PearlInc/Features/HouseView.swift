@@ -54,10 +54,11 @@ struct HouseView: View {
             if let restoredRoom { select(restoredRoom) }
             restoredRoom = nil
         }) { chapter in
-            LetterView(chapter: chapter) { restoredRoom = House3DScene.room(for: chapter.restores) }
+            // Le jeu est repassé à la main : lancée sur le Mac (scripts/mac-run.sh), l'app ne le transmet pas aux panneaux.
+            LetterView(chapter: chapter) { restoredRoom = House3DScene.room(for: chapter.restores) }.environment(game)
         }
         // L'atelier monte depuis le bas, par-dessus la Maison.
-        .fullScreenCover(isPresented: $atelier) { AtelierView() }
+        .fullScreenCover(isPresented: $atelier) { AtelierView().environment(game) }
         // VoiceOver : la Maison dessinée est cachée ; ses pièces s'ouvrent par des actions.
         .accessibilityElement(children: .contain)
         .accessibilityActions {

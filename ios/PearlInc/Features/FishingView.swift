@@ -295,7 +295,7 @@ struct FishingView: View {
     }
 
     /// `-StoreShot` au lancement : rien que le lagon et l'huître (visuel plein cadre de la fiche App Store).
-    private static let storeShot = ProcessInfo.processInfo.arguments.contains("-StoreShot")
+    private static let storeShot = ProcessInfo.processInfo.hasFlag("-StoreShot")
 
     /// Essai 3D : au pouce et sur l'iPhone Duo (huître et bénitier).
     private func shows3D(_ oyster: OysterArt) -> Bool { Oyster3DView.isEnabled }

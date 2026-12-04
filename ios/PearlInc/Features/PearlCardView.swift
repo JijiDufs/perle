@@ -85,7 +85,8 @@ struct PearlCardView: View {
             return String(repeating: "◆", count: min(tier, 3)) + String(repeating: "★", count: max(0, tier - 3))
         case .empty: return game.catalog.pearl("empty").rarity
         case .jewel(let card): return game.catalog.jewelRarity(card.jewel.rarityId).rarity
-        case .creation(let card): return String(repeating: "★", count: card.stars)
+        // Compact, pour laisser sa place au nom de la recette ; les étoiles sont détaillées dessous.
+        case .creation(let card): return "\(card.stars) ★"
         }
     }
 

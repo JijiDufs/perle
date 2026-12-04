@@ -14,7 +14,7 @@ struct PearlIncApp: App {
     /// sur la partie locale de l'iPhone, sans compte ni sauvegarde en ligne.
     private static var noLogin: Bool {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-NoLogin")
+        ProcessInfo.processInfo.hasFlag("-NoLogin")
         #else
         false
         #endif
@@ -161,7 +161,7 @@ struct RootView: View {
     private func offerCalendar() {
         #if DEBUG
         // Outil de test (`-ShowCalendar`) : ouvrir le calendrier à chaque lancement.
-        if ProcessInfo.processInfo.arguments.contains("-ShowCalendar") { game.showingCalendar = true; return }
+        if ProcessInfo.processInfo.hasFlag("-ShowCalendar") { game.showingCalendar = true; return }
         #endif
         guard game.shouldOfferCalendar else { return }
         game.calendarOffered()
