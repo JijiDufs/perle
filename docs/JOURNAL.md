@@ -3,6 +3,17 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-05 (build 15, version 1.3, sur TestFlight) · Jules · Claude Code · `main`
+
+**Fait**
+- **L'Atelier fusionné dans `main`** (branche `claude/ios-atelier-b9415b`, version simple en 2D), puis **le décor de la Maison qui tourne avec elle** (`jules/maison-decor`). Conflits du journal et d'`AGENTS.md` résolus en gardant toutes les entrées. Sur l'arbre fusionné : `npm test` (178), `npm run build`, `swift test` (115, simulation d'économie comprise), build de l'app : passent.
+- **Build 15, version 1.3, envoyé sur TestFlight** (`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer VERSION=1.3 scripts/testflight.sh`, commit `dded056`, Xcode 27.2 définitif). Il contient la Maison de Rose, l'Atelier, la Collection en présentoir, les favoris, la revente par variante et la charnière corrigée hors de la Pêche. Il arrive seul aux groupes internes MJH et Amis une fois traité par Apple. Mêmes avertissements sans gravité que d'habitude (pas de dSYM pour les bibliothèques de Google). **Rien n'est envoyé en revue.**
+
+**Reste à faire**
+- **Essayer sur iPhone** (Jules), puis sur un Duo : rien de la 1.3 n'a encore tourné sur un vrai téléphone.
+- Avant la revue : la 7e lettre de Rose (elle promet une suite), les nouveautés FR / EN (texte prêt, mis de côté par la session de la Maison), les montants de l'Atelier à valider avec Mathys, la version 1.3 à créer dans App Store Connect.
+
+---
 ## 2026-12-05 (Maison : le décor tourne avec la Maison) · Jules · Claude Code · branche `jules/maison-decor`
 
 **Fait**
