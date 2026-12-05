@@ -122,6 +122,9 @@ extension PearlCardView.Content {
             let name = catalog.jewelName(card.jewel, variant: card.variant), rarity = catalog.jewelRarity(card.jewel.rarityId).rarity
             let serial = GameText.serial(card.serial)
             return String(localized: "J’ai trouvé « \(name) » \(rarity) dans un écrin de Pearl Inc. (\(serial)) 💍 pearl-inc.app", comment: "Message partagé")
+        case .creation(let card):
+            let name = catalog.recipe(card.recipeId)?.name ?? card.recipeId, stars = String(repeating: "★", count: card.stars)
+            return String(localized: "J’ai serti « \(name) » \(stars) à l’atelier de Pearl Inc. 💍 pearl-inc.app", comment: "Message partagé")
         case .empty:
             return nil
         }

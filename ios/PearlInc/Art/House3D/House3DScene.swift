@@ -10,6 +10,8 @@ struct HouseLook: Equatable {
     var stage = 0
     /// Couleur de la plus belle perle, posée dans la vitrine (nil : coussin vide).
     var showcaseHex: String?
+    /// Une création mise en vitrine : le métal de sa monture, en anneau sous la perle (nil : la perle seule).
+    var showcaseMetalHex: String?
 
     /// L'enseigne passe de « Maison Rose » à « Pearl Inc. » avec le salon (rang Joaillier).
     var pearlInc: Bool { stage >= 3 }

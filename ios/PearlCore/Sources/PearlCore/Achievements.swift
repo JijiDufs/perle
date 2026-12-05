@@ -12,6 +12,7 @@ public enum AchievementMeasure: String, Codable, Sendable {
     case oysters, emptyOysters, pearlKinds, pearl, finds, find, album, mark, overtone, shapes
     case lustreS, crackFreeStreak, loginStreak, sold, missions, level, fishCaught
     case jewels, jewel, jewelRarities, jewelTypes, perfectGlints, variants
+    case crafted, craftedRecipe, fiveStars
 }
 
 public struct Achievement: Codable, Sendable, Identifiable, Equatable {
@@ -66,11 +67,14 @@ public struct PlayerStats: Codable, Sendable, Equatable {
     /// Éclats parfaits, et variantes rares révélées (écrins, 1.4).
     public var perfectGlints = 0
     public var variants = 0
+    /// Bijoux fabriqués à l'atelier, dont ceux à 5 étoiles.
+    public var crafted = 0
+    public var fiveStars = 0
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case emptyOysters, lustreS, bestCrackFreeStreak, sold, missions, fishCaught, perfectGlints, variants
+        case emptyOysters, lustreS, bestCrackFreeStreak, sold, missions, fishCaught, perfectGlints, variants, crafted, fiveStars
     }
 
     /// Les statistiques d'une version précédente se chargent avec 0 pour les nouvelles.
@@ -85,6 +89,8 @@ public struct PlayerStats: Codable, Sendable, Equatable {
         fishCaught = try count(.fishCaught)
         perfectGlints = try count(.perfectGlints)
         variants = try count(.variants)
+        crafted = try count(.crafted)
+        fiveStars = try count(.fiveStars)
     }
 }
 
@@ -142,6 +148,9 @@ extension PlayerState {
         case .jewelTypes: Set(jewelCards.map(\.jewel.type)).intersection(catalog.jewels.mainTypes).count
         case .perfectGlints: stats.perfectGlints
         case .variants: stats.variants
+        case .crafted: stats.crafted
+        case .craftedRecipe: craftedCards.contains { $0.recipeId == target } ? 1 : 0
+        case .fiveStars: stats.fiveStars
         }
         return (min(done, achievement.goal), achievement.goal)
     }

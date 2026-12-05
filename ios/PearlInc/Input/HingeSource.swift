@@ -25,7 +25,7 @@ struct HingeInput: ViewModifier {
     /// Debug, `-SimulatedFold` : un pli au milieu de l'écran, comme l'écran intérieur du Duo.
     static var simulatedFold: Bool {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-SimulatedFold")
+        ProcessInfo.processInfo.hasFlag("-SimulatedFold")
         #else
         false
         #endif
@@ -33,7 +33,7 @@ struct HingeInput: ViewModifier {
 
     static var simulated: Bool {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-SimulatedHinge")
+        ProcessInfo.processInfo.hasFlag("-SimulatedHinge")
         #else
         false
         #endif

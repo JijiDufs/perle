@@ -7044,6 +7044,486 @@
           }
         }
       }
+    },
+    "Le carnet de Rose" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rose’s notebook"
+          }
+        }
+      }
+    },
+    "Choisis une page, pose tes perles sur l’établi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a page, then lay your pearls on the workbench."
+          }
+        }
+      }
+    },
+    "Prochaine page au niveau %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next page at level %lld"
+          }
+        }
+      }
+    },
+    "%@ · %lld en collection" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld in your collection"
+          }
+        }
+      }
+    },
+    "Monture : %@ · %lld ✦" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setting: %1$@ · %2$lld ✦"
+          }
+        }
+      }
+    },
+    "Ouvrir la page et aller à l’établi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the page and go to the workbench"
+          }
+        }
+      }
+    },
+    "Perle gardée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pearl you keep"
+          }
+        }
+      }
+    },
+    "La sertir quand même" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set it anyway"
+          }
+        }
+      }
+    },
+    "Annuler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "C’est l’une de tes plus belles perles de cette sorte : la revente la garde toujours. Sertie, elle quittera ta collection." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is one of your finest pearls of its kind: the counter never sells it. Once set, it leaves your collection."
+          }
+        }
+      }
+    },
+    "Emplacement %lld : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slot %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Reprendre la perle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the pearl back"
+          }
+        }
+      }
+    },
+    "Monture posée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setting in place"
+          }
+        }
+      }
+    },
+    "Reprendre la monture" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the setting back"
+          }
+        }
+      }
+    },
+    "Carnet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notebook"
+          }
+        }
+      }
+    },
+    "%lld de poussière d’or" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gold dust"
+          }
+        }
+      }
+    },
+    "Perles précédentes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous pearls"
+          }
+        }
+      }
+    },
+    "Perles suivantes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next pearls"
+          }
+        }
+      }
+    },
+    "Toutes les perles sont posées." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every pearl is in place."
+          }
+        }
+      }
+    },
+    "Plus de perle de cette sorte : retourne pêcher." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pearl of this kind left: go fishing."
+          }
+        }
+      }
+    },
+    "Poser la perle sur l’établi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lay the pearl on the workbench"
+          }
+        }
+      }
+    },
+    "%@, lustre %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, lustre %2$@"
+          }
+        }
+      }
+    },
+    "gardée par la revente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kept by the counter"
+          }
+        }
+      }
+    },
+    "Referme ton iPhone pour sertir · %lld s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close your iPhone to set it · %lld s"
+          }
+        }
+      }
+    },
+    "Fusionner consomme tes perles et %lld ✦." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fusing uses up your pearls and %lld ✦."
+          }
+        }
+      }
+    },
+    "Prêt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
+          }
+        }
+      }
+    },
+    "Ensuite, referme ton iPhone pour sertir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then close your iPhone to set it"
+          }
+        }
+      }
+    },
+    "Fusionner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuse"
+          }
+        }
+      }
+    },
+    "Posée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In place"
+          }
+        }
+      }
+    },
+    "À poser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not placed yet"
+          }
+        }
+      }
+    },
+    "%lld étoiles sur 5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld stars out of 5"
+          }
+        }
+      }
+    },
+    "Il te manque %lld ✦ pour la monture." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are %lld ✦ short for the setting."
+          }
+        }
+      }
+    },
+    "Pose la monture · valeur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the setting · value %lld"
+          }
+        }
+      }
+    },
+    "Valeur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value %lld"
+          }
+        }
+      }
+    },
+    "Il te manque des perles pour cette page." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need more pearls for this page."
+          }
+        }
+      }
+    },
+    "Glisse tes perles sur le velours, ou touche-les." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag your pearls onto the velvet, or tap them."
+          }
+        }
+      }
+    },
+    "En vitrine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On display"
+          }
+        }
+      }
+    },
+    "Mettre en vitrine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put on display"
+          }
+        }
+      }
+    },
+    "Retirer de la vitrine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take off display"
+          }
+        }
+      }
+    },
+    "Étoiles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stars"
+          }
+        }
+      }
+    },
+    "Fait main, à l’établi de Rose" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handmade at Rose’s workbench"
+          }
+        }
+      }
+    },
+    "J’ai serti « %@ » %@ à l’atelier de Pearl Inc. 💍 pearl-inc.app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I crafted “%1$@” %2$@ in the Pearl Inc. workshop 💍 pearl-inc.app"
+          }
+        }
+      }
+    },
+    "Une perle au choix" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any pearl"
+          }
+        }
+      }
+    },
+    "Entrer dans l’atelier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the workshop"
+          }
+        }
+      }
+    },
+    "Créations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creations"
+          }
+        }
+      }
+    },
+    "Mes créations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My creations"
+          }
+        }
+      }
+    },
+    "Serties à l’atelier de la Maison. Appui long pour en mettre une en vitrine." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set in the House workshop. Long-press one to put it on display."
+          }
+        }
+      }
+    },
+    "Faite main : elle ne se revend pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handmade: it cannot be sold."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

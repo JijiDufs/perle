@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../src/core/achievements';
 import { APP_ACHIEVEMENT_REWARDS, APP_ACHIEVEMENTS, APP_CONSUMABLES, APP_ECONOMY, APP_ECRINS, APP_FISH_THIEF, APP_LEVELS, APP_SELL_DUST_BY_TIER, APP_SKINS } from '../src/core/appEconomy';
+import { RECIPES } from '../src/core/atelier';
 import { JEWEL_RARITIES } from '../src/core/jewels';
 import { INITIAL_LOGIN } from '../src/core/daily';
 import { FIND_ALBUMS, FINDS } from '../src/core/finds';
@@ -111,6 +112,7 @@ describe('économie de l’app iOS', () => {
     const targets: Partial<Record<string, readonly string[]>> = {
       pearl: PEARLS.map((p) => p.id), find: FINDS.map((f) => f.id), album: FIND_ALBUMS.map((a) => a.id),
       mark: Object.keys(MARKS), overtone: Object.keys(OVERTONES), jewel: JEWEL_RARITIES.map((j) => j.id),
+      craftedRecipe: RECIPES.map((r) => r.id),
     };
     for (const a of APP_ACHIEVEMENTS) {
       const ids = targets[a.measure];

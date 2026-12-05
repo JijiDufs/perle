@@ -7,6 +7,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../src/core/achievements';
+import { METALS, RECIPES } from '../src/core/atelier';
+import { APP_ATELIER, appCraftHarmony, appCraftQuality, appCraftStars, appCraftValue, type AppCraftPearl } from '../src/core/appEconomy';
 import { APP_ACHIEVEMENT_REWARDS, APP_ACHIEVEMENTS, APP_CALENDAR, APP_CONSUMABLES, APP_ECONOMY, APP_ECRINS, APP_FISH_THIEF, APP_HOUSE, APP_REVIEW, APP_LEVELS, APP_MISSIONS, APP_RARE_MISSION_TIER, APP_SELL_DUST_BY_TIER, APP_SKINS } from '../src/core/appEconomy';
 import { FIND_PROBABILITY, PEARLS } from '../src/core/catalog';
 import { INITIAL_LOGIN, streakIfClaimed, type LoginState } from '../src/core/daily';
@@ -62,8 +64,8 @@ function catalog() {
     tutorialPearls: TUTORIAL_PEARLS,
     // Ce que le rang ouvre (`opens`) n'est pas exporté : l'app ne parle pas des fonctions à venir (règle Apple 2.1).
     ranks: RANKS.map(({ id, title, level }) => ({ id, title, level })),
-    // Les lettres de Rose (src/core/house.ts), sans les annonces (`teaser`) et avec les paragraphes réécrits de l'app :
-    // l'app n'a pas d'atelier (règle Apple 2.1).
+    // Les lettres de Rose (src/core/house.ts), sans les annonces (`teaser`) et avec les paragraphes réécrits de l'app
+    // (la lettre de l'établi ouvre l'atelier, elle ne l'annonce pas pour plus tard).
     chapters: CHAPTERS.map(({ id, number, title, level, restores, restoresLabel, paragraphs }) => ({
       id, number, title, level, restores, restoresLabel, paragraphs: APP_HOUSE.letterParagraphs[id] ?? paragraphs,
     })),
@@ -105,6 +107,15 @@ function catalog() {
       variants: JEWEL_VARIANTS,
     },
     markWeights: pairs(Object.fromEntries(Object.entries(MARKS).map(([id, mark]) => [id, mark.weight]))),
+    // L'atelier : recettes et métaux de la webapp (src/core/atelier.ts), prix des montures et réglages de l'app (APP_ATELIER).
+    atelier: {
+      recipes: RECIPES,
+      metals: METALS.map((metal) => ({ ...metal, price: APP_ATELIER.mountDust[metal.id] })),
+      opensWithChapter: APP_ATELIER.opensWithChapter,
+      reputation: APP_ATELIER.reputation,
+      stars: APP_ATELIER.stars,
+      readySeconds: APP_ATELIER.readySeconds,
+    },
     english: CATALOG_ENGLISH,
   };
 }
@@ -303,7 +314,31 @@ function parity() {
     stage: houseStage(level),
   }));
 
+  // L'atelier de l'app : note en étoiles d'après les perles seulement (APP_ATELIER), valeur comme la webapp.
+  const craftShapes = ['ronde', 'goutte', 'bouton', undefined] as const;
+  const craftTones = ['argente', 'rose', 'creme', undefined] as const;
+  const craftRng = seededRng(606);
+  const crafts = [1, 1, 1, 1, 2, 2, 3, 3, 5, 5, 7, 7, 7, 7, 7, 7].map((count, i) => {
+    // Les derniers cas : perles toutes pareilles, puis toutes différentes.
+    const pearls: AppCraftPearl[] = Array.from({ length: count }, (_, k) => ({
+      lustre: lustres[i === 14 ? 0 : Math.floor(craftRng() * 4)],
+      cracked: i !== 14 && craftRng() < 0.2,
+      shape: i === 14 ? 'ronde' : i === 15 ? `forme-${k}` : craftShapes[Math.floor(craftRng() * 4)],
+      overtone: i === 14 ? 'rose' : i === 15 ? `reflet-${k}` : craftTones[Math.floor(craftRng() * 4)],
+    }));
+    const stars = appCraftStars(pearls);
+    const pearlsValue = Math.round(craftRng() * 4000) + 20;
+    const recipe = RECIPES[i % RECIPES.length];
+    const metal = METALS.find((m) => m.id === recipe.metal)!;
+    return {
+      pearls: pearls.map((p) => ({ lustre: p.lustre, cracked: p.cracked, shape: p.shape ?? null, overtone: p.overtone ?? null })),
+      quality: appCraftQuality(pearls), harmony: appCraftHarmony(pearls), stars,
+      pearlsValue, recipeId: recipe.id, value: appCraftValue(pearlsValue, recipe.multiplier, stars, metal.value),
+    };
+  });
+
   return {
+    crafts,
     house,
     ecrinSeed: 77, ecrins, jewelValues, jewelSorts, jewelRarityRanks, glints,
     rngSeed: 2026, rngValues, oysterSeed: 42, oysters, tutorialSeed: 7, tutorialOysters, openings, thumbAngles, values, logins,

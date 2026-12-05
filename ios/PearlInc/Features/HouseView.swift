@@ -16,6 +16,7 @@ struct HouseView: View {
     @State private var letter: Chapter?
     /// Après la lecture : on s'approche de la pièce que la lettre a rallumée.
     @State private var restoredRoom: Room?
+    @State private var atelier = false
 
     /// Le joueur tourne la Maison, sans passer derrière.
     private static let maxYaw = 32.0
@@ -53,8 +54,11 @@ struct HouseView: View {
             if let restoredRoom { select(restoredRoom) }
             restoredRoom = nil
         }) { chapter in
-            LetterView(chapter: chapter) { restoredRoom = House3DScene.room(for: chapter.restores) }
+            // Le jeu est repassé à la main : lancée sur le Mac (scripts/mac-run.sh), l'app ne le transmet pas aux panneaux.
+            LetterView(chapter: chapter) { restoredRoom = House3DScene.room(for: chapter.restores) }.environment(game)
         }
+        // L'atelier monte depuis le bas, par-dessus la Maison.
+        .fullScreenCover(isPresented: $atelier) { AtelierView().environment(game) }
         // VoiceOver : la Maison dessinée est cachée ; ses pièces s'ouvrent par des actions.
         .accessibilityElement(children: .contain)
         .accessibilityActions {
@@ -161,6 +165,7 @@ struct HouseView: View {
                     Text("Les lettres de Rose").font(.headline)
                     letterRows(game.availableLetters)
                     footer
+                    if game.atelierOpen { atelierButton }
                     Text("Touche une pièce pour t’en approcher, glisse le doigt pour tourner la Maison.")
                         .font(.footnote)
                         .opacity(0.7)
@@ -191,12 +196,22 @@ struct HouseView: View {
         } else {
             Text("Rallumée par les lettres de Rose.").font(.subheadline)
         }
+        if room == .atelier, game.atelierOpen { atelierButton }
         letterRows(arrived)
         if let next = letters.first(where: { chapter in !arrived.contains { $0.id == chapter.id } }) {
             Label { Text("Prochaine lettre pour cette pièce au niveau \(next.level)") } icon: { Image(systemName: "envelope") }
                 .font(.subheadline)
                 .opacity(0.8)
         }
+    }
+
+    /// L'atelier n'existe qu'une fois la lettre de l'établi lue : avant, aucun bouton.
+    private var atelierButton: some View {
+        Button {
+            game.audio.tap()
+            atelier = true
+        } label: { Label("Entrer dans l’atelier", systemImage: "hammer") }
+            .buttonStyle(PearlButtonStyle(compact: true))
     }
 
     private func letterRows(_ letters: [Chapter]) -> some View {

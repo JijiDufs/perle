@@ -101,6 +101,10 @@ public struct PlayerState: Codable, Sendable, Equatable {
     public var ecrinCatchUp: Int?
     /// Lettres de Rose lues (identifiants, dans l'ordre de lecture) : chacune restaure un élément de la Maison.
     public var chaptersRead: [String]
+    /// Créations de l'atelier (Atelier.swift).
+    public var craftedCards: [CraftedCard]
+    /// La création posée dans la vitrine de la Maison (numéro de série) ; nil : la plus belle perle.
+    public var showcaseCreation: Int?
 
     /// Nouvelle partie : stock plein, skin de départ, première huître (celle du tutoriel) déjà posée.
     public static func new(_ rng: Rng, _ tuning: Tuning, now: Double, catalog: Catalog = .shared) -> PlayerState {
@@ -112,7 +116,8 @@ public struct PlayerState: Codable, Sendable, Equatable {
             ownedSkins: starters, equippedSkin: starters.first ?? "", missions: nil, noCrackStreak: 0, adRewards: nil,
             login: .initial, stolenCard: nil, reputation: 0, rewardedLevel: 1, levelUp: nil,
             stats: PlayerStats(), achievements: [], unseenAchievements: [], achievementCatchUp: nil, title: nil,
-            ecrins: 0, currentEcrin: nil, jewelDraw: .initial, jewelCards: [], ecrinCatchUp: nil, chaptersRead: []
+            ecrins: 0, currentEcrin: nil, jewelDraw: .initial, jewelCards: [], ecrinCatchUp: nil, chaptersRead: [],
+            craftedCards: [], showcaseCreation: nil
         )
     }
 
@@ -258,7 +263,7 @@ public struct PlayerState: Codable, Sendable, Equatable {
 
     /// Les cartes qu'on ne revend jamais : par sorte, la plus chère pour chaque lustre, forme, reflet et marque possédés
     /// (à valeur égale, la plus ancienne).
-    private func keptSerials() -> Set<Int> {
+    func keptSerials() -> Set<Int> {
         var kept = Set<Int>()
         for pearlId in Set(pearlCards.map(\.pearlId)) {
             var covered = Set<String>()
@@ -506,6 +511,7 @@ extension PlayerState {
         case stats, achievements, unseenAchievements, achievementCatchUp, title
         case ecrins, currentEcrin, jewelDraw, jewelCards, ecrinCatchUp
         case chaptersRead
+        case craftedCards, showcaseCreation
     }
 
     /// Les anciennes sauvegardes (sans poussière, stock ni skins) se chargent avec des valeurs de départ.
@@ -548,6 +554,9 @@ extension PlayerState {
         ecrinCatchUp = try container.decodeIfPresent(Int.self, forKey: .ecrinCatchUp)
         // Partie d'avant la Maison : aucune lettre lue ; celles de son niveau l'attendent (pastille, pas de fenêtre).
         chaptersRead = try container.decodeIfPresent([String].self, forKey: .chaptersRead) ?? []
+        // Partie d'avant l'atelier : aucune création ; l'atelier et ses pages sont là dès que la lettre de l'établi est lue.
+        craftedCards = try container.decodeIfPresent([CraftedCard].self, forKey: .craftedCards) ?? []
+        showcaseCreation = try container.decodeIfPresent(Int.self, forKey: .showcaseCreation)
         if let reputation = try container.decodeIfPresent(Int.self, forKey: .reputation) {
             self.reputation = reputation
         } else {

@@ -150,6 +150,9 @@ extension House3DScene {
         box(vx + 0.13, 0.184, vz + 0.05, 0.16, 0.03, 0.1, paint("#1e2f4a", rough: 1), radius: 0.012)
         if let hex = look.showcaseHex {
             ball([vx + 0.21, 0.25, vz + 0.1], r: 0.042, pearl(hex))
+            if let metal = look.showcaseMetalHex {
+                ball([vx + 0.21, 0.222, vz + 0.1], r: 0.058, paint(metal, rough: 0.3, metal: 1), squash: [1, 0.22, 1])
+            }
             light([vx + 0.21, 0.26, vz + 0.1], hex, intensity: 0, reach: 0, halo: 0.16, strength: 0.55)
         }
         box(vx + 0.01, 0.184, vz + 0.01, 0.4, 0.21, 0.18, glass())

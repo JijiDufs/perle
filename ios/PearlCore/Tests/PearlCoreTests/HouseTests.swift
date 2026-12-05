@@ -53,12 +53,11 @@ private func player(level: Int) -> PlayerState {
     #expect(player.unreadChapters().map(\.id) == ["lanterne"])
 }
 
-@Test func lesLettresDeLAppNeParlentPasDeLAtelier() {
+@Test func lesLettresDeLAppSontAussiEnAnglais() {
+    // La lettre de l'établi mène à l'atelier (il existe depuis son lot) : elle ne l'annonce pas « pour bientôt ».
     for language in ["fr", "en"] {
-        for chapter in catalog.localized(language).chapters {
-            let text = chapter.paragraphs.joined(separator: " ").lowercased()
-            #expect(!text.contains("atelier") && !text.contains("workshop"), "\(language) \(chapter.id)")
-        }
+        let etabli = catalog.localized(language).chapters.first { $0.id == "etabli" }
+        #expect(etabli?.paragraphs.joined().lowercased().contains(language == "fr" ? "bientôt" : "soon") == false, "\(language)")
     }
     #expect(catalog.localized("en").chapters.first?.title == "The key under the shell")
     #expect(catalog.localized("en").chapters.map(\.level) == catalog.chapters.map(\.level))

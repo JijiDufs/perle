@@ -92,13 +92,24 @@ data = subprocess.run(['swift', 'run', '-c', 'release', '--package-path', os.pat
                        '14', ecrins, ecrin or '-', '82', variant or '-', 'perle-geante'],
                       input=json.dumps(state, ensure_ascii=False).encode(), capture_output=True, check=True).stdout
 hexdata = data.hex()
+# SEED_MAC=1 : l'app lancée directement sur le Mac (« Mon Mac, conçu pour iPhone », voir scripts/mac-run.sh), sans simulateur.
+MAC = os.environ.get('SEED_MAC')
 dev = 'booted'
-PL = subprocess.run(['xcrun','simctl','get_app_container',dev,'app.pearlinc.PearlInc','data'],capture_output=True,text=True).stdout.strip() + '/Library/Preferences/app.pearlinc.PearlInc.plist'
-subprocess.run(['xcrun', 'simctl', 'terminate', dev, 'app.pearlinc.PearlInc'], capture_output=True)
+if MAC:
+    # Le dossier de l'app sur le Mac porte un identifiant, pas son nom : on le cherche (l'app doit avoir été lancée une fois).
+    import glob
+    found = glob.glob(os.path.expanduser('~/Library/Containers/*/Data/Library/Preferences/app.pearlinc.PearlInc.plist'))
+    if not found: sys.exit("Lance d'abord l'app une fois : scripts/mac-run.sh")
+    PL = found[0]
+    subprocess.run(['pkill', '-x', 'PearlInc'], capture_output=True)
+else:
+    PL = subprocess.run(['xcrun','simctl','get_app_container',dev,'app.pearlinc.PearlInc','data'],capture_output=True,text=True).stdout.strip() + '/Library/Preferences/app.pearlinc.PearlInc.plist'
+    subprocess.run(['xcrun', 'simctl', 'terminate', dev, 'app.pearlinc.PearlInc'], capture_output=True)
+defaults = ['defaults'] if MAC else ['xcrun', 'simctl', 'spawn', dev, 'defaults']
 # Depuis la 1.1, une partie par compte (pearlinc.player.v1.<compte>) : on écrit la vitrine partout.
 import plistlib
 keys = [k for k in plistlib.load(open(PL, 'rb')) if k.startswith('pearlinc.player.v1') and not k.endswith(('.sync', '.aside'))] if os.path.exists(PL) else []
 for key in set(keys) | {'pearlinc.player.v1'}:
-    subprocess.run(['xcrun', 'simctl', 'spawn', dev, 'defaults', 'write', PL, key, '-data', hexdata], check=True)
-subprocess.run(['xcrun', 'simctl', 'spawn', dev, 'defaults', 'write', PL, 'pearlinc.calendar.offeredDay', day], check=True)
+    subprocess.run(defaults + ['write', PL, key, '-data', hexdata], check=True)
+subprocess.run(defaults + ['write', PL, 'pearlinc.calendar.offeredDay', day], check=True)
 print('seeded', target, skin, len(cards), 'cards', 'écrin', ecrin, variant)

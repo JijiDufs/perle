@@ -36,6 +36,22 @@ enum GameText {
         return mark.map { "\(base) · \($0)" } ?? base
     }
 
+    /// Ce que demande une recette : « Perle blanche × 3 », « Une perle au choix ».
+    static func recipeNeed(_ recipe: Recipe, catalog: Catalog) -> String {
+        let name = recipe.pearl.map { catalog.pearl($0).name } ?? String(localized: "Une perle au choix", comment: "Recette qui accepte toutes les perles")
+        return recipe.count > 1 ? "\(name) × \(recipe.count)" : name
+    }
+
+    /// Sous une création : « Argent 925 · Perle blanche × 3 ».
+    static func creationLine(_ card: CraftedCard, catalog: Catalog) -> String {
+        var counts: [(id: String, n: Int)] = []
+        for pearl in card.pearls {
+            if let i = counts.firstIndex(where: { $0.id == pearl.pearlId }) { counts[i].n += 1 } else { counts.append((pearl.pearlId, 1)) }
+        }
+        let pearls = counts.map { $0.n > 1 ? "\(catalog.pearl($0.id).name) × \($0.n)" : catalog.pearl($0.id).name }.joined(separator: ", ")
+        return [catalog.metal(card.metal)?.name, pearls].compactMap { $0 }.joined(separator: " · ")
+    }
+
     /// Valeur d'un bijou : au centième sous 10, à l'unité au-delà (comme la webapp, sans l'euro).
     static func jewelValue(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(value < 10 ? 2 : 0)))

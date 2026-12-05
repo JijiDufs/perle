@@ -32,6 +32,11 @@ struct CardFrame {
         return pearl(["empty", "white", "baroque", "black", "golden", "giant"][min(max(catalog.jewelRarity(card.jewel.rarityId).tier, 0), 5)])
     }
 
+    /// Une création : le cadre monte avec ses étoiles (1 à 5).
+    static func creation(stars: Int) -> CardFrame {
+        pearl(["white", "baroque", "black", "golden", "giant"][min(max(stars - 1, 0), 4)])
+    }
+
     /// Fond de la vitrine où repose la perle.
     var well: [String] { dark ? ["#3b3f5c", "#14161f"] : ["#fdfaff", "#e3daf0", "#b2a8c4"] }
 }
