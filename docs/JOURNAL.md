@@ -3,6 +3,17 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-05 (Maison : le décor tourne avec la Maison) · Jules · Claude Code · branche `jules/maison-decor`
+
+**Fait**
+- Retour de Jules : « La maison de rose, on peut la tourner mais le décor derrière reste fixe du coup c'est pas réaliste ». Le décor dessiné (`HouseBackdropArt`) reste maintenant fixe **dans le monde** : quand le doigt fait tourner la caméra autour de la Maison, le ciel, les étoiles, les nuages, les îlots, le phare, les voiliers, le soleil et son chemin sur l'eau glissent de `pan` (là où tombe à l'écran la direction du regard de départ, calculé par `House3DScene.backdrop`). Les rides du lagon glissent selon leur distance : autant que le lointain à l'horizon, plus du tout à la distance de la Maison, dans l'autre sens devant elle. Reflets, anneaux des pilotis et halos suivaient déjà la caméra. Ciel élargi à trois largeurs d'écran (étoiles et nuages en boucle) et 4 îlots de plus hors champ, qu'on découvre en tournant.
+- « Réduire les animations » : rien de plus ne bouge tout seul ; le décor suit seulement le doigt, comme la Maison.
+
+**À savoir**
+- Le champ horizontal de la caméra est étroit (≈ 19° sur iPhone) : tourner de 32° fait défiler le lointain d'environ deux largeurs d'écran, le soleil sort du cadre. C'est ce que donnerait une vraie caméra ; à réduire si Jules trouve ça trop rapide.
+- Vu sur le Mac (`mac-run.sh` de la branche de l'Atelier, fenêtre de la taille d'un iPhone) : la Maison tournée à fond à gauche puis à droite, îlots et étoiles suivent ; **pas essayé sur un iPhone ni sur le Duo**, ni avec « Réduire les animations » activé.
+
+---
 ## 2026-12-05 (L'Atelier : version simple en 2D, essais sur le Mac) · Jules · Claude Code · branche `claude/ios-atelier-b9415b`
 
 **Fait**
