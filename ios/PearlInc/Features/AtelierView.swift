@@ -290,7 +290,7 @@ private struct AtelierBench: View {
                 .onChange(of: frames.bench, initial: true) { _, rect in benchRect = rect }
                 .onChange(of: proxy.size.width, initial: true) { _, width in
                     // Outil de test (`-SimulatedFold`) : un pli au milieu, comme l'écran intérieur du Duo.
-                    if HingeInput.simulatedFold, game.foldX == nil { game.foldChanged(x: width / 2) }
+                    if HingeInput.simulatedFold { game.foldChanged(x: width / 2) }
                 }
             }
             .ignoresSafeArea()
@@ -577,6 +577,8 @@ private struct AtelierBench: View {
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(Palette.gold)
                         .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
                 }
                 Button("Annuler") { game.cancelPress() }.buttonStyle(GlassButtonStyle(compact: true))
             } else {
@@ -814,7 +816,6 @@ private struct AtelierBench: View {
     /// La carte de la création monte depuis le bas, avec sa gerbe ; d'ici on la partage ou on la met en vitrine.
     private func cardPanel(_ card: CraftedCard) -> some View {
         let content = PearlCardView.Content.creation(card)
-        let inShowcase = game.showcasedCreation?.serial == card.serial
         return ZStack {
             Color.black.opacity(0.72).ignoresSafeArea()
             GeometryReader { proxy in
@@ -825,21 +826,11 @@ private struct AtelierBench: View {
                             RevealBurst(glow: game.catalog.pearl(card.pearls.first?.pearlId ?? "white").glow, tier: [0, 1, 1, 2, 3][min(max(card.stars - 1, 0), 4)])
                                 .frame(width: 700, height: 900)
                         }
-                    HStack(spacing: 10) {
-                        if let message = content.shareMessage(game.catalog) {
-                            ShareLink(item: message) { Label("Partager", systemImage: "square.and.arrow.up") }
-                                .buttonStyle(GlassButtonStyle(compact: true))
-                                .simultaneousGesture(TapGesture().onEnded { game.recordShare() })
-                        }
-                        Button {
-                            game.audio.tap()
-                            game.showcase(creation: inShowcase ? nil : card.serial)
-                        } label: {
-                            Label { inShowcase ? Text("En vitrine") : Text("Mettre en vitrine") } icon: { Image(systemName: inShowcase ? "checkmark.seal.fill" : "storefront") }
-                        }
-                        .buttonStyle(GlassButtonStyle(compact: true))
+                    // Moitié d'écran du Duo : les boutons l'un sous l'autre si la place manque.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { cardButtons(card, content) }
+                        VStack(spacing: 8) { cardButtons(card, content) }
                     }
-                    .fixedSize()
                     Button("Continuer") { onBack() }.buttonStyle(PearlButtonStyle()).padding(.horizontal, 24)
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
@@ -848,5 +839,24 @@ private struct AtelierBench: View {
             .padding(.top, game.foldY ?? 0)
         }
         .transition(.move(edge: .bottom))
+    }
+
+    @ViewBuilder
+    private func cardButtons(_ card: CraftedCard, _ content: PearlCardView.Content) -> some View {
+        let inShowcase = game.showcasedCreation?.serial == card.serial
+        if let message = content.shareMessage(game.catalog) {
+            ShareLink(item: message) { Label("Partager", systemImage: "square.and.arrow.up") }
+                .buttonStyle(GlassButtonStyle(compact: true))
+                .fixedSize()
+                .simultaneousGesture(TapGesture().onEnded { game.recordShare() })
+        }
+        Button {
+            game.audio.tap()
+            game.showcase(creation: inShowcase ? nil : card.serial)
+        } label: {
+            Label { inShowcase ? Text("En vitrine") : Text("Mettre en vitrine") } icon: { Image(systemName: inShowcase ? "checkmark.seal.fill" : "storefront") }
+        }
+        .buttonStyle(GlassButtonStyle(compact: true))
+        .fixedSize()
     }
 }

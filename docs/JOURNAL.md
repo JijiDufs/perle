@@ -3,6 +3,34 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-05 (L'Atelier : version simple en 2D, essais sur le Mac) · Jules · Claude Code · branche `claude/ios-atelier-b9415b`
+
+**Fait**
+- **Retour de Jules sur la presse 3D** : les perles en 3D ne ressemblaient pas aux siennes, rien ne montrait la monture une fois posée. Décision : **une représentation simple pour sortir vite**, le stylisé plus tard (AGENTS.md §6, 2026-12-05).
+- **Nouvel établi, en 2D** (`Features/AtelierView.swift`) : un plateau de velours, le bijou à faire en haut (sa photo, estompée), un creux par perle dessous. Les perles posées sont **leurs vraies photos** (comme dans la collection). Glisser la monture **allume le bijou**. « Fusionner » : les perles filent vers le bijou, un éclair, le bijou seul, puis la carte.
+- Règles, montants, garde-fous, carnet, carte, collection et vitrine inchangés. La presse 3D (`Art/Atelier3D/`) n'est plus appelée par l'app ; elle reste dans le dépôt (et dans l'outil de rendu `atelier3d`) pour plus tard.
+- **Le glisser se remet à zéro tout seul** s'il est interrompu (`@GestureState`) : pendant un essai, une perle était restée collée sous le doigt.
+- **Essais sans simulateur** : `scripts/mac-run.sh [options]` lance l'app directement sur le Mac (≈ 60 Mo, contre une centaine de processus pour le simulateur du Duo, qui saturait le Mac de 8 Go). Le Mac de Jules est inscrit comme appareil de test de l'équipe. Les options de lancement passent par le réglage `DebugFlags` (lu en Debug seulement, `Platform/DebugFlags.swift`). Partie de test : `SEED_MAC=1 python3 scripts/app-store-visuels/seed.py white lagon 10 400 0`. Anglais : `defaults write <plist de l'app> AppleLanguages -array en`.
+
+**Joué sur le Mac (fenêtre de la taille d'un iPhone)**
+- Français, vue classique : lettre de l'établi → « Entrer dans l'atelier » → carnet → perles posées au toucher et au glisser → avertissement « Perle gardée » → monture glissée (le bijou s'allume) → note promise → « Fusionner » → carte → « Mettre en vitrine » → « Continuer ».
+- **Mode Duo** (`-SimulatedHinge -SimulatedFold -SimulatedHingeStart 180`) : perles à gauche du pli, bijou à droite, rien sur le pli ; « Prêt » (liseré doré, compte à rebours, « Annuler ») ; charnière à 0° = fusion ; rouverte = la carte arrive à côté du pli. Perle et monture posées par leurs actions d'accessibilité (le chemin VoiceOver).
+- Anglais : Maison, carnet, établi, note, boutons.
+- Collection : volet « Créations » en présentoir et en liste, tri, sceau de la création en vitrine. Maison : la vitrine de la boutique montre la création choisie.
+- Captures : `docs/atelier/atelier-2d-pret.jpg`, `atelier-2d-fusion.jpg`, `atelier-collection-creations.jpg`, `mac-carte-rivage.jpg`.
+
+**Pas vérifié**
+- La fenêtre du Mac a la taille d'un iPhone : sur l'écran intérieur du Duo, la mise en page n'a été vue que sur deux moitiés étroites (structure juste, proportions à voir sur un vrai Duo ou son simulateur).
+- Pli horizontal (Duo en paysage), VoiceOver réel, « Réduire les animations », très grand texte, vibrations et sons.
+- Refermer le Duo **sans** « Prêt » : couvert par le test `AtelierPress` du Core, pas rejoué à la main.
+- Parcours 1.0 (tutoriel, huître, boutique, pub).
+
+**Reste à faire**
+- Remarque de Jules sur **la Maison** : quand on la tourne, le décor derrière reste fixe. Ce n'est pas ce lot (lot « Maison de Rose », `Art/House3D/`, `HouseBackdropArt`) : à reprendre dans sa session.
+- Sur Mac, les panneaux (`.sheet`) ne reçoivent pas le jeu tout seuls : corrigé pour la lettre et l'atelier ; Missions, Réglages et Calendrier planteraient sans doute sur Mac (pas sur iPhone).
+- Montants toujours à valider avec Mathys (voir l'entrée du 2026-12-02).
+
+---
 ## 2026-12-04 (L'Atelier : essais sur le Mac, sans simulateur) · Jules · Claude Code · branche `claude/ios-atelier-b9415b`
 
 **Fait**
