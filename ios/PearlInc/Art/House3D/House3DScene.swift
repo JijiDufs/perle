@@ -246,7 +246,14 @@ struct HouseLook: Equatable {
         let f = Double(size.height) / 2 / tan(Self.fieldOfView * .pi / 360)
         // L'horizon : là où le regard est à l'horizontale.
         let horizon = Double(size.height) / 2 - f * Double(simd_dot(simd_normalize(SIMD3<Float>(forward.x, 0, forward.z)), up) / simd_dot(simd_normalize(SIMD3<Float>(forward.x, 0, forward.z)), forward))
-        return HouseBackdropArt(time: time, project: projector(size: size), horizon: horizon, unit: f / Double(distance),
+        // Le lointain reste fixe dans le monde : où tombe, à l'écran, la direction du regard de départ (sans `yaw`).
+        let base = Float(Self.baseYaw * .pi / 180), ahead = SIMD3<Float>(-sin(base), 0, -cos(base))
+        let pan = f * Double(simd_dot(ahead, right) / max(0.05, simd_dot(ahead, forward)))
+        // Sur l'eau, à `y` points sous l'horizon, un point est à hauteur × f / y de la caméra ; il ne glisse plus à la
+        // distance de la Maison, et glisse dans l'autre sens devant elle.
+        let reach = Double(distance) * cos(Self.elevation * .pi / 180), height = max(0.1, Double(eye.y - Self.waterY))
+        return HouseBackdropArt(time: time, project: projector(size: size), horizon: horizon, pan: pan, nearFactor: reach / (f * height),
+                                unit: f / Double(distance),
                                 tilt: sin(Self.elevation * .pi / 180), waterY: Self.waterY, lights: lights, pilings: pilings,
                                 footprint: [[-0.74, Self.waterY, 0.36], [plan.width + 0.24, Self.waterY, 0.36],
                                             [plan.width + 0.24, Self.waterY, -Self.depth - 0.18], [-0.74, Self.waterY, -Self.depth - 0.18]],

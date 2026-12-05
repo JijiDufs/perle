@@ -18,6 +18,10 @@ struct HouseBackdropArt {
     var project: (SIMD3<Float>) -> CGPoint?
     /// Hauteur de l'horizon à l'écran, points par unité du monde près de la Maison, aplatissement des cercles posés sur l'eau.
     var horizon: Double
+    /// Quand la Maison tourne, le lointain (ciel, îlots, soleil) glisse de `pan` points : il reste fixe dans le monde.
+    /// L'eau glisse de moins en moins en approchant de la Maison, puis dans l'autre sens devant elle (`nearFactor`).
+    var pan: Double = 0
+    var nearFactor: Double = 0
     var unit: Double
     var tilt: Double
     var waterY: Float
@@ -44,6 +48,12 @@ struct HouseBackdropArt {
 
     private func tone(_ hex: String, _ alpha: Double = 1) -> Color { Color(hex: hex).opacity(alpha) }
 
+    /// Glissement d'un point de l'eau à la hauteur `y` de l'écran (le lointain à l'horizon `hz`, rien au pied de la Maison).
+    private func shift(_ y: Double, _ hz: Double) -> Double { pan * (1 - max(0, y - hz) * nearFactor) }
+
+    /// `x` ramené dans 0..<period (le ciel tourne en boucle, sur trois largeurs d'écran).
+    private static func wrap(_ x: Double, _ period: Double) -> Double { (x.truncatingRemainder(dividingBy: period) + period).truncatingRemainder(dividingBy: period) }
+
     // MARK: - Sous la scène
 
     func draw(_ c: inout GraphicsContext, size: CGSize) {
@@ -63,13 +73,14 @@ struct HouseBackdropArt {
             startPoint: .zero, endPoint: CGPoint(x: 0, y: hz)))
         let rand = Self.seeded(17)
         // Premières étoiles, en haut.
-        for _ in 0..<46 {
-            let x = rand() * w, y = rand() * hz * 0.6, r = 0.5 + rand() * 1.1, phase = rand() * Self.tau
+        let sky = w * 3
+        for _ in 0..<138 {
+            let x = Self.wrap(rand() * sky + pan, sky) - w, y = rand() * hz * 0.6, r = 0.5 + rand() * 1.1, phase = rand() * Self.tau
             let twinkle = 0.35 + 0.35 * sin(time * 1.6 + phase)
             c.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(tone("#fff6e0", twinkle * (1 - y / (hz * 0.62)))))
         }
         // Le soleil qui se couche, à droite, derrière la Maison.
-        let sx = w * 0.8
+        let sx = w * 0.8 + pan
         var glow = c
         glow.blendMode = .plusLighter
         glow.fill(Path(CGRect(x: 0, y: 0, width: w, height: hz)), with: .radialGradient(
@@ -77,29 +88,31 @@ struct HouseBackdropArt {
             center: CGPoint(x: sx, y: hz), startRadius: 0, endRadius: w * 0.62))
         c.fill(Path(ellipseIn: CGRect(x: sx - w * 0.045, y: hz - w * 0.045, width: w * 0.09, height: w * 0.09)), with: .color(tone("#fff6d8")))
         // Nuages étirés, roses par-dessous.
-        for _ in 0..<7 {
-            let x = rand() * w, y = hz * (0.3 + rand() * 0.55), cw = w * (0.18 + rand() * 0.3), ch = hz * (0.018 + rand() * 0.03)
+        for _ in 0..<21 {
+            let x = Self.wrap(rand() * sky + pan, sky) - w, y = hz * (0.3 + rand() * 0.55), cw = w * (0.18 + rand() * 0.3), ch = hz * (0.018 + rand() * 0.03)
             var cloud = c
             cloud.addFilter(.blur(radius: ch * 0.7))
             cloud.fill(Path(ellipseIn: CGRect(x: x - cw / 2, y: y - ch, width: cw, height: ch * 2)), with: .color(tone("#ff9fa8", 0.42)))
             cloud.fill(Path(ellipseIn: CGRect(x: x - cw * 0.4, y: y - ch * 1.5, width: cw * 0.8, height: ch * 1.4)), with: .color(tone("#6a5a9a", 0.4)))
         }
         // Îlots au loin, phare, voiliers.
-        for (x0, x1, height) in [(-0.05, 0.36, 0.05), (0.52, 0.7, 0.028)] {
+        // D'autres îlots hors champ, qu'on découvre en tournant la Maison.
+        for (x0, x1, height) in [(-1.7, -1.35, 0.025), (-1.1, -0.68, 0.036), (-0.05, 0.36, 0.05), (0.52, 0.7, 0.028),
+                                 (1.12, 1.55, 0.044), (1.85, 2.15, 0.03)] {
             var islet = Path()
-            islet.move(to: CGPoint(x: w * x0, y: hz + 1))
-            islet.addQuadCurve(to: CGPoint(x: w * x1, y: hz + 1), control: CGPoint(x: w * (x0 * 0.6 + x1 * 0.4), y: hz - hz * height * 2.4))
+            islet.move(to: CGPoint(x: w * x0 + pan, y: hz + 1))
+            islet.addQuadCurve(to: CGPoint(x: w * x1 + pan, y: hz + 1), control: CGPoint(x: w * (x0 * 0.6 + x1 * 0.4) + pan, y: hz - hz * height * 2.4))
             islet.closeSubpath()
             c.fill(islet, with: .color(tone("#5a4a78")))
         }
-        let lx = w * 0.13
+        let lx = w * 0.13 + pan
         c.fill(Path(CGRect(x: lx - 2, y: hz - hz * 0.13, width: 4, height: hz * 0.09)), with: .color(tone("#3a2f58")))
         let beam = 0.5 + 0.5 * sin(time * 1.2)
         glow.fill(Path(ellipseIn: CGRect(x: lx - 9, y: hz - hz * 0.13 - 9, width: 18, height: 18)), with: .radialGradient(
             Gradient(colors: [tone("#fff0b0", 0.9 * beam), tone("#fff0b0", 0)]), center: CGPoint(x: lx, y: hz - hz * 0.13), startRadius: 0, endRadius: 9))
         guard sailboats else { return }
         for (fx, s) in [(0.42, 1.0), (0.6, 0.7)] {
-            let bx = w * fx, by = hz + 2
+            let bx = w * fx + pan, by = hz + 2
             var hull = Path()
             hull.move(to: CGPoint(x: bx - 9 * s, y: by - 3 * s))
             hull.addLine(to: CGPoint(x: bx + 9 * s, y: by - 3 * s))
@@ -126,7 +139,7 @@ struct HouseBackdropArt {
         var light = c
         light.blendMode = .plusLighter
         // Le chemin du soleil sur l'eau.
-        let sx = w * 0.8, rand = Self.seeded(29)
+        let sx = w * 0.8 + pan, rand = Self.seeded(29)
         for i in 0..<70 {
             let k = Double(i) / 70, y = hz + 2 + (h - hz) * 0.55 * k * k
             let spread = w * (0.03 + 0.16 * k), x = sx + (rand() - 0.5) * 2 * spread
@@ -137,7 +150,8 @@ struct HouseBackdropArt {
         // Les rides du lagon : plus serrées vers l'horizon, elles glissent lentement.
         for i in 0..<120 {
             let k = 0.03 + rand() * 0.97, y = hz + (h - hz) * k * k
-            let length = (10 + rand() * 40) * (0.35 + k), drift = (rand() * w + time * (4 + 10 * k)).truncatingRemainder(dividingBy: w + 80) - 40
+            let length = (10 + rand() * 40) * (0.35 + k)
+            let drift = Self.wrap(rand() * w + time * (4 + 10 * k) + shift(y, hz), w + 80) - 40
             let pulse = 0.5 + 0.5 * sin(time * 0.9 + Double(i))
             var ripple = Path()
             ripple.move(to: CGPoint(x: drift - length / 2, y: y))
