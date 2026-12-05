@@ -110,13 +110,15 @@ struct CreationThumb: View {
     var size: CGFloat = 60
     /// Sans son carré de velours (présentoir de la collection, déjà en velours).
     var plain = false
+    /// Le modèle à suivre, estompé (établi, avant que la monture soit posée).
+    var dim = false
 
     var body: some View {
         Canvas { context, canvasSize in
             let c = Canvas2D(context), side = Double(min(canvasSize.width, canvasSize.height)) / 2
             c.translate(Double(canvasSize.width) / 2, Double(canvasSize.height) / 2)
             c.scale(side * 0.88, side * 0.88)
-            CreationArt.draw(c, look)
+            CreationArt.draw(c, look, pearls: !dim)
         }
         .frame(width: size, height: size)
         .background(RadialGradient(colors: [Color(hex: "#3b3f5c"), Color(hex: "#14161f")], center: .center, startRadius: 2, endRadius: size * 0.7)
@@ -127,7 +129,9 @@ struct CreationThumb: View {
 
 // MARK: - L'établi
 
-/// L'établi d'une recette : on glisse les perles (plateau du fond) et la monture (plateau de devant), puis on fusionne.
+/// L'établi d'une recette, en version simple (2D) : un plateau de velours avec le bijou à faire et un creux par perle.
+/// On y glisse ses perles (leurs vraies photos) et la monture (le bijou s'allume), puis on fusionne.
+/// La presse en 3D (`Art/Atelier3D`) est gardée de côté pour une version plus stylisée.
 private struct AtelierBench: View {
     @Environment(GameModel.self) private var game
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -150,22 +154,30 @@ private struct AtelierBench: View {
 
     @State private var slots: [Int?]
     @State private var mountPlaced = false
-    @State private var drag: Drag?
+    @GestureState private var drag: Drag?
+    /// Le dernier emplacement senti pendant le glisser (nil : rien en main).
+    @State private var felt: Int?
     @State private var page = 0
-    @State private var layout = Workbench3DLayout()
+    /// Où tient le plateau à l'écran ; les emplacements en découlent (`layout`).
+    @State private var benchRect = CGRect.zero
+    /// Les perles posées, gardées telles quelles : elles restent à l'écran pendant la fusion, quand le Core les a déjà prises.
+    @State private var placedCards: [Int: PearlCard] = [:]
     @State private var keptAsk: KeptAsk?
     @State private var phase = Phase.building
-    /// Fermeture de la presse montrée à l'écran : 0 ouverte, 1 refermée.
-    @State private var closure = 0.0
+    /// La fusion à l'écran : les perles filent vers le bijou, puis un éclair.
+    @State private var merging = false
+    @State private var flash = false
     @State private var crafted: CraftedCard?
     /// Le toucher qui vient de poser la monture ne la reprend pas dans la foulée.
     @State private var mountDroppedAt = Date.distantPast
 
-    private static let mountTarget = -1
+    private static let mountTarget = -1, noTarget = -2
     /// Le fantôme tenu au-dessus du doigt, pour qu'on le voie.
     private static let lift = 34.0
-    /// La presse se referme, tient, se rouvre (s).
-    private static let closeSeconds = 0.8, holdSeconds = 0.55, openSeconds = 0.8, admireSeconds = 0.7
+    /// Les perles rejoignent le bijou, puis il se laisse voir avant sa carte (s).
+    private static let mergeSeconds = 0.6, admireSeconds = 0.8
+    /// Écart entre deux creux du plateau.
+    private static let wellSpacing = 60.0
 
     init(recipe: Recipe, active: Bool, onBack: @escaping () -> Void) {
         self.recipe = recipe
@@ -182,12 +194,14 @@ private struct AtelierBench: View {
         game.cancelPress()
         slots = Array(repeating: nil, count: recipe.count)
         mountPlaced = false
-        drag = nil
+        felt = nil
         page = 0
         keptAsk = nil
         crafted = nil
         phase = .building
-        closure = 0
+        merging = false
+        flash = false
+        placedCards = [:]
     }
 
     // MARK: État lu dans le Core
@@ -203,14 +217,16 @@ private struct AtelierBench: View {
     private var byHinge: Bool { game.hasHinge && game.hingeOpen }
     private var isArmed: Bool { game.pressReadyUntil != nil }
 
-    private var viewpoint: Workbench3DScene.Viewpoint {
+    /// iPhone classique (ou Duo joué au pouce) ; Duo ouvert : perles et bijou de part et d'autre du pli.
+    enum Arrangement { case thumb, fold, foldAcross }
+    private var arrangement: Arrangement {
         if game.foldY != nil { return .foldAcross }
         return game.foldX != nil && game.hasHinge ? .fold : .thumb
     }
 
-    private func look(_ candidates: [CraftCandidate]) -> CreationArt.Look {
+    private func look() -> CreationArt.Look {
         if let crafted { return CreationArt.Look(crafted, catalog: game.catalog) }
-        return CreationArt.Look(recipe, cards: cells.map { serial in candidates.first { $0.card.serial == serial }?.card }, catalog: game.catalog)
+        return CreationArt.Look(recipe, cards: cells.map { serial in serial.flatMap { placedCards[$0] } }, catalog: game.catalog)
     }
 
     // MARK: Mise en page
@@ -224,7 +240,7 @@ private struct AtelierBench: View {
         var safe = CGRect(x: insets.leading + 12, y: insets.top + 6, width: size.width - insets.leading - insets.trailing - 24,
                           height: size.height - insets.top - insets.bottom - 14)
         let headerH = 46.0, trayH = 104.0, controlsH = 150.0, away = 16.0
-        switch viewpoint {
+        switch arrangement {
         case .thumb:
             // iPhone classique ; Duo ouvert joué au pouce : tout du même côté du pli.
             if let fold = game.foldX { safe = CGRect(x: fold + away, y: safe.minY, width: safe.maxX - fold - away, height: safe.height) }
@@ -234,7 +250,7 @@ private struct AtelierBench: View {
             return Frames(header: header, bench: CGRect(x: safe.minX, y: header.maxY + 4, width: safe.width, height: tray.minY - header.maxY - 10),
                           tray: tray, controls: controls)
         case .fold:
-            // Duo ouvert : la charnière de la presse sur le pli, les perles à gauche, la monture à droite.
+            // Duo ouvert : les perles à gauche du pli, le bijou et sa monture à droite.
             let fold = game.foldX ?? size.width / 2, half = min(fold - safe.minX, safe.maxX - fold)
             let header = CGRect(x: fold + away, y: safe.minY, width: safe.maxX - fold - away, height: headerH)
             let bottom = max(trayH, controlsH)
@@ -243,7 +259,7 @@ private struct AtelierBench: View {
                           tray: CGRect(x: safe.minX, y: safe.maxY - bottom, width: fold - away - safe.minX, height: trayH),
                           controls: CGRect(x: fold + away, y: safe.maxY - bottom, width: safe.maxX - fold - away, height: controlsH))
         case .foldAcross:
-            // Pli horizontal : la presse à gauche, à cheval sur le pli ; à droite, les perles au-dessus, les boutons dessous.
+            // Pli horizontal : les plateaux à gauche, de part et d'autre du pli ; à droite, les perles au-dessus, les boutons dessous.
             let fold = game.foldY ?? size.height / 2, half = min(fold - safe.minY, safe.maxY - fold)
             let column = min(300, safe.width * 0.42), x = safe.maxX - column
             return Frames(header: CGRect(x: x, y: safe.minY, width: column, height: headerH),
@@ -254,13 +270,13 @@ private struct AtelierBench: View {
     }
 
     var body: some View {
-        // Les marges sûres d'abord, puis tout l'écran : la presse passe sous les barres, les blocs restent dedans.
+        // Les marges sûres d'abord, puis tout l'écran : tous les blocs se placent dans le même repère.
         GeometryReader { outer in
             let insets = outer.safeAreaInsets
             GeometryReader { proxy in
                 let frames = frames(proxy.size, insets), candidates = candidates
                 ZStack(alignment: .topLeading) {
-                    bench(proxy.size, frames.bench, candidates)
+                    board
                     seats(candidates)
                     place(header, in: frames.header)
                     if phase == .building {
@@ -271,6 +287,7 @@ private struct AtelierBench: View {
                     if phase == .card, let crafted { cardPanel(crafted) }
                 }
                 .coordinateSpace(.named("bench"))
+                .onChange(of: frames.bench, initial: true) { _, rect in benchRect = rect }
                 .onChange(of: proxy.size.width, initial: true) { _, width in
                     // Outil de test (`-SimulatedFold`) : un pli au milieu, comme l'écran intérieur du Duo.
                     if HingeInput.simulatedFold, game.foldX == nil { game.foldChanged(x: width / 2) }
@@ -296,7 +313,6 @@ private struct AtelierBench: View {
             guard let card else { return }
             crafted = card
             phase = .set
-            closure = 0
             showCardWhenOpen()
         }
         .onChange(of: game.hingeOpen) { _, _ in showCardWhenOpen() }
@@ -308,53 +324,124 @@ private struct AtelierBench: View {
         view.frame(width: max(0, rect.width), height: max(0, rect.height)).offset(x: rect.minX, y: rect.minY)
     }
 
-    // MARK: La presse
+    // MARK: Le plateau
 
-    private func bench(_ size: CGSize, _ area: CGRect, _ candidates: [CraftCandidate]) -> some View {
-        // Pas de TimelineView ici : en pause, elle ne redessinait la presse qu'avec un changement de retard.
-        Workbench3DView(closure: closure, look: look(candidates), placed: cells.map { $0 != nil || crafted != nil },
-                        mount: mountPlaced || crafted != nil, done: phase == .set || phase == .card, viewpoint: viewpoint, size: size, area: area) {
-            layout = $0
+    /// Où tombent les creux et le bijou, à l'écran. De la mise en page seulement.
+    struct Board {
+        var panels: [CGRect] = []
+        var slots: [CGPoint] = []
+        var slotRadius = 20.0
+        var mount = CGPoint.zero
+        var jewelSide = 120.0
+    }
+
+    private var layout: Board {
+        let bench = benchRect, n = recipe.count, rows = n > 4 ? 2 : 1, perRow = (n + rows - 1) / rows
+        guard bench.width > 40, bench.height > 40 else { return Board() }
+        func spacing(_ width: Double) -> Double { min(Self.wellSpacing, (width - 16) / Double(perRow)) }
+        // Les creux, rangée par rangée, centrés dans `rect`.
+        func wells(in rect: CGRect) -> [CGPoint] {
+            let step = spacing(rect.width), top = rect.midY - Double(rows - 1) * step / 2
+            return (0..<n).map { i in
+                let row = i / perRow, inRow = min(perRow, n - row * perRow)
+                return CGPoint(x: rect.midX + (Double(i % perRow) - Double(inRow - 1) / 2) * step, y: top + Double(row) * step)
+            }
         }
+        switch arrangement {
+        case .thumb:
+            // Le bijou en haut du plateau, les creux dessous.
+            let panel = bench.insetBy(dx: 4, dy: 2), step = spacing(panel.width), zone = Double(rows) * step + 14
+            let side = max(60, min(panel.width * 0.72, panel.height - zone - 12))
+            return Board(panels: [panel], slots: wells(in: CGRect(x: panel.minX, y: panel.maxY - zone, width: panel.width, height: zone)),
+                         slotRadius: step * 0.36, mount: CGPoint(x: panel.midX, y: panel.minY + 6 + side / 2), jewelSide: side)
+        case .fold, .foldAcross:
+            // Deux plateaux, un de chaque côté du pli : les perles d'abord, le bijou ensuite.
+            let away = 16.0, across = arrangement == .foldAcross
+            let first = across ? CGRect(x: bench.minX, y: bench.minY, width: bench.width, height: bench.height / 2 - away)
+                               : CGRect(x: bench.minX + 4, y: bench.minY, width: bench.width / 2 - away - 4, height: bench.height)
+            let second = across ? CGRect(x: bench.minX, y: bench.midY + away, width: bench.width, height: bench.height / 2 - away)
+                                : CGRect(x: bench.midX + away, y: bench.minY, width: bench.width / 2 - away - 4, height: bench.height)
+            return Board(panels: [first, second], slots: wells(in: first), slotRadius: spacing(first.width) * 0.36,
+                         mount: CGPoint(x: second.midX, y: second.midY), jewelSide: max(60, min(second.width, second.height) * 0.78))
+        }
+    }
+
+    /// Le plateau : velours, bijou à faire (estompé, puis en pleine lumière quand la monture est posée), un creux par
+    /// perle avec la vraie photo de la perle posée. À la fusion, les perles filent vers le bijou.
+    private var board: some View {
+        let layout = layout, lit = mountPlaced || crafted != nil, radius = layout.slotRadius
+        let velvet = RoundedRectangle(cornerRadius: Showcase.trayRadius, style: .continuous)
+        return ZStack(alignment: .topLeading) {
+            ForEach(Array(layout.panels.enumerated()), id: \.offset) { _, panel in
+                velvet.fill(LinearGradient(colors: Showcase.pearlVelvet, startPoint: .top, endPoint: .bottom))
+                    .overlay(velvet.strokeBorder(LinearGradient(colors: [Palette.gold, Palette.gold.opacity(0.45)], startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
+                    .shadow(color: .black.opacity(0.35), radius: 10, y: 6)
+                    .frame(width: panel.width, height: panel.height)
+                    .offset(x: panel.minX, y: panel.minY)
+            }
+            if !layout.panels.isEmpty {
+                // Le bijou : la monture posée l'allume.
+                CreationThumb(look: look(), size: layout.jewelSide, plain: true, dim: !lit)
+                    .background {
+                        Circle().fill(RadialGradient(colors: [Color(hex: metal?.color ?? "#ffffff").opacity(lit ? 0.35 : 0), .clear], center: .center,
+                                                     startRadius: 0, endRadius: layout.jewelSide * 0.6))
+                    }
+                    .scaleEffect(flash ? 1.14 : lit ? 1 : 0.94)
+                    .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.4), value: lit)
+                    .position(layout.mount)
+                if drag?.item == .mount {
+                    ring(layout.jewelSide * 0.46, lit: drag?.target == Self.mountTarget).position(layout.mount)
+                }
+                ForEach(Array(cells.enumerated()), id: \.offset) { index, serial in
+                    if index < layout.slots.count {
+                        let at = layout.slots[index]
+                        Circle().fill(Color.black.opacity(0.32).shadow(.inner(color: .black.opacity(0.7), radius: 4, y: 2)))
+                            .frame(width: radius * 2.3, height: radius * 2.3)
+                            .position(at)
+                        if let card = serial.flatMap({ placedCards[$0] }), phase == .building || phase == .fusing {
+                            let pearl = game.catalog.pearl(card.pearlId)
+                            PearlThumb(look: PearlLook(pearl, traits: card.traits, catalog: game.catalog), glow: pearl.glow, size: radius * 1.5, cracked: card.cracked)
+                                .scaleEffect(merging ? 0.3 : 1)
+                                .opacity(merging ? 0 : 1)
+                                .position(merging ? layout.mount : at)
+                                .transition(.scale(scale: 1.5).combined(with: .opacity))
+                        } else if phase == .building {
+                            ring(radius, lit: drag?.target == index).position(at)
+                        }
+                    }
+                }
+                // L'éclair de la fusion.
+                Circle().fill(RadialGradient(colors: [.white, .white.opacity(0)], center: .center, startRadius: 0, endRadius: layout.jewelSide * 0.8))
+                    .frame(width: layout.jewelSide * 1.6, height: layout.jewelSide * 1.6)
+                    .blendMode(.plusLighter)
+                    .opacity(flash ? 0.9 : 0)
+                    .position(layout.mount)
+            }
+        }
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    /// Referme ou rouvre la presse à l'écran, image par image, en douceur.
-    private func swing(to target: Double, seconds: Double) async {
-        let from = closure, start = Date()
-        while !Task.isCancelled {
-            let k = min(1, Date().timeIntervalSince(start) / seconds)
-            closure = from + (target - from) * k * k * (3 - 2 * k)
-            if k >= 1 { break }
-            try? await Task.sleep(for: .milliseconds(16))
-        }
-    }
-
-    /// Par-dessus la presse : les anneaux qui appellent une perle pendant qu'on la promène, et de quoi reprendre
-    /// ce qu'on a posé (toucher une perle posée, ou la monture, la rend).
+    /// Par-dessus le plateau : de quoi reprendre ce qu'on a posé (toucher une perle posée, ou le bijou, la rend).
     @ViewBuilder
     private func seats(_ candidates: [CraftCandidate]) -> some View {
         if phase == .building {
             ForEach(Array(cells.enumerated()), id: \.offset) { index, serial in
                 if index < layout.slots.count {
-                    let at = layout.slots[index], radius = max(layout.slotRadii[index], 9)
                     if let serial {
-                        Button { remove(slot: index) } label: { Color.clear.frame(width: max(44, radius * 2), height: max(44, radius * 2)).contentShape(Circle()) }
-                            .position(at)
+                        let side = max(44, layout.slotRadius * 2.3)
+                        Button { remove(slot: index) } label: { Color.clear.frame(width: side, height: side).contentShape(Circle()) }
+                            .position(layout.slots[index])
                             .accessibilityLabel(Text("Emplacement \(index + 1) : \(pearlLabel(candidates.first { $0.card.serial == serial }))"))
                             .accessibilityHint("Reprendre la perle")
-                    } else if case .pearl = drag?.item {
-                        ring(radius * 1.25, lit: drag?.target == index).position(at)
                     }
                 }
             }
             if mountPlaced {
-                Button { removeMount() } label: { Color.clear.frame(width: 64, height: 64).contentShape(Circle()) }
+                Button { removeMount() } label: { Color.clear.frame(width: layout.jewelSide * 0.7, height: layout.jewelSide * 0.7).contentShape(Circle()) }
                     .position(layout.mount)
                     .accessibilityLabel(Text("Monture posée"))
                     .accessibilityHint("Reprendre la monture")
-            } else if drag?.item == .mount {
-                ring(max(30, layout.mountRadius * 0.7), lit: drag?.target == Self.mountTarget).position(layout.mount)
             }
         }
     }
@@ -571,23 +658,27 @@ private struct AtelierBench: View {
 
     // MARK: Glisser-déposer
 
+    /// Le glisser d'une perle ou de la monture. Son état est remis à zéro par le système si le geste est interrompu
+    /// (appel, geste d'iOS) : rien ne reste collé sous le doigt.
     private func dragging(_ item: Item) -> some Gesture {
-        DragGesture(minimumDistance: 0, coordinateSpace: .named("bench"))
+        func state(_ value: DragGesture.Value) -> Drag {
+            let moved = hypot(value.translation.width, value.translation.height) > 10
+            let target = moved ? target(for: item, near: CGPoint(x: value.location.x, y: value.location.y - Self.lift)) : nil
+            return Drag(item: item, at: value.location, moved: moved, target: target)
+        }
+        return DragGesture(minimumDistance: 0, coordinateSpace: .named("bench"))
+            .updating($drag) { value, drag, _ in if phase == .building { drag = state(value) } }
             .onChanged { value in
                 guard phase == .building else { return }
-                var next = drag ?? Drag(item: item, at: value.location)
-                if drag == nil { game.feel(.pick) }
-                next.at = value.location
-                next.moved = next.moved || hypot(value.translation.width, value.translation.height) > 10
-                let target = next.moved ? target(for: item, near: CGPoint(x: value.location.x, y: value.location.y - Self.lift)) : nil
-                if target != nil, target != next.target { game.feel(.magnet) }
-                next.target = target
-                drag = next
+                // Ce qu'on sent : un tic en prenant, un autre quand un emplacement attire.
+                let target = state(value).target
+                if felt == nil { game.feel(.pick) } else if let target, felt != target { game.feel(.magnet) }
+                felt = target ?? Self.noTarget
             }
-            .onEnded { _ in
-                guard let ended = drag else { return }
-                drag = nil
+            .onEnded { value in
+                felt = nil
                 // Lâché sur un emplacement : posé. Simple toucher : au premier emplacement libre. Sinon, retour au plateau.
+                let ended = state(value)
                 if ended.target != nil || !ended.moved { drop(item, on: ended.target) }
             }
     }
@@ -597,11 +688,11 @@ private struct AtelierBench: View {
         switch item {
         case .mount:
             guard !mountPlaced else { return nil }
-            return hypot(point.x - layout.mount.x, point.y - layout.mount.y) < max(54, layout.mountRadius) ? Self.mountTarget : nil
+            return hypot(point.x - layout.mount.x, point.y - layout.mount.y) < max(54, layout.jewelSide * 0.55) ? Self.mountTarget : nil
         case .pearl:
             let free = cells.indices.filter { cells[$0] == nil && $0 < layout.slots.count }
             let nearest = free.min { distance(point, $0) < distance(point, $1) }
-            return nearest.flatMap { distance(point, $0) < max(40, layout.slotRadii[$0] * 2.2) ? $0 : nil }
+            return nearest.flatMap { distance(point, $0) < max(44, layout.slotRadius * 2.4) ? $0 : nil }
         }
     }
 
@@ -630,7 +721,8 @@ private struct AtelierBench: View {
     private func set(_ serial: Int, in slot: Int) {
         guard slots.indices.contains(slot), slots[slot] == nil, !slots.contains(serial) else { return }
         game.cancelPress()
-        slots[slot] = serial
+        placedCards[serial] = candidates.first { $0.card.serial == serial }?.card
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.35)) { slots[slot] = serial }
         game.feel(.drop(slot: slot))
     }
 
@@ -678,25 +770,26 @@ private struct AtelierBench: View {
 
     // MARK: La fusion
 
-    /// Bouton « Fusionner » : le Core sertit tout de suite (rien ne se perd si l'app se ferme), la presse le montre ensuite.
+    /// Bouton « Fusionner » : le Core sertit tout de suite (rien ne se perd si l'app se ferme), l'écran le montre ensuite.
     private func fuse() {
         guard phase == .building, isReady, let card = game.craft(recipe, serials: serials) else { return }
         crafted = card
-        // La presse ne se referme à l'écran que vue de trois quarts ; à plat sur le pli, ou sans animation, on passe au bijou.
-        let animated = viewpoint == .thumb && !reduceMotion
-        phase = animated ? .fusing : .set
         Task {
-            if animated {
-                await swing(to: 1, seconds: Self.closeSeconds)
-                game.feel(.fuse)
-                try? await Task.sleep(for: .seconds(Self.holdSeconds))
+            if reduceMotion {
                 phase = .set
-                await swing(to: 0, seconds: Self.openSeconds)
-                // Le bijou serti se laisse voir un instant sur le velours avant sa carte.
-                try? await Task.sleep(for: .seconds(Self.admireSeconds))
-            } else {
                 game.feel(.fuse)
                 try? await Task.sleep(for: .seconds(0.5))
+            } else {
+                // Les perles filent vers le bijou, un éclair, puis le bijou seul sur son velours.
+                phase = .fusing
+                withAnimation(.easeIn(duration: Self.mergeSeconds)) { merging = true }
+                try? await Task.sleep(for: .seconds(Self.mergeSeconds))
+                game.feel(.fuse)
+                withAnimation(.easeOut(duration: 0.15)) { flash = true }
+                try? await Task.sleep(for: .seconds(0.18))
+                phase = .set
+                withAnimation(.easeOut(duration: 0.5)) { flash = false }
+                try? await Task.sleep(for: .seconds(Self.admireSeconds))
             }
             showCard(card)
         }
