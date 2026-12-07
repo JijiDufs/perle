@@ -3,6 +3,19 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-07 (App iOS : connexion avec Google) · Jules · Claude Code · branche `claude/ios-google-login`
+
+**Fait**
+- **« Continuer avec Google »** sur l'écran de connexion, sous Apple, même bouton blanc (logo G officiel, `Assets.xcassets/GoogleLogo`). La page de Google s'ouvre **dans l'app** (`WebAuthenticationSession` de SwiftUI), Supabase crée la session et revient par `app.pearlinc://login-callback`. Aucune dépendance en plus (`AuthViewModel.signInWithGoogle`).
+- **Partie sans compte** : Réglages → Compte montre aussi le bouton Google, qui **lie** Google au compte invité (la partie reste la même), comme Apple. Compte Google déjà pris : message clair. Fermer la page Google n'affiche rien.
+- Réglages : « Connecté avec Google ». Textes FR / EN. Politiques de confidentialité du site (FR / EN) et `PrivacyInfo.xcprivacy` (« Nom ») à jour.
+- Essayé sur le Mac : le bouton s'affiche et ouvre Supabase. **Connexion pas encore faite de bout en bout** : Google est activé dans Supabase mais sans code secret. `npm test`, `npm run build`, `swift test` : passent.
+
+**Reste à faire**
+- **Jules** : les réglages Google Cloud + Supabase + App Store Connect, pas à pas dans `docs/connexion-google.md`. Puis essayer une vraie connexion et la liaison d'une partie sans compte.
+- Valider la décision proposée (`AGENTS.md` §6, 2026-12-07, connexion Google).
+
+---
 ## 2026-12-07 (build 16, version 1.3, sur TestFlight) · Jules · Claude Code · `main`
 
 **Fait**

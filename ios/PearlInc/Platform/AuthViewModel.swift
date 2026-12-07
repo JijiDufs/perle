@@ -2,8 +2,9 @@ import AuthenticationServices
 import CryptoKit
 import Foundation
 import Supabase
+import SwiftUI
 
-/// Gère la session du joueur : Sign in with Apple, code reçu par e-mail, ou partie sans compte.
+/// Gère la session du joueur : Sign in with Apple, Google, code reçu par e-mail, ou partie sans compte.
 @MainActor
 final class AuthViewModel: ObservableObject {
     enum Step: Equatable {
@@ -68,6 +69,28 @@ final class AuthViewModel: ObservableObject {
         }
     }
 
+    // MARK: - Google (page de connexion intégrée à l'app)
+
+    /// Retour de la page Google vers l'app : à déclarer dans Supabase (Authentication → URL Configuration → Redirect URLs).
+    static let googleRedirect = URL(string: "app.pearlinc://login-callback")!
+
+    func signInWithGoogle(using web: WebAuthenticationSession) {
+        // Partie sans compte (Réglages) : on lie Google au même compte, la partie reste la même.
+        let guest = session?.user.isAnonymous == true
+        run(failure: guest ? String(localized: "Ce compte Google n’a pas pu être lié. S’il sert déjà à une autre partie, déconnecte-toi puis connecte-toi avec Google.") : nil) {
+            let url = guest
+                ? try await supabase.auth.getLinkIdentityURL(provider: .google, redirectTo: Self.googleRedirect).url
+                : try supabase.auth.getOAuthSignInURL(provider: .google, redirectTo: Self.googleRedirect)
+            let callback: URL
+            do {
+                callback = try await web.authenticate(using: url, callbackURLScheme: Self.googleRedirect.scheme!, preferredBrowserSession: .shared)
+            } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+                return  // le joueur a fermé la page : rien à afficher
+            }
+            try await supabase.auth.session(from: callback)
+        }
+    }
+
     // MARK: - Code par e-mail
 
     func sendCode(to rawEmail: String) {
@@ -95,7 +118,7 @@ final class AuthViewModel: ObservableObject {
 
     // MARK: - Sans compte
 
-    /// Crée un joueur anonyme : sa progression est sauvegardée, il pourra lier Apple ou un e-mail plus tard.
+    /// Crée un joueur anonyme : sa progression est sauvegardée, il pourra lier Apple ou Google plus tard.
     func playAsGuest() {
         run { try await supabase.auth.signInAnonymously() }
     }
@@ -106,13 +129,14 @@ final class AuthViewModel: ObservableObject {
 
     // MARK: - Le compte (Réglages)
 
-    enum AccountKind { case anonymous, apple, email }
+    enum AccountKind { case anonymous, apple, google, email }
 
     var accountKind: AccountKind? {
         guard let user = session?.user else { return nil }
         if user.isAnonymous { return .anonymous }
         // Une partie sans compte liée à Apple garde « anonymous » comme premier fournisseur : on regarde les identités.
         if user.identities?.contains(where: { $0.provider == "apple" }) == true { return .apple }
+        if user.identities?.contains(where: { $0.provider == "google" }) == true { return .google }
         return .email
     }
 

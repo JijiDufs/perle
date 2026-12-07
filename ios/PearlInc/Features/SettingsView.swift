@@ -9,6 +9,7 @@ struct SettingsView: View {
     @Environment(GameModel.self) private var game
     @EnvironmentObject private var auth: AuthViewModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.webAuthenticationSession) private var webAuth
     @AppStorage(Audio.musicKey) private var music = true
     @AppStorage(Audio.soundsKey) private var sounds = true
     @AppStorage(Haptics.settingKey) private var haptics = true
@@ -189,6 +190,8 @@ struct SettingsView: View {
                     .signInWithAppleButtonStyle(.white)
                     .frame(height: 44)
                     .accessibilityHint("Lie ta partie à ton compte Apple pour la retrouver sur un autre iPhone")
+                GoogleSignInButton(height: 44) { auth.signInWithGoogle(using: webAuth) }
+                    .accessibilityHint("Lie ta partie à ton compte Google pour la retrouver sur un autre iPhone")
             }
             Button { confirmSignOut = true } label: {
                 Label("Se déconnecter", systemImage: "rectangle.portrait.and.arrow.right")
@@ -201,7 +204,7 @@ struct SettingsView: View {
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 if auth.accountKind == .anonymous {
-                    Text("Sans compte, ta partie est sauvegardée sur cet iPhone et sur un compte invité, mais elle ne se retrouve pas sur un autre iPhone, ni après une déconnexion. Continue avec Apple pour la garder.")
+                    Text("Sans compte, ta partie est sauvegardée sur cet iPhone et sur un compte invité, mais elle ne se retrouve pas sur un autre iPhone, ni après une déconnexion. Continue avec Apple ou Google pour la garder.")
                 } else {
                     Text("Ta partie est sauvegardée sur ton compte : reconnecte-toi sur un autre iPhone pour la retrouver.")
                 }
@@ -216,6 +219,7 @@ struct SettingsView: View {
     private var accountTitle: LocalizedStringKey {
         switch auth.accountKind {
         case .apple: "Connecté avec Apple"
+        case .google: "Connecté avec Google"
         case .email: "Connecté par e-mail"
         case .anonymous, nil: "Sans compte"
         }
@@ -224,6 +228,7 @@ struct SettingsView: View {
     private var accountIcon: String {
         switch auth.accountKind {
         case .apple: "apple.logo"
+        case .google: "g.circle.fill"
         case .email: "envelope.fill"
         case .anonymous, nil: "person.crop.circle.badge.questionmark"
         }
