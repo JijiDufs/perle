@@ -9,9 +9,12 @@ Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 - **Connexion avec Google fusionnée dans `main`** (branche `claude/ios-google-login`, 3 commits, sans conflit). Sur l'arbre fusionné : `npm test` (182), `npm run build`, `swift test` (121, simulation d'économie comprise), build de l'app : passent.
 - **Build 17, version 1.3, envoyé sur TestFlight** (`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer VERSION=1.3 scripts/testflight.sh`, commit `118c36f`). Il contient la Maison de Rose, l'Atelier, la Collection en présentoir, les favoris, la revente par variante, le Jardin d'algues (feuille des lagons, bulles, barque, pieuvre) et la connexion Google. Avertissements habituels sans gravité (dSYM des bibliothèques de Google). **Rien n'est envoyé en revue.**
 
-**Reste à faire avant la revue**
-- Essayer le build 17 sur iPhone (connexion Google comprise), puis sur un Duo.
-- Version 1.3 dans App Store Connect : build 17, nouveautés FR / EN, captures (branche `claude/app-store-visuels-1-3`, pas fusionnée), notes de revue (connexion Google, lagons, atelier).
+- **Version 1.3 envoyée en revue** (2026-12-07, à la demande de Jules) : build 17 rattaché, notes de revue réécrites pour la 1.3 (connexion Google, Maison, Atelier, Jardin d'algues au niveau 15 avec les mêmes chances ; 3 987 / 4 000 caractères), soumission `359d9281…` en `WAITING_FOR_REVIEW`. **Publication manuelle** : une fois acceptée, c'est Jules qui la publie. Nouveautés FR / EN et captures déjà posées par la session des visuels (branche `claude/app-store-visuels-1-3`).
+
+**Reste à faire**
+- **Rien de la 1.3 n'a tourné sur un vrai iPhone** avant l'envoi (Mac seulement) : essayer le build 17 sur TestFlight pendant la revue ; en cas de défaut, retirer la version de la revue avant de la publier.
+- Risque de revue : le Jardin d'algues s'ouvre au niveau 15, qu'un relecteur n'atteindra pas ; les notes l'expliquent, sans compte de démonstration.
+- Fusionner la branche `claude/app-store-visuels-1-3` (images et journal) dans `main`.
 - Textes du site dépassés (relevés en mettant à jour graphify) : confidentialité §3 (bibliothèque 3D retirée) et §4 (formulaire de Google retiré), FAQ « J'ai changé d'iPhone » (la partie est sauvegardée sur le compte depuis la 1.1).
 
 ---
