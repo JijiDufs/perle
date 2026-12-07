@@ -3,6 +3,24 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-07 (App iOS : connexion avec Google) · Jules · Claude Code · branche `claude/ios-google-login`
+
+**Fait**
+- **« Continuer avec Google »** sur l'écran de connexion, sous Apple, même bouton blanc (logo G officiel, `Assets.xcassets/GoogleLogo`). La page de Google s'ouvre **dans l'app** (`WebAuthenticationSession` de SwiftUI), Supabase crée la session et revient par `app.pearlinc://login-callback`. Aucune dépendance en plus (`AuthViewModel.signInWithGoogle`).
+- **Partie sans compte** : Réglages → Compte montre aussi le bouton Google, qui **lie** Google au compte invité (la partie reste la même), comme Apple. Compte Google déjà pris : message clair. Fermer la page Google n'affiche rien.
+- Réglages : « Connecté avec Google ». Textes FR / EN. Politiques de confidentialité du site (FR / EN) et `PrivacyInfo.xcprivacy` (« Nom ») à jour.
+- **Réglages faits** (avec Jules) : projet Google Cloud « Pearl Inc » (`pearl-inc-517014`), écran de connexion **en production**, client « Supabase (app iOS) » ; dans Supabase, l'ID client, le secret (collé par Jules), l'adresse `app.pearlinc://login-callback` ; la liaison manuelle était déjà active.
+- **Connexion Google essayée de bout en bout sur le Mac** : le compte Google retrouve la partie du compte qui a le même e-mail (213 huîtres), la fenêtre « Deux parties sur ce compte » s'affiche bien, la coquille Première marée est reconnue ; Réglages → « Connecté avec Google ».
+- **Plantage corrigé en ouvrant les Réglages sur le Mac** (déjà là avant ce lot, crash du 7 décembre à 13 h 45) : la feuille ne recevait pas `AuthViewModel` ; `FishingView` le passe maintenant, avec `GameModel`. La page Google passe par `ASWebAuthenticationSession` (petite classe `WebSignIn`) plutôt que par l'environnement SwiftUI.
+- **App Store Connect** : « Nom » déclaré et publié dans la confidentialité de l'app (lié à l'utilisateur, fonctionnement de l'app, pas de suivi), le 7 décembre.
+- `npm test`, `npm run build`, `swift test` : passent.
+
+**Reste à faire**
+- Pas essayé : lier Google à une partie sans compte (Réglages), et sur iPhone.
+- Le nom bizarre (`ywyiidsldgfkguivuvox.supabase.co`) sur la page de Google : faire valider la marque par Google (gratuit) pour afficher « Pearl Inc. ».
+- Valider la décision proposée (`AGENTS.md` §6, 2026-12-07, connexion Google).
+
+---
 ## 2026-12-07 (build 16, version 1.3, sur TestFlight) · Jules · Claude Code · `main`
 
 **Fait**

@@ -2,8 +2,9 @@ import AuthenticationServices
 import CryptoKit
 import Foundation
 import Supabase
+import UIKit
 
-/// Gère la session du joueur : Sign in with Apple, code reçu par e-mail, ou partie sans compte.
+/// Gère la session du joueur : Sign in with Apple, Google, code reçu par e-mail, ou partie sans compte.
 @MainActor
 final class AuthViewModel: ObservableObject {
     enum Step: Equatable {
@@ -68,6 +69,28 @@ final class AuthViewModel: ObservableObject {
         }
     }
 
+    // MARK: - Google (page de connexion intégrée à l'app)
+
+    /// Retour de la page Google vers l'app : à déclarer dans Supabase (Authentication → URL Configuration → Redirect URLs).
+    static let googleRedirect = URL(string: "app.pearlinc://login-callback")!
+
+    func signInWithGoogle() {
+        // Partie sans compte (Réglages) : on lie Google au même compte, la partie reste la même.
+        let guest = session?.user.isAnonymous == true
+        run(failure: guest ? String(localized: "Ce compte Google n’a pas pu être lié. S’il sert déjà à une autre partie, déconnecte-toi puis connecte-toi avec Google.") : nil) {
+            let url = guest
+                ? try await supabase.auth.getLinkIdentityURL(provider: .google, redirectTo: Self.googleRedirect).url
+                : try supabase.auth.getOAuthSignInURL(provider: .google, redirectTo: Self.googleRedirect)
+            let callback: URL
+            do {
+                callback = try await WebSignIn().open(url, callbackScheme: Self.googleRedirect.scheme!)
+            } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+                return  // le joueur a fermé la page : rien à afficher
+            }
+            try await supabase.auth.session(from: callback)
+        }
+    }
+
     // MARK: - Code par e-mail
 
     func sendCode(to rawEmail: String) {
@@ -95,7 +118,7 @@ final class AuthViewModel: ObservableObject {
 
     // MARK: - Sans compte
 
-    /// Crée un joueur anonyme : sa progression est sauvegardée, il pourra lier Apple ou un e-mail plus tard.
+    /// Crée un joueur anonyme : sa progression est sauvegardée, il pourra lier Apple ou Google plus tard.
     func playAsGuest() {
         run { try await supabase.auth.signInAnonymously() }
     }
@@ -106,13 +129,14 @@ final class AuthViewModel: ObservableObject {
 
     // MARK: - Le compte (Réglages)
 
-    enum AccountKind { case anonymous, apple, email }
+    enum AccountKind { case anonymous, apple, google, email }
 
     var accountKind: AccountKind? {
         guard let user = session?.user else { return nil }
         if user.isAnonymous { return .anonymous }
         // Une partie sans compte liée à Apple garde « anonymous » comme premier fournisseur : on regarde les identités.
         if user.identities?.contains(where: { $0.provider == "apple" }) == true { return .apple }
+        if user.identities?.contains(where: { $0.provider == "google" }) == true { return .google }
         return .email
     }
 
@@ -165,5 +189,31 @@ final class AuthViewModel: ObservableObject {
 
     private static func sha256(_ input: String) -> String {
         SHA256.hash(data: Data(input.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// La page de connexion web du système (Google), posée sur la fenêtre active.
+/// Pas `@Environment(\.webAuthenticationSession)` : lu dans une feuille (Réglages), il fait planter l'app sur Mac.
+@MainActor
+private final class WebSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
+    func open(_ url: URL, callbackScheme: String) async throws -> URL {
+        try await withCheckedThrowingContinuation { continuation in
+            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: callbackScheme) { url, error in
+                if let url { continuation.resume(returning: url) }
+                else { continuation.resume(throwing: error ?? ASWebAuthenticationSessionError(.canceledLogin)) }
+                _ = self  // garde la fenêtre d'ancrage jusqu'à la fin
+            }
+            session.presentationContextProvider = self
+            session.start()
+        }
+    }
+
+    nonisolated func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        MainActor.assumeIsolated {
+            UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .flatMap(\.windows)
+                .first(where: \.isKeyWindow) ?? ASPresentationAnchor()
+        }
     }
 }

@@ -3843,22 +3843,6 @@
         }
       }
     },
-    "Sans compte, ta partie est sauvegardée sur cet iPhone et sur un compte invité, mais elle ne se retrouve pas sur un autre iPhone, ni après une déconnexion. Continue avec Apple pour la garder." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Without an account, your game is saved on this iPhone and on a guest account, but you can’t get it back on another iPhone or after signing out. Continue with Apple to keep it."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans compte, ta partie est sauvegardée sur cet iPhone et sur un compte invité, mais elle ne se retrouve pas sur un autre iPhone, ni après une déconnexion. Continue avec Apple pour la garder."
-          }
-        }
-      }
-    },
     "Ta partie est sauvegardée sur ton compte : reconnecte-toi sur un autre iPhone pour la retrouver." : {
       "localizations" : {
         "en" : {
@@ -3871,22 +3855,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta partie est sauvegardée sur ton compte : reconnecte-toi sur un autre iPhone pour la retrouver."
-          }
-        }
-      }
-    },
-    "Sans compte, ta partie ne se retrouve pas sur un autre iPhone. Avec Apple ou un e-mail, elle est sauvegardée sur ton compte." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Without an account, you can’t get your game back on another iPhone. With Apple or an email, it’s saved to your account."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans compte, ta partie ne se retrouve pas sur un autre iPhone. Avec Apple ou un e-mail, elle est sauvegardée sur ton compte."
           }
         }
       }
@@ -7842,6 +7810,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ça arrive aux meilleurs pêcheurs. La prochaine fois, touche-la pendant qu’elle s’enfuit."
+          }
+        }
+      }
+    },
+    "Sans compte, ta partie ne se retrouve pas sur un autre iPhone. Avec Apple, Google ou un e-mail, elle est sauvegardée sur ton compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without an account, you can’t get your game back on another iPhone. With Apple, Google or an email, it’s saved to your account."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans compte, ta partie ne se retrouve pas sur un autre iPhone. Avec Apple, Google ou un e-mail, elle est sauvegardée sur ton compte."
+          }
+        }
+      }
+    },
+    "Sans compte, ta partie est sauvegardée sur cet iPhone et sur un compte invité, mais elle ne se retrouve pas sur un autre iPhone, ni après une déconnexion. Continue avec Apple ou Google pour la garder." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without an account, your game is saved on this iPhone and on a guest account, but you can’t get it back on another iPhone or after signing out. Continue with Apple or Google to keep it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans compte, ta partie est sauvegardée sur cet iPhone et sur un compte invité, mais elle ne se retrouve pas sur un autre iPhone, ni après une déconnexion. Continue avec Apple ou Google pour la garder."
+          }
+        }
+      }
+    },
+    "Continuer avec Google" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with Google"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer avec Google"
+          }
+        }
+      }
+    },
+    "Connecté avec Google" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed in with Google"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecté avec Google"
+          }
+        }
+      }
+    },
+    "Lie ta partie à ton compte Google pour la retrouver sur un autre iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links your game to your Google account so you can get it back on another iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lie ta partie à ton compte Google pour la retrouver sur un autre iPhone"
+          }
+        }
+      }
+    },
+    "Ce compte Google n’a pas pu être lié. S’il sert déjà à une autre partie, déconnecte-toi puis connecte-toi avec Google." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Google account couldn’t be linked. If it’s already used for another game, sign out and then sign in with Google."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce compte Google n’a pas pu être lié. S’il sert déjà à une autre partie, déconnecte-toi puis connecte-toi avec Google."
           }
         }
       }

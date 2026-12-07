@@ -79,6 +79,8 @@ struct LoginView: View {
                 .frame(height: 54)
                 .clipShape(Capsule())
 
+            GoogleSignInButton(height: 54) { auth.signInWithGoogle() }
+
             Button { auth.errorMessage = nil; auth.step = .email } label: {
                 Label("Continuer avec un e-mail", systemImage: "envelope.fill")
             }
@@ -89,7 +91,7 @@ struct LoginView: View {
                 .foregroundStyle(.white)
                 .frame(height: 44)
 
-            Text("Sans compte, ta partie ne se retrouve pas sur un autre iPhone. Avec Apple ou un e-mail, elle est sauvegardée sur ton compte.")
+            Text("Sans compte, ta partie ne se retrouve pas sur un autre iPhone. Avec Apple, Google ou un e-mail, elle est sauvegardée sur ton compte.")
                 .font(.footnote)
                 .foregroundStyle(.white.opacity(0.72))
                 .multilineTextAlignment(.center)
@@ -173,6 +175,27 @@ struct LoginView: View {
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.white.opacity(0.85))
             .frame(height: 40)
+    }
+}
+
+/// Bouton « Continuer avec Google », assorti au bouton blanc d'Apple (logo G officiel, consignes de Google).
+struct GoogleSignInButton: View {
+    var height: CGFloat
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image("GoogleLogo").resizable().frame(width: height * 0.36, height: height * 0.36)
+                Text("Continuer avec Google")
+            }
+            .font(.system(size: height * 0.36, weight: .medium))
+            .foregroundStyle(.black)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(.white, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 

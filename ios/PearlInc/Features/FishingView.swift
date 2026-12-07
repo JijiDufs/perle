@@ -4,6 +4,7 @@ import PearlCore
 /// La Pêche : le lagon, l'huître, le geste. Remplit tout l'écran dans chaque pose (docs/duo-gadget.md §5).
 struct FishingView: View {
     @Environment(GameModel.self) private var game
+    @EnvironmentObject private var auth: AuthViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var showMissions = false
@@ -244,7 +245,7 @@ struct FishingView: View {
             stockTipExpired = true
         }
         .sheet(isPresented: $showMissions) { MissionsView() }
-        .sheet(isPresented: $showSettings) { SettingsView() }
+        .sheet(isPresented: $showSettings) { SettingsView().environment(game).environmentObject(auth) }
         .sheet(isPresented: $showLagoons, onDismiss: {
             if let id = chosenLagoon { game.travel(to: id, reduceMotion: reduceMotion) }
             chosenLagoon = nil
