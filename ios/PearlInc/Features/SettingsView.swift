@@ -9,7 +9,6 @@ struct SettingsView: View {
     @Environment(GameModel.self) private var game
     @EnvironmentObject private var auth: AuthViewModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.webAuthenticationSession) private var webAuth
     @AppStorage(Audio.musicKey) private var music = true
     @AppStorage(Audio.soundsKey) private var sounds = true
     @AppStorage(Haptics.settingKey) private var haptics = true
@@ -190,7 +189,7 @@ struct SettingsView: View {
                     .signInWithAppleButtonStyle(.white)
                     .frame(height: 44)
                     .accessibilityHint("Lie ta partie à ton compte Apple pour la retrouver sur un autre iPhone")
-                GoogleSignInButton(height: 44) { auth.signInWithGoogle(using: webAuth) }
+                GoogleSignInButton(height: 44) { auth.signInWithGoogle() }
                     .accessibilityHint("Lie ta partie à ton compte Google pour la retrouver sur un autre iPhone")
             }
             Button { confirmSignOut = true } label: {

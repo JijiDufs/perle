@@ -7,7 +7,6 @@ struct LoginView: View {
     @State private var email = ""
     @State private var code = ""
     @FocusState private var focused: Bool
-    @Environment(\.webAuthenticationSession) private var webAuth
 
     var body: some View {
         ZStack {
@@ -80,7 +79,7 @@ struct LoginView: View {
                 .frame(height: 54)
                 .clipShape(Capsule())
 
-            GoogleSignInButton(height: 54) { auth.signInWithGoogle(using: webAuth) }
+            GoogleSignInButton(height: 54) { auth.signInWithGoogle() }
 
             Button { auth.errorMessage = nil; auth.step = .email } label: {
                 Label("Continuer avec un e-mail", systemImage: "envelope.fill")
