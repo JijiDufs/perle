@@ -167,6 +167,7 @@ final class GameModel {
         saved.returnStolenPearl()
         player = saved
         shownReputation = saved.reputation
+        audio.setLagoon(saved.lagoon)
         current = saved.oyster
         step = saved.oystersOpened
         engine = OpeningEngine(tuning: catalog.tuning, crackProtected: catalog.isCrackProtected(oystersOpened: saved.oystersOpened))
@@ -486,10 +487,25 @@ final class GameModel {
         }
     }
 
+    /// Un lagon ouvert où l'on n'est jamais allé (la lettre de la barque y mène).
+    var lagoonToDiscover: PearlCore.Lagoon? {
+        catalog.lagoons.first { $0.id != catalog.homeLagoon.id && player.isLagoonOpen($0.id, catalog: catalog) && player.isFirstVisit($0.id) }
+    }
+
+    /// Depuis la lettre de Rose : retour à la Pêche, puis la traversée (le temps que l'onglet change).
+    func sail(to id: String, reduceMotion: Bool) {
+        tab = .fishing
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(450))
+            self?.travel(to: id, reduceMotion: reduceMotion)
+        }
+    }
+
     private func arrive(at id: String) {
         guard player.travel(to: id, rng: rng, tuning: tuning, catalog: catalog) else { return }
         current = player.oyster
         shapeSeed = player.nextSerial
+        audio.setLagoon(id)
         haptics.softPop()
         save()
     }
@@ -615,6 +631,7 @@ final class GameModel {
         player = newPlayer
         // App fermée pendant la fuite du poisson : on rend la perle.
         _ = player.resolveTheft(caught: true)
+        audio.setLagoon(player.lagoon)
         shownReputation = player.reputation
         if player.isInTutorial() { calendarOffered() }
         step = player.oystersOpened

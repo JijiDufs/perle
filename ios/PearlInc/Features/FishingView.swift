@@ -94,8 +94,9 @@ struct FishingView: View {
                     .opacity(Self.storeShot ? 0 : 1)
                 if !game.inTutorial && !Self.storeShot {
                     LagoonChip(showLagoons: $showLagoons)
-                        .frame(maxWidth: .infinity, alignment: game.foldX == nil ? .center : .trailing)
                         .padding(.horizontal)
+                        .besideFold(game.foldX)
+                        .frame(height: 34)
                         .transition(.opacity)
                 }
                 VStack(spacing: 14) {

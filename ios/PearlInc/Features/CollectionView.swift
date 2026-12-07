@@ -15,8 +15,10 @@ struct CollectionView: View {
     @AppStorage("collection.sort") private var sort: CardSort = .rarity
     @AppStorage("collection.layout") private var layout: CollectionLayout = .showcase
     @State private var shelf: Shelf = .pearls
-    /// La sorte de perle touchée dans l'encyclopédie ; nil = toutes les cartes.
+    /// La sorte de perle touchée dans l'encyclopédie ; nil = toutes les cartes de la série.
     @State private var filter: String?
+    /// La série montrée (un lagon) ; nil = celle du lagon où l'on pêche.
+    @State private var series: String?
     /// La rareté touchée dans l'encyclopédie des bijoux ; nil = tous.
     @State private var jewelFilter: String?
     @State private var shown: PearlCardView.Content?
@@ -68,6 +70,13 @@ struct CollectionView: View {
 
     @ViewBuilder
     private func pearlShelf(_ scroll: ScrollViewProxy) -> some View {
+        // Une série par lagon ouvert (docs/lagons.md §7) : l'encyclopédie, les cartes et les chances de ce lagon.
+        if openLagoons.count > 1 {
+            Picker("Série", selection: Binding(get: { shownSeries.id }, set: { id in withAnimation(.snappy) { series = id; filter = nil } })) {
+                ForEach(openLagoons) { lagoon in Text(lagoon.name).tag(lagoon.id) }
+            }
+            .pickerStyle(.segmented)
+        }
         LazyVGrid(columns: columns(2, spacing: 14), spacing: 14) {
             ForEach(findable) { pearl in
                 let count = game.player.count(of: pearl.id)
@@ -87,7 +96,7 @@ struct CollectionView: View {
         if !game.player.pearlCards.isEmpty {
             VStack(spacing: 12) {
                 HStack(alignment: .top, spacing: 12) {
-                    section("Mes perles", note: "Appui long sur une perle pour la revendre ou la mettre en favori.")
+                    section(openLagoons.count > 1 ? LocalizedStringKey("Mes perles · \(shownSeries.name)") : LocalizedStringKey("Mes perles"), note: "Appui long sur une perle pour la revendre ou la mettre en favori.")
                     layoutPicker
                 }
                 Picker("Trier les cartes", selection: $sort) {
@@ -111,7 +120,7 @@ struct CollectionView: View {
         }
 
         section("Probabilités", note: "Chaque huître est un tirage. Les chances ne changent jamais, ni avec un skin ni avec un achat.")
-        GlassList { OddsList().padding(.vertical, 8) }
+        GlassList { OddsList(lagoon: shownSeries).padding(.vertical, 8) }
     }
 
     private static let cardsAnchor = "cards"
@@ -127,7 +136,7 @@ struct CollectionView: View {
     }
 
     /// Changer de tri, de filtre ou d'affichage ramène à la première page.
-    private func pagesKey(_ filter: String?) -> [String] { [sort.rawValue, filter ?? "", layout.rawValue] }
+    private func pagesKey(_ filter: String?) -> [String] { [sort.rawValue, filter ?? "", layout.rawValue, shownSeries.id] }
 
     /// Toucher une perle ne garde que ses cartes ; la retoucher les montre toutes.
     private func toggleFilter(_ pearlId: String, _ scroll: ScrollViewProxy) {
@@ -156,11 +165,13 @@ struct CollectionView: View {
                 Text("\(rarities.filter { game.player.count(ofJewel: $0.id) > 0 }.count) / \(rarities.count) raretés de bijoux").font(.headline).opacity(0.9)
                 Text("\(game.player.jewelCards.count) bijoux").font(.subheadline).opacity(0.65)
             } else if shelf == .finds && !game.player.findCards.isEmpty {
-                let found = game.catalog.finds.filter { game.player.count(ofFind: $0.id) > 0 }.count
-                Text("\(found) / \(game.catalog.finds.count) trouvailles").font(.headline).opacity(0.9)
+                let all = shownAlbums.flatMap { game.catalog.finds(inAlbum: $0.id) }
+                let found = all.filter { game.player.count(ofFind: $0.id) > 0 }.count
+                Text("\(found) / \(all.count) trouvailles").font(.headline).opacity(0.9)
                 Text("\(completeAlbums) albums complets").font(.subheadline).opacity(0.65)
             } else {
-                Text("\(discovered) / \(findable.count) perles trouvées").font(.headline).opacity(0.9)
+                (openLagoons.count > 1 ? Text("\(shownSeries.name) · \(discovered) / \(findable.count) perles") : Text("\(discovered) / \(findable.count) perles trouvées"))
+                    .font(.headline).opacity(0.9)
                 Text("Trésor : \(treasure) · \(game.player.pearlCards.count) perles")
                     .font(.subheadline).opacity(0.65)
             }
@@ -296,7 +307,7 @@ struct CollectionView: View {
 
     /// Les albums : les objets trouvés, et une case « ? » pour chaque objet encore caché (sans son nom).
     private var findAlbums: some View {
-        ForEach(game.catalog.findAlbums) { album in
+        ForEach(shownAlbums) { album in
             let finds = game.catalog.finds(inAlbum: album.id)
             let found = finds.filter { game.player.count(ofFind: $0.id) > 0 }.count
             VStack(alignment: .leading, spacing: 10) {
@@ -322,6 +333,12 @@ struct CollectionView: View {
                 }
             }
         }
+    }
+
+    /// Les albums des lagons ouverts (celui du Jardin d'algues n'apparaît qu'avec lui).
+    private var shownAlbums: [FindAlbum] {
+        let albums = Set(openLagoons.flatMap(\.albums))
+        return game.catalog.findAlbums.filter { album in albums.contains(album.id) || game.player.findCards.contains { game.catalog.find($0.findId).album == album.id } }
     }
 
     private var completeAlbums: Int {
@@ -403,8 +420,11 @@ struct CollectionView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Les perles à trouver (l'huître vide ne donne pas de carte).
-    private var findable: [PearlType] { game.catalog.pearls.filter { $0.glow != nil } }
+    /// Les lagons ouverts, et la série montrée.
+    private var openLagoons: [PearlCore.Lagoon] { game.catalog.lagoons.filter { game.player.isLagoonOpen($0.id, catalog: game.catalog) } }
+    private var shownSeries: PearlCore.Lagoon { game.catalog.lagoon(series ?? game.player.lagoon) }
+    /// Les perles à trouver de la série (l'huître vide ne donne pas de carte).
+    private var findable: [PearlType] { game.catalog.pearls(in: shownSeries) }
     private var discovered: Int { findable.filter { game.player.count(of: $0.id) > 0 }.count }
     private var treasure: Int { Int(game.player.pearlCards.reduce(0) { $0 + $1.value }) }
     private var sellable: [PearlCard] { game.player.sellableDuplicates() }
@@ -416,7 +436,8 @@ struct CollectionView: View {
 
     /// Les cartes montrées : la sorte touchée (ou toutes), dans l'ordre choisi.
     private var cards: [PearlCard] {
-        let mine = filter.map { id in game.player.pearlCards.filter { $0.pearlId == id } } ?? game.player.pearlCards
+        let series = Set(shownSeries.pearls)
+        let mine = filter.map { id in game.player.pearlCards.filter { $0.pearlId == id } } ?? game.player.pearlCards.filter { series.contains($0.pearlId) }
         return game.catalog.sortCards(mine, sort)
     }
 }
@@ -508,7 +529,10 @@ private struct VariantNotebook: View {
             Text("Carnet des variantes").font(.headline).accessibilityAddTraits(.isHeader)
             group("Formes", ids: game.catalog.shapes(of: pearlId), found: found.shapes, traits: game.catalog.shapes)
             group("Reflets", ids: game.catalog.overtones(of: pearlId), found: found.overtones, traits: game.catalog.overtones)
-            group("Marques rares", ids: game.catalog.markIds, found: found.marks, traits: game.catalog.marks)
+            // Pas de marque rare sur les formes du Jardin d'algues (docs/lagons.md §12.1).
+            if game.catalog.lagoon(ofPearl: pearlId)?.marks ?? true {
+                group("Marques rares", ids: game.catalog.markIds, found: found.marks, traits: game.catalog.marks)
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)

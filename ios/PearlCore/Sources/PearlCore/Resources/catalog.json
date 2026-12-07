@@ -291,7 +291,11 @@
     "sparkleGapMinSeconds": 2.5,
     "sparkleGapMaxSeconds": 7,
     "sparkleDecaySeconds": 2.2,
-    "sparkleGain": 0.05
+    "sparkleGain": 0.05,
+    "gardenPitch": 0.8909,
+    "gardenRustleCutoffHz": 1600,
+    "gardenRustleGain": 0.45,
+    "gardenSparkleGapFactor": 2
   },
   "pearls": [
     {

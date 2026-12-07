@@ -87,6 +87,9 @@ final class Audio {
         if !on, active { start() } else { updateMusic() }
     }
 
+    /// La musique du lagon où l'on pêche.
+    func setLagoon(_ id: String) { music.setGarden(id == "jardin") }
+
     private func updateMusic() {
         let audible = active && musicEnabled && !otherAudioPlaying && !inAd
         let level = audible ? settings.musicVolume * (inSuspense ? settings.musicSuspenseDuck : 1) : 0

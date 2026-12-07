@@ -92,11 +92,14 @@ struct ProgressPanel: View {
     private var stats: some View {
         let player = game.player
         let catalog = game.catalog
-        let pearlKinds = catalog.pearls.filter { $0.id != "empty" }.count
+        // Les perles et trouvailles des lagons ouverts (celles du Jardin d'algues arrivent avec lui).
+        let lagoons = catalog.lagoons.filter { player.isLagoonOpen($0.id, catalog: catalog) }
+        let pearlKinds = lagoons.reduce(0) { $0 + $1.pearls.count }
+        let findKinds = catalog.finds.filter { find in lagoons.contains { $0.albums.contains(find.album) } }.count
         return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             Stat(value: "\(player.oystersOpened)", label: String(localized: "huîtres ouvertes"))
             Stat(value: "\(Set(player.pearlCards.map(\.pearlId)).count)/\(pearlKinds)", label: String(localized: "perles découvertes"))
-            Stat(value: "\(Set(player.findCards.map(\.findId)).count)/\(catalog.finds.count)", label: String(localized: "trouvailles"))
+            Stat(value: "\(Set(player.findCards.map(\.findId)).count)/\(findKinds)", label: String(localized: "trouvailles"))
             Stat(value: "\(game.shownReputation)", label: String(localized: "de réputation"))
         }
     }

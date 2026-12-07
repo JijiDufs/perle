@@ -401,6 +401,12 @@ export interface AppAudio {
   sparkleGapMaxSeconds: number;
   sparkleDecaySeconds: number;
   sparkleGain: number;
+  /** Le Jardin d'algues (docs/lagons.md §12.4) : la nappe un ton plus bas, un bruissement d'algues (bruit plus clair,
+   * plus discret) à la place du ressac, un carillon plus rare. */
+  gardenPitch: number;
+  gardenRustleCutoffHz: number;
+  gardenRustleGain: number;
+  gardenSparkleGapFactor: number;
 }
 
 /** Enveloppe des carillons de la webapp : montée 20 ms, extinction en 900 ms, une note toutes les 90 ms. */
@@ -460,4 +466,8 @@ export const APP_AUDIO: Readonly<AppAudio> = {
   sparkleGapMaxSeconds: 7,
   sparkleDecaySeconds: 2.2,
   sparkleGain: 0.05,
+  gardenPitch: 0.8909,
+  gardenRustleCutoffHz: 1600,
+  gardenRustleGain: 0.45,
+  gardenSparkleGapFactor: 2,
 };
