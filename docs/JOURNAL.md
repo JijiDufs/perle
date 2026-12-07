@@ -3,6 +3,18 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-07 (build 17, version 1.3, avec la connexion Google) · Jules · Claude Code · `main`
+
+**Fait**
+- **Connexion avec Google fusionnée dans `main`** (branche `claude/ios-google-login`, 3 commits, sans conflit). Sur l'arbre fusionné : `npm test` (182), `npm run build`, `swift test` (121, simulation d'économie comprise), build de l'app : passent.
+- **Build 17, version 1.3, envoyé sur TestFlight** (`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer VERSION=1.3 scripts/testflight.sh`, commit `118c36f`). Il contient la Maison de Rose, l'Atelier, la Collection en présentoir, les favoris, la revente par variante, le Jardin d'algues (feuille des lagons, bulles, barque, pieuvre) et la connexion Google. Avertissements habituels sans gravité (dSYM des bibliothèques de Google). **Rien n'est envoyé en revue.**
+
+**Reste à faire avant la revue**
+- Essayer le build 17 sur iPhone (connexion Google comprise), puis sur un Duo.
+- Version 1.3 dans App Store Connect : build 17, nouveautés FR / EN, captures (branche `claude/app-store-visuels-1-3`, pas fusionnée), notes de revue (connexion Google, lagons, atelier).
+- Textes du site dépassés (relevés en mettant à jour graphify) : confidentialité §3 (bibliothèque 3D retirée) et §4 (formulaire de Google retiré), FAQ « J'ai changé d'iPhone » (la partie est sauvegardée sur le compte depuis la 1.1).
+
+---
 ## 2026-12-07 (App iOS : connexion avec Google) · Jules · Claude Code · branche `claude/ios-google-login`
 
 **Fait**
