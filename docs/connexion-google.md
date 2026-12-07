@@ -2,7 +2,7 @@
 
 L'app ouvre la page de connexion de Google **dans l'app** (fenêtre web du système, `ASWebAuthenticationSession`), Supabase reçoit la réponse et revient dans l'app par `app.pearlinc://login-callback`. Aucune dépendance en plus. Code : `ios/PearlInc/Platform/AuthViewModel.swift` (`signInWithGoogle`).
 
-État au 2026-12-07 : étapes 1 et 2 **faites** (projet Google Cloud `pearl-inc-517014`, en production ; Supabase réglé), connexion essayée sur le Mac. Reste l'étape 3.
+État au 2026-12-07 : étapes 1 et 2 **faites** (projet Google Cloud `pearl-inc-517014`, en production ; Supabase réglé), connexion essayée sur le Mac. Étape 3 faite (« Nom » publié le 7 décembre). Tout est réglé.
 
 ## 1. Google Cloud Console (console.cloud.google.com → « Google Auth Platform »)
 

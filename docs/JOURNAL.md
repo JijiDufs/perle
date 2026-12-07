@@ -12,10 +12,10 @@ Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 - **Réglages faits** (avec Jules) : projet Google Cloud « Pearl Inc » (`pearl-inc-517014`), écran de connexion **en production**, client « Supabase (app iOS) » ; dans Supabase, l'ID client, le secret (collé par Jules), l'adresse `app.pearlinc://login-callback` ; la liaison manuelle était déjà active.
 - **Connexion Google essayée de bout en bout sur le Mac** : le compte Google retrouve la partie du compte qui a le même e-mail (213 huîtres), la fenêtre « Deux parties sur ce compte » s'affiche bien, la coquille Première marée est reconnue ; Réglages → « Connecté avec Google ».
 - **Plantage corrigé en ouvrant les Réglages sur le Mac** (déjà là avant ce lot, crash du 7 décembre à 13 h 45) : la feuille ne recevait pas `AuthViewModel` ; `FishingView` le passe maintenant, avec `GameModel`. La page Google passe par `ASWebAuthenticationSession` (petite classe `WebSignIn`) plutôt que par l'environnement SwiftUI.
+- **App Store Connect** : « Nom » déclaré et publié dans la confidentialité de l'app (lié à l'utilisateur, fonctionnement de l'app, pas de suivi), le 7 décembre.
 - `npm test`, `npm run build`, `swift test` : passent.
 
 **Reste à faire**
-- **App Store Connect** : déclarer « Nom » dans la confidentialité de l'app (`docs/connexion-google.md` §3).
 - Pas essayé : lier Google à une partie sans compte (Réglages), et sur iPhone.
 - Le nom bizarre (`ywyiidsldgfkguivuvox.supabase.co`) sur la page de Google : faire valider la marque par Google (gratuit) pour afficher « Pearl Inc. ».
 - Valider la décision proposée (`AGENTS.md` §6, 2026-12-07, connexion Google).
