@@ -73,6 +73,11 @@ public struct AudioTuning: Codable, Sendable, Equatable {
     public var sparkleGapMaxSeconds: Double
     public var sparkleDecaySeconds: Double
     public var sparkleGain: Double
+    /// Le Jardin d'algues : nappe un ton plus bas, bruissement d'algues, carillon plus rare.
+    public var gardenPitch: Double
+    public var gardenRustleCutoffHz: Double
+    public var gardenRustleGain: Double
+    public var gardenSparkleGapFactor: Double
 
     /// Les notes du carillon de révélation pour un niveau de rareté (0…3), comme la webapp.
     public func chimeNotes(_ sound: ToneSound, level: Int) -> [Double] {

@@ -51,8 +51,12 @@ public func traitsValueFactor(_ traits: PearlTraits, catalog: Catalog = .shared)
 }
 
 public struct PlayerState: Codable, Sendable, Equatable {
-    /// L'huître posée devant le joueur, tirée à l'avance et sauvegardée (invariant 5).
+    /// L'huître posée devant le joueur, dans le lagon en cours, tirée à l'avance et sauvegardée (invariant 5).
     public var oyster: Oyster
+    /// Le lagon où l'on pêche (Lagoons.swift) ; la Crique pour une partie d'avant les lagons.
+    public var lagoon: String
+    /// L'huître qui attend dans chacun des autres lagons déjà visités : tirée une fois, gardée jusqu'à ce qu'on l'ouvre.
+    public var parkedOysters: [String: Oyster]
     public var drawState: DrawState
     /// Huîtres ouvertes d'affilée sans perle dorée ou mieux (la garantie affichée). Pas `drawState`, qui compte
     /// aussi l'huître posée : l'afficher trahirait une perle dorée déjà tirée.
@@ -111,7 +115,7 @@ public struct PlayerState: Codable, Sendable, Equatable {
         let first = nextOyster(oystersOpened: 0, .initial, rng, tuning, catalog: catalog)
         let starters = catalog.economy.skins.filter { $0.grant == "start" }.map(\.id)
         return PlayerState(
-            oyster: first.oyster, drawState: first.drawState, openedSinceGolden: 0, nextSerial: 1, pearlCards: [], findCards: [], oystersOpened: 0,
+            oyster: first.oyster, lagoon: catalog.homeLagoon.id, parkedOysters: [:], drawState: first.drawState, openedSinceGolden: 0, nextSerial: 1, pearlCards: [], findCards: [], oystersOpened: 0,
             dust: 0, stock: StockState(count: tuning.oysterStockMax, lastRefillAt: now),
             ownedSkins: starters, equippedSkin: starters.first ?? "", missions: nil, noCrackStreak: 0, adRewards: nil,
             login: .initial, stolenCard: nil, reputation: 0, rewardedLevel: 1, levelUp: nil,
@@ -193,11 +197,10 @@ public struct PlayerState: Codable, Sendable, Equatable {
         if opened.findId != nil { missions?.advance(.find) }
         missions?.reachStreak(.noCrack, noCrackStreak)
 
-        // Ici, `drawState` compte l'huître qu'on vient d'ouvrir, pas encore la suivante.
-        openedSinceGolden = drawState.sinceGoldenOrBetter
-        let next = nextOyster(oystersOpened: oystersOpened, drawState, rng, tuning, catalog: catalog)
-        oyster = next.oyster
-        drawState = next.drawState
+        // Compté sur les huîtres ouvertes : celles qui attendent dans un autre lagon n'y entrent pas (Lagoons.swift).
+        // Avec un seul lagon, c'est ce que comptait `drawState` à cet instant (l'huître ouverte, pas encore la suivante).
+        openedSinceGolden = opened.findId == nil && catalog.pearl(opened.pearlId).goldenOrBetter ? 0 : openedSinceGolden + 1
+        drawNextOyster(rng: rng, tuning: tuning, catalog: catalog)
 
         if !tutorial, let thiefRng, case .pearl(let card) = result, thiefRng() < catalog.economy.fishThief.chance {
             pearlCards.removeLast()
@@ -505,7 +508,7 @@ public struct PlayerState: Codable, Sendable, Equatable {
 
 extension PlayerState {
     private enum CodingKeys: String, CodingKey {
-        case oyster, drawState, openedSinceGolden, nextSerial, pearlCards, findCards, oystersOpened
+        case oyster, lagoon, parkedOysters, drawState, openedSinceGolden, nextSerial, pearlCards, findCards, oystersOpened
         case dust, stock, ownedSkins, equippedSkin, missions, noCrackStreak, adRewards, login, stolenCard
         case reputation, rewardedLevel, levelUp
         case stats, achievements, unseenAchievements, achievementCatchUp, title
@@ -518,6 +521,9 @@ extension PlayerState {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         oyster = try container.decode(Oyster.self, forKey: .oyster)
+        // Partie d'avant les lagons : on pêchait à la Crique.
+        lagoon = try container.decodeIfPresent(String.self, forKey: .lagoon) ?? Catalog.shared.homeLagoon.id
+        parkedOysters = try container.decodeIfPresent([String: Oyster].self, forKey: .parkedOysters) ?? [:]
         drawState = try container.decode(DrawState.self, forKey: .drawState)
         // Partie d'avant la 1.1 : d'après `drawState`, sans l'huître posée ; si elle est dorée, on ne peut pas savoir
         // (0 : la garantie affichée est la plus longue, jamais fausse).

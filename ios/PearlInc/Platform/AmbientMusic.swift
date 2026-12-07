@@ -11,6 +11,8 @@ final class AmbientMusic: @unchecked Sendable {
     private let sampleRate: Double
     /// Volume voulu (bits d'un Float), écrit par le fil principal.
     private let target = Atomic<UInt32>(Float(0).bitPattern)
+    /// Le lagon joué : le Jardin d'algues (vrai) ou la Crique, écrit par le fil principal.
+    private let garden = Atomic<Bool>(false)
 
     // État du fil audio uniquement.
     private var gain: Float = 0
@@ -19,6 +21,8 @@ final class AmbientMusic: @unchecked Sendable {
     private var surfLow = 0.0, surfLower = 0.0
     private let surfCoefficient: Double
     private let surfNormalization: Double
+    private let rustleCoefficient: Double
+    private let rustleNormalization: Double
     /// Oscillateurs : un point qui tourne sur un cercle (cos, sin), d'un petit angle à chaque échantillon.
     /// Quelques multiplications au lieu d'un `sin()` par échantillon ; l'octave vient gratuitement (sin 2φ = 2 sin φ cos φ).
     /// Deux accords à la fois (celui qui s'éteint et celui qui monte), `maxNotes` notes chacun, puis les carillons.
@@ -49,6 +53,8 @@ final class AmbientMusic: @unchecked Sendable {
         surfCoefficient = 1 - exp(-2 * .pi * audio.waveCutoffHz / audio.sampleRate)
         // Deux filtres passe-bas d'affilée font perdre beaucoup de volume au bruit : on le rend.
         surfNormalization = (2 - surfCoefficient) / surfCoefficient
+        rustleCoefficient = 1 - exp(-2 * .pi * audio.gardenRustleCutoffHz / audio.sampleRate)
+        rustleNormalization = (2 - rustleCoefficient) / rustleCoefficient
         maxNotes = audio.chords.map(\.count).max() ?? 0
         oscillators = 2 * maxNotes + Self.bellVoices
         re = .allocate(capacity: oscillators); re.initialize(repeating: 0, count: oscillators)
@@ -62,6 +68,11 @@ final class AmbientMusic: @unchecked Sendable {
 
     deinit {
         for pointer in [re, im, stepRe, stepIm, level] { pointer.deallocate() }
+    }
+
+    /// Le lagon change : la nappe suit à l'accord suivant, le bruissement et le carillon tout de suite.
+    func setGarden(_ on: Bool) {
+        garden.store(on, ordering: .relaxed)
     }
 
     /// Volume voulu, 0…1 (déjà multiplié par le volume de la musique).
@@ -89,7 +100,9 @@ final class AmbientMusic: @unchecked Sendable {
         let pads = 2 * maxNotes
         let harmonic = audio.padHarmonic
         let padGain = audio.padGain, sparkleGain = audio.sparkleGain
-        let surfGain = audio.waveGain * swell() * surfNormalization
+        let inGarden = garden.load(ordering: .relaxed)
+        let coefficient = inGarden ? rustleCoefficient : surfCoefficient
+        let surfGain = audio.waveGain * swell() * (inGarden ? rustleNormalization * audio.gardenRustleGain : surfNormalization)
         for i in 0..<frames {
             let t = time + Double(i) / sampleRate
             if t >= nextBellAt { ringBell() }
@@ -107,8 +120,8 @@ final class AmbientMusic: @unchecked Sendable {
                     level[k] = a > Self.bellSilence ? a * bellDecay : 0
                 }
             }
-            surfLow += surfCoefficient * (random() - surfLow)
-            surfLower += surfCoefficient * (surfLow - surfLower)
+            surfLow += coefficient * (random() - surfLow)
+            surfLower += coefficient * (surfLow - surfLower)
             let sample = padGain * pad + surfGain * surfLower + sparkleGain * bells
             if gain < goal { gain = min(goal, gain + fadeStep) } else if gain > goal { gain = max(goal, gain - fadeStep) }
             channel[i] = Float(sample) * gain
@@ -135,7 +148,8 @@ final class AmbientMusic: @unchecked Sendable {
                 chordInSlot[slot] = index
                 for note in 0..<maxNotes {
                     let k = slot * maxNotes + note
-                    let w = note < chord.count ? 2 * Double.pi * chord[note] / sampleRate : 0
+                    let pitch = garden.load(ordering: .relaxed) ? audio.gardenPitch : 1
+                    let w = note < chord.count ? 2 * Double.pi * chord[note] * pitch / sampleRate : 0
                     re[k] = 1; im[k] = 0
                     stepRe[k] = cos(w); stepIm[k] = sin(w)
                 }
@@ -167,12 +181,14 @@ final class AmbientMusic: @unchecked Sendable {
     private func ringBell() {
         let notes = audio.sparkleNotes
         let k = 2 * maxNotes + nextBell
-        let w = 2 * Double.pi * notes[min(notes.count - 1, Int(uniform() * Double(notes.count)))] / sampleRate
+        let inGarden = garden.load(ordering: .relaxed)
+        let w = 2 * Double.pi * notes[min(notes.count - 1, Int(uniform() * Double(notes.count)))] * (inGarden ? audio.gardenPitch : 1) / sampleRate
         re[k] = 1; im[k] = 0
         stepRe[k] = cos(w); stepIm[k] = sin(w)
         level[k] = 1
         nextBell = (nextBell + 1) % Self.bellVoices
-        nextBellAt += audio.sparkleGapMinSeconds + uniform() * (audio.sparkleGapMaxSeconds - audio.sparkleGapMinSeconds)
+        nextBellAt += (audio.sparkleGapMinSeconds + uniform() * (audio.sparkleGapMaxSeconds - audio.sparkleGapMinSeconds))
+            * (inGarden ? audio.gardenSparkleGapFactor : 1)
     }
 
     private func smooth(_ x: Double) -> Double {

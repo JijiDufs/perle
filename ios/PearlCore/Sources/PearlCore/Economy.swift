@@ -110,6 +110,8 @@ public struct Economy: Codable, Sendable {
     public let ecrins: EcrinEconomy
     /// La Maison de Rose : ce que rapporte une lettre lue.
     public let house: HouseEconomy
+    /// Le voyage d'un lagon à l'autre (Lagoons.swift).
+    public let lagoons: LagoonTravel
     public internal(set) var skins: [AppSkin]
     public internal(set) var consumables: [AppConsumable]
 

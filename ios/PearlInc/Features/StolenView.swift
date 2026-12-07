@@ -15,7 +15,7 @@ struct StolenView: View {
                     let t = timeline.date.timeIntervalSinceReferenceDate
                     let center = CGPoint(x: size.width / 2 + sin(t * 1.3) * 10, y: size.height / 2 + sin(t * 2.1) * 5)
                     ThiefFishArt.drawFish(&c, at: center, length: size.width * 0.62, heading: 0, flap: sin(t * 10) * 0.3, time: t,
-                                          carrying: look, pearlRadius: size.width * 0.06, glow: pearl?.glow)
+                                          thief: game.lagoon.thief, carrying: look, pearlRadius: size.width * 0.06, glow: pearl?.glow)
                 }
             }
             .frame(width: 170, height: 100)
@@ -24,7 +24,8 @@ struct StolenView: View {
             Text(title)
                 .font(.system(size: 22, weight: .bold))
                 .multilineTextAlignment(.center)
-            Text("Ça arrive aux meilleurs pêcheurs. La prochaine fois, touche-le pendant qu’il s’enfuit.")
+            (game.lagoon.octopus ? Text("Ça arrive aux meilleurs pêcheurs. La prochaine fois, touche-la pendant qu’elle s’enfuit.")
+                                 : Text("Ça arrive aux meilleurs pêcheurs. La prochaine fois, touche-le pendant qu’il s’enfuit."))
                 .font(.system(size: 15))
                 .multilineTextAlignment(.center)
                 .opacity(0.85)
@@ -57,6 +58,7 @@ struct StolenView: View {
 
     private var title: String {
         let name = pearl?.name.lowercased() ?? ""
-        return String(localized: "Un poisson a filé avec ta \(name) !", comment: "Le poisson voleur a emporté la perle")
+        return game.lagoon.octopus ? String(localized: "Une pieuvre a filé avec ta \(name) !", comment: "La pieuvre voleuse a emporté la perle")
+                                   : String(localized: "Un poisson a filé avec ta \(name) !", comment: "Le poisson voleur a emporté la perle")
     }
 }

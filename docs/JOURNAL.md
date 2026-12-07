@@ -3,6 +3,28 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-07 (App iOS : le Jardin d'algues, premier nouveau lagon) · Jules · Claude Code · branche `claude/ios-lagon-jardin`
+
+**Fait**
+- **Les lagons** (`src/core/lagoons.ts`, exporté par `npm run ios:export`, miroir `PearlCore/Lagoons.swift`, cas de parité) : chaque lagon pose sa série de 7 perles **sur les cases de la Crique** (mêmes chances, mêmes raretés, mêmes valeurs, même garantie), avec son album de trouvailles. Le bric-à-brac du port reste à la Crique ; ailleurs, la part des trouvailles (5 %) se répartit sur les albums du lagon, par rareté.
+- **Le Jardin d'algues**, ouvert au **niveau 15** (simulation : 7 perles du Jardin à J5 pour un joueur régulier, J8 léger, J3 gros) : perles bulle, pollen, raisin de mer, oursin, méduse, fougère et fleur de nacre (photos, formes et reflets propres, **pas de marque rare**), album « Herbier du jardin » (8 trouvailles), succès « Main verte » (5 / 7) et « Pas une algue de travers » (7 / 7, titre « Jardinier des profondeurs »). Décor dessiné par code (lumière verte et or, forêt de kelp à trois plans, poussières dorées) et musique un ton plus bas, avec un bruissement (`APP_AUDIO.garden…`).
+- **Changer de lagon** : le nom du lagon en haut de la Pêche ouvre la **feuille des lagons** (vignette du décor, série n / 7 avec silhouettes, probabilités dépliables, cadenas « Niveau 15 »). Choisir un lagon fait monter une **gerbe de bulles** qui couvre l'écran (1 s) et laisse le nouveau lagon derrière, sans fondu ; « Réduire les animations » : un mur d'eau qui glisse, sans bulles. Impossible pendant une ouverture, le suspense, la carte ou le poisson voleur ; sur le Duo, changer de lagon désarme la charnière.
+- **Chaque lagon garde son huître posée** (invariant 5) ; la garantie compte les huîtres **ouvertes** partout (`openedSinceGolden`) : une huître qui attendait sans perle dorée est retirée à l'arrivée si la garantie est due.
+- **La lettre de Rose « La barque et la carte des marées »** (niveau 15, FR / EN) restaure la barque et propose « Prendre la barque : le Jardin d'algues » : **la première traversée** se fait en barque (3,6 s, une seule fois par lagon), les suivantes en bulles. Parties d'avant déjà au-dessus du niveau 15 : le Jardin est là d'emblée, la lettre attend dans la Maison, sans fenêtre.
+- **Collection par série** (sélecteur « La Crique / Le Jardin d'algues » dès qu'un 2e lagon est ouvert), albums de trouvailles du lagon, probabilités par lagon dans Réglages → Probabilités, « Ma progression » compte toutes les séries.
+- **La pieuvre voleuse du Jardin** (accord de Jules) : même règle que le poisson (3 % des perles, même fuite, même bonus), photo générée par Higgsfield (GPT Image 2.6, 1,25 crédit, fond transparent, le poisson donné en modèle de style) dans `ios/PearlInc/Art/thief-octopus.png`. Chaque lagon nomme son voleur (`thief` dans `lagoons.ts`) ; textes au féminin en FR, en anglais, VoiceOver et probabilités. La mission « Rattraper le poisson voleur » compte aussi la pieuvre (son texte ne change pas).
+- Joué sur le Mac (`mac-run.sh`) : feuille, bulles Crique ↔ Jardin, lettre puis traversée en barque, collection par série, en **français et en anglais**, et en **Duo simulé** (bouton du lagon à droite du pli). Vol de la pieuvre joué avec `-AlwaysFishThief`. Captures dans `docs/lagons/`. `npm test`, `npm run build`, `swift test` (simulation comprise) : passent.
+
+**Reste à faire**
+- **Décision à valider par Jules** (proposée dans `AGENTS.md` §6) : on change de lagon depuis la Pêche, en bulles ; la barque seulement la première fois.
+- Pas encore essayé sur un iPhone ni sur un vrai Duo. Noms des perles, de l'album et textes à relire avec Mathys (FR et EN).
+
+**Fragile**
+- Une huître dorée qui attend dans un lagon reste dorée même après qu'une autre a remis la garantie à zéro (aucune perle n'est retirée au joueur) : la garantie affichée reste juste, mais on peut avoir deux dorées d'affilée.
+- La barque n'est pas dessinée dans la Maison 3D (la pièce « La barque » rallume la boutique). Pas de nuit au Jardin, pas d'anémones, pas de symbole de série sur les cartes.
+- Une bannière de succès qui arrive juste après la traversée cache un instant le nom du lagon.
+
+---
 ## 2026-12-05 (build 15, version 1.3, sur TestFlight) · Jules · Claude Code · `main`
 
 **Fait**

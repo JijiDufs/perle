@@ -102,7 +102,7 @@ private let tuning = Catalog.shared.tuning
     let catalog = Catalog.shared
     #expect(catalog.pearls.count == 8)
     #expect(abs(catalog.pearls.reduce(0) { $0 + $1.probability } + catalog.findProbability - 1) < 1e-9)
-    #expect(catalog.finds.count == 25)
+    #expect(catalog.finds(in: catalog.homeLagoon).count == 25, "les trouvailles de la Crique, comme la webapp")
 }
 
 @Test func memesHuitresQueLeWeb() {

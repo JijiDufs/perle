@@ -20,6 +20,8 @@ enum Analytics {
         case level = "Level.reached"
         /// Une création sertie à l'atelier : recette, étoiles, bouton ou charnière.
         case craft = "Atelier.crafted"
+        /// Changement de lagon : lequel, en barque (première fois) ou en bulles.
+        case lagoon = "Lagoon.travelled"
     }
 
     private static let appID = Bundle.main.object(forInfoDictionaryKey: "TelemetryDeckAppID") as? String ?? ""

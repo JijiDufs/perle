@@ -6,6 +6,8 @@ import Foundation
 /// Élément de la Maison restauré par une lettre de Rose (src/core/house.ts).
 public enum HouseFeature: String, Codable, CaseIterable, Sendable {
     case door, lantern, sign, notebook, workbench, vitrine, box
+    /// La barque de Rose, rendue par la lettre qui ouvre les lagons.
+    case boat
 }
 
 /// Une lettre de Rose.

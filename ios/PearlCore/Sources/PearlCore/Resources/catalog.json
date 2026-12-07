@@ -291,7 +291,11 @@
     "sparkleGapMinSeconds": 2.5,
     "sparkleGapMaxSeconds": 7,
     "sparkleDecaySeconds": 2.2,
-    "sparkleGain": 0.05
+    "sparkleGain": 0.05,
+    "gardenPitch": 0.8909,
+    "gardenRustleCutoffHz": 1600,
+    "gardenRustleGain": 0.45,
+    "gardenSparkleGapFactor": 2
   },
   "pearls": [
     {
@@ -439,6 +443,180 @@
       "revealTier": 3
     }
   ],
+  "lagoonPearls": [
+    {
+      "id": "bubble",
+      "name": "Perle bulle",
+      "rarity": "◆",
+      "probability": 0.38,
+      "color": "#CFEFF7",
+      "glow": "#BFF3FF",
+      "shape": "round",
+      "flavor": "Ne la serre pas trop fort.",
+      "baseValue": 10,
+      "sizeMm": [
+        5,
+        7.5
+      ],
+      "trembles": false,
+      "goldenOrBetter": false,
+      "revealTier": 0
+    },
+    {
+      "id": "pollen",
+      "name": "Perle pollen",
+      "rarity": "◆",
+      "probability": 0.22,
+      "color": "#F4D35E",
+      "glow": "#FFE98A",
+      "shape": "round",
+      "flavor": "Elle fait éternuer les poissons.",
+      "baseValue": 18,
+      "sizeMm": [
+        6,
+        8.5
+      ],
+      "trembles": false,
+      "goldenOrBetter": false,
+      "revealTier": 0
+    },
+    {
+      "id": "seagrape",
+      "name": "Perle raisin de mer",
+      "rarity": "◆◆",
+      "probability": 0.12,
+      "color": "#9CCB7A",
+      "glow": "#D4F59A",
+      "shape": "baroque",
+      "flavor": "On n’en mange qu’une. Enfin, pas deux fois.",
+      "baseValue": 30,
+      "sizeMm": [
+        7,
+        11
+      ],
+      "trembles": false,
+      "goldenOrBetter": false,
+      "revealTier": 1
+    },
+    {
+      "id": "urchin",
+      "name": "Perle oursin",
+      "rarity": "◆◆◆",
+      "probability": 0.08,
+      "color": "#4A2A6B",
+      "glow": "#B48CFF",
+      "shape": "round",
+      "flavor": "Ça pique un peu. Elle trouve ça drôle.",
+      "baseValue": 60,
+      "sizeMm": [
+        9,
+        13
+      ],
+      "trembles": false,
+      "goldenOrBetter": false,
+      "revealTier": 2
+    },
+    {
+      "id": "jelly",
+      "name": "Perle méduse",
+      "rarity": "★",
+      "probability": 0.045,
+      "color": "#F7B6D2",
+      "glow": "#5EF2E0",
+      "shape": "round",
+      "flavor": "Elle s’allume quand elle est contente. Elle est souvent contente.",
+      "baseValue": 120,
+      "sizeMm": [
+        10,
+        14
+      ],
+      "trembles": true,
+      "goldenOrBetter": true,
+      "revealTier": 3
+    },
+    {
+      "id": "fern",
+      "name": "Perle fougère",
+      "rarity": "★★",
+      "probability": 0.012,
+      "color": "#D99A4E",
+      "glow": "#FFC978",
+      "shape": "round",
+      "flavor": "Elle tourne sur elle-même depuis toujours. Elle n’a pas le tournis.",
+      "baseValue": 300,
+      "sizeMm": [
+        18,
+        26
+      ],
+      "trembles": true,
+      "goldenOrBetter": true,
+      "revealTier": 3
+    },
+    {
+      "id": "bloom",
+      "name": "Fleur de nacre",
+      "rarity": "★★",
+      "probability": 0.003,
+      "color": "#F3EEFF",
+      "glow": "#FFD76A",
+      "shape": "round",
+      "flavor": "Elle ne fleurit qu’une fois tous les cent ans. Tu tombes bien.",
+      "baseValue": 666,
+      "sizeMm": [
+        13,
+        13
+      ],
+      "trembles": true,
+      "goldenOrBetter": true,
+      "revealTier": 3
+    }
+  ],
+  "lagoons": [
+    {
+      "id": "crique",
+      "name": "La Crique",
+      "description": "Le lagon turquoise sous la Maison de Rose.",
+      "pearls": [
+        "white",
+        "rose",
+        "baroque",
+        "black",
+        "golden",
+        "giant",
+        "cursed"
+      ],
+      "albums": [
+        "port",
+        "clins",
+        "tresors"
+      ],
+      "level": 1,
+      "marks": true,
+      "thief": "fish"
+    },
+    {
+      "id": "jardin",
+      "name": "Le Jardin d’algues",
+      "description": "Une forêt de kelp où la lumière tombe en vert et or.",
+      "pearls": [
+        "bubble",
+        "pollen",
+        "seagrape",
+        "urchin",
+        "jelly",
+        "fern",
+        "bloom"
+      ],
+      "albums": [
+        "herbier",
+        "clins",
+        "tresors"
+      ],
+      "level": 15,
+      "marks": false,
+      "thief": "octopus"
+    }
+  ],
   "findProbability": 0.05,
   "findTierWeights": [
     {
@@ -477,6 +655,11 @@
       "id": "tresors",
       "name": "Trésors engloutis",
       "description": "Ils servent à quelque chose. Enfin, pour la plupart."
+    },
+    {
+      "id": "herbier",
+      "name": "Herbier du jardin",
+      "description": "Ce que le jardinier du fond a semé, perdu ou oublié."
     }
   ],
   "finds": [
@@ -707,6 +890,78 @@
       "glow": "#d9a35b",
       "effect": "ecrin",
       "flavor": "Elle ouvrait un coffre. Le coffre t’attend dans l’onglet Écrins."
+    },
+    {
+      "id": "bouton-scaphandre",
+      "album": "herbier",
+      "name": "Bouton de scaphandre",
+      "tier": 1,
+      "value": 8,
+      "glow": "#d9a35b",
+      "flavor": "Trop petit pour une combinaison. Beaucoup trop lourd pour un jouet."
+    },
+    {
+      "id": "galet-pollen",
+      "album": "herbier",
+      "name": "Galet-pollen",
+      "tier": 1,
+      "value": 6,
+      "glow": "#c8ff6a",
+      "flavor": "Il laisse des étincelles vertes sur les doigts."
+    },
+    {
+      "id": "peigne-arete",
+      "album": "herbier",
+      "name": "Peigne en arête",
+      "tier": 1,
+      "value": 7,
+      "glow": "#f4f0e0",
+      "flavor": "Trois dents en moins. Le poisson, lui, s’en est bien sorti."
+    },
+    {
+      "id": "bracelet-liane",
+      "album": "herbier",
+      "name": "Bracelet Liane",
+      "tier": 2,
+      "value": 26,
+      "glow": "#7ddc7a",
+      "flavor": "Une algue tressée qui ne sèche jamais."
+    },
+    {
+      "id": "arrosoir",
+      "album": "herbier",
+      "name": "Arrosoir miniature",
+      "tier": 2,
+      "value": 24,
+      "glow": "#9fe7c4",
+      "flavor": "Pour arroser un jardin sous l’eau. Quelqu’un y a cru."
+    },
+    {
+      "id": "epouvantail",
+      "album": "herbier",
+      "name": "Épouvantail à poissons",
+      "tier": 3,
+      "value": 80,
+      "glow": "#ff7a5e",
+      "flavor": "Il ne fait peur à personne. Les poissons lui racontent leur journée."
+    },
+    {
+      "id": "graine-lumineuse",
+      "album": "herbier",
+      "name": "Graine lumineuse",
+      "tier": 3,
+      "value": 85,
+      "glow": "#8dff9a",
+      "flavor": "Plante-la. Ou pas. On ne sait pas ce qui en sort."
+    },
+    {
+      "id": "secateur-or",
+      "album": "herbier",
+      "name": "Sécateur d’or",
+      "tier": 4,
+      "value": 230,
+      "glow": "#ffd76a",
+      "flavor": "Le jardinier du fond taille ses algues en topiaires. Il a perdu ça."
     }
   ],
   "bottleMessages": [
@@ -743,6 +998,70 @@
     "baroque": {
       "label": "Baroque",
       "value": 1
+    },
+    "chapelet": {
+      "label": "Chapelet",
+      "value": 1.3
+    },
+    "graine": {
+      "label": "Graine",
+      "value": 1.1
+    },
+    "etoilee": {
+      "label": "En étoile",
+      "value": 1.3
+    },
+    "grappe": {
+      "label": "Grappe",
+      "value": 1
+    },
+    "brin": {
+      "label": "Brin",
+      "value": 1.1
+    },
+    "grande-grappe": {
+      "label": "Grande grappe",
+      "value": 1.4
+    },
+    "boule": {
+      "label": "Boule à picots",
+      "value": 1
+    },
+    "galette": {
+      "label": "Galette",
+      "value": 1.1
+    },
+    "herissee": {
+      "label": "Hérissée",
+      "value": 1.3
+    },
+    "cloche": {
+      "label": "Cloche",
+      "value": 1
+    },
+    "ombrelle": {
+      "label": "Ombrelle",
+      "value": 1.1
+    },
+    "filaments": {
+      "label": "À filaments",
+      "value": 1.3
+    },
+    "spirale": {
+      "label": "Spirale",
+      "value": 1
+    },
+    "crosse": {
+      "label": "Crosse",
+      "value": 1.25
+    },
+    "bourgeon": {
+      "label": "En bouton",
+      "value": 1
+    },
+    "eclose": {
+      "label": "Éclose",
+      "value": 1.5
     }
   },
   "overtones": {
@@ -942,6 +1261,96 @@
         "id": "cerclee",
         "weight": 40
       }
+    ],
+    "bubble": [
+      {
+        "id": "ronde",
+        "weight": 45
+      },
+      {
+        "id": "goutte",
+        "weight": 35
+      },
+      {
+        "id": "chapelet",
+        "weight": 20
+      }
+    ],
+    "pollen": [
+      {
+        "id": "ronde",
+        "weight": 45
+      },
+      {
+        "id": "graine",
+        "weight": 35
+      },
+      {
+        "id": "etoilee",
+        "weight": 20
+      }
+    ],
+    "seagrape": [
+      {
+        "id": "grappe",
+        "weight": 50
+      },
+      {
+        "id": "brin",
+        "weight": 35
+      },
+      {
+        "id": "grande-grappe",
+        "weight": 15
+      }
+    ],
+    "urchin": [
+      {
+        "id": "boule",
+        "weight": 50
+      },
+      {
+        "id": "galette",
+        "weight": 35
+      },
+      {
+        "id": "herissee",
+        "weight": 15
+      }
+    ],
+    "jelly": [
+      {
+        "id": "cloche",
+        "weight": 50
+      },
+      {
+        "id": "ombrelle",
+        "weight": 35
+      },
+      {
+        "id": "filaments",
+        "weight": 15
+      }
+    ],
+    "fern": [
+      {
+        "id": "spirale",
+        "weight": 65
+      },
+      {
+        "id": "crosse",
+        "weight": 35
+      }
+    ],
+    "bloom": [
+      {
+        "id": "bourgeon",
+        "weight": 70
+      },
+      {
+        "id": "eclose",
+        "weight": 30
+      }
     ]
   },
   "overtoneWeights": {
@@ -1053,6 +1462,120 @@
       {
         "id": "aubergine",
         "weight": 20
+      }
+    ],
+    "bubble": [
+      {
+        "id": "bleute",
+        "weight": 45
+      },
+      {
+        "id": "argente",
+        "weight": 35
+      },
+      {
+        "id": "lavande",
+        "weight": 15
+      },
+      {
+        "id": "arc-en-ciel",
+        "weight": 5
+      }
+    ],
+    "pollen": [
+      {
+        "id": "dore",
+        "weight": 50
+      },
+      {
+        "id": "creme",
+        "weight": 35
+      },
+      {
+        "id": "cuivre",
+        "weight": 15
+      }
+    ],
+    "seagrape": [
+      {
+        "id": "vert-paon",
+        "weight": 45
+      },
+      {
+        "id": "argente",
+        "weight": 30
+      },
+      {
+        "id": "dore",
+        "weight": 15
+      },
+      {
+        "id": "arc-en-ciel",
+        "weight": 10
+      }
+    ],
+    "urchin": [
+      {
+        "id": "lavande",
+        "weight": 40
+      },
+      {
+        "id": "aubergine",
+        "weight": 35
+      },
+      {
+        "id": "bleute",
+        "weight": 20
+      },
+      {
+        "id": "arc-en-ciel",
+        "weight": 5
+      }
+    ],
+    "jelly": [
+      {
+        "id": "rose",
+        "weight": 50
+      },
+      {
+        "id": "lavande",
+        "weight": 25
+      },
+      {
+        "id": "bleute",
+        "weight": 20
+      },
+      {
+        "id": "arc-en-ciel",
+        "weight": 5
+      }
+    ],
+    "fern": [
+      {
+        "id": "cuivre",
+        "weight": 45
+      },
+      {
+        "id": "creme",
+        "weight": 35
+      },
+      {
+        "id": "dore",
+        "weight": 20
+      }
+    ],
+    "bloom": [
+      {
+        "id": "arc-en-ciel",
+        "weight": 50
+      },
+      {
+        "id": "rose",
+        "weight": 25
+      },
+      {
+        "id": "dore",
+        "weight": 25
       }
     ]
   },
@@ -1188,6 +1711,19 @@
         "Il y a une chose que je ne t’ai pas dite.",
         "Au fond du dernier tiroir, il y a une boîte que je n’ai jamais ouverte. Ma mère non plus. Elle était là avant nous.",
         "Si un jour une perle te paraît trop sombre, trop lourde, et qu’elle chauffe un peu la paume… ne la vends pas. Garde-la près de la boîte. Et attends ma prochaine lettre."
+      ]
+    },
+    {
+      "id": "barque",
+      "number": 8,
+      "title": "La barque et la carte des marées",
+      "level": 15,
+      "restores": "boat",
+      "restoresLabel": "La barque",
+      "paragraphs": [
+        "Je t’avais promis une autre lettre. La voici, et elle sent le goudron.",
+        "Sous le ponton, ma barque dort la quille en l’air. Retourne-la : elle flotte encore, je l’ai calfatée l’hiver dernier en pensant à toi. Dans le coffre du banc, tu trouveras ma carte des marées.",
+        "Le premier lagon qu’elle montre, c’est le Jardin d’algues : une forêt sous l’eau, où la lumière tombe en vert et or. Les huîtres y sont les mêmes qu’ici, mais leurs perles… tu verras. J’y allais chercher d’où venait la boîte du tiroir. Je ne l’ai jamais su. Toi, peut-être."
       ]
     }
   ],
@@ -1503,8 +2039,28 @@
         "description": "Trouver les 7 sortes de perles.",
         "tier": "or",
         "measure": "pearlKinds",
+        "target": "crique",
         "goal": 7,
         "title": "Gardien du lagon"
+      },
+      {
+        "id": "jardin-cinq",
+        "name": "Main verte",
+        "description": "Trouver 5 des 7 perles du Jardin d’algues.",
+        "tier": "argent",
+        "measure": "pearlKinds",
+        "target": "jardin",
+        "goal": 5
+      },
+      {
+        "id": "jardin-complet",
+        "name": "Pas une algue de travers",
+        "description": "Trouver les 7 perles du Jardin d’algues.",
+        "tier": "or",
+        "measure": "pearlKinds",
+        "target": "jardin",
+        "goal": 7,
+        "title": "Jardinier des profondeurs"
       },
       {
         "id": "premiere-trouvaille",
@@ -1546,6 +2102,17 @@
         "goal": 4,
         "album": true,
         "title": "Chasseur d’épaves"
+      },
+      {
+        "id": "album-herbier",
+        "name": "Herbier complet",
+        "description": "Compléter l’album « Herbier du jardin ».",
+        "tier": "argent",
+        "measure": "album",
+        "target": "herbier",
+        "goal": 8,
+        "album": true,
+        "title": "Botaniste des fonds"
       },
       {
         "id": "grand-bateau",
@@ -1836,6 +2403,10 @@
     },
     "house": {
       "letterRewardDust": 10
+    },
+    "lagoons": {
+      "bubblesMs": 1000,
+      "firstVoyageMs": 3600
     }
   },
   "jewels": {
@@ -2949,6 +3520,44 @@
       "cursed": {
         "name": "Cursed pearl",
         "flavor": "It was there before the oyster."
+      },
+      "bubble": {
+        "name": "Bubble pearl",
+        "flavor": "Don’t squeeze it too hard."
+      },
+      "pollen": {
+        "name": "Pollen pearl",
+        "flavor": "It makes the fish sneeze."
+      },
+      "seagrape": {
+        "name": "Sea-grape pearl",
+        "flavor": "You only eat one. Well, not twice."
+      },
+      "urchin": {
+        "name": "Urchin pearl",
+        "flavor": "It stings a little. It finds that funny."
+      },
+      "jelly": {
+        "name": "Jellyfish pearl",
+        "flavor": "It lights up when it’s happy. It’s often happy."
+      },
+      "fern": {
+        "name": "Fern pearl",
+        "flavor": "It has been spinning forever. It never gets dizzy."
+      },
+      "bloom": {
+        "name": "Nacre bloom",
+        "flavor": "It only blooms once every hundred years. Good timing."
+      }
+    },
+    "lagoons": {
+      "crique": {
+        "name": "The Cove",
+        "description": "The turquoise lagoon under Rose’s House."
+      },
+      "jardin": {
+        "name": "The Kelp Garden",
+        "description": "A kelp forest where the light falls green and gold."
       }
     },
     "findAlbums": {
@@ -2963,6 +3572,10 @@
       "tresors": {
         "name": "Sunken treasures",
         "description": "They’re good for something. Well, most of them."
+      },
+      "herbier": {
+        "name": "Garden herbarium",
+        "description": "What the deep gardener sowed, lost or forgot."
       }
     },
     "finds": {
@@ -3065,6 +3678,38 @@
       "cle-epave": {
         "name": "Shipwreck key",
         "flavor": "It opened a chest. The chest is waiting for you in the Cases tab."
+      },
+      "bouton-scaphandre": {
+        "name": "Diving-suit button",
+        "flavor": "Too small for a suit. Far too heavy for a toy."
+      },
+      "galet-pollen": {
+        "name": "Pollen pebble",
+        "flavor": "It leaves green sparkles on your fingers."
+      },
+      "peigne-arete": {
+        "name": "Fishbone comb",
+        "flavor": "Three teeth missing. The fish, though, got away fine."
+      },
+      "bracelet-liane": {
+        "name": "Vine bracelet",
+        "flavor": "A braided seaweed that never dries."
+      },
+      "arrosoir": {
+        "name": "Tiny watering can",
+        "flavor": "For watering a garden under water. Someone believed in it."
+      },
+      "epouvantail": {
+        "name": "Fish scarecrow",
+        "flavor": "It scares no one. The fish tell it about their day."
+      },
+      "graine-lumineuse": {
+        "name": "Glowing seed",
+        "flavor": "Plant it. Or don’t. Nobody knows what comes out."
+      },
+      "secateur-or": {
+        "name": "Golden pruning shears",
+        "flavor": "The deep gardener trims his kelp into topiaries. He lost these."
       }
     },
     "bottleMessages": [
@@ -3083,7 +3728,23 @@
       "goutte": "Drop",
       "bouton": "Button",
       "cerclee": "Circled",
-      "baroque": "Baroque"
+      "baroque": "Baroque",
+      "chapelet": "Chaplet",
+      "graine": "Seed",
+      "etoilee": "Star",
+      "grappe": "Cluster",
+      "brin": "Sprig",
+      "grande-grappe": "Big cluster",
+      "boule": "Studded ball",
+      "galette": "Disc",
+      "herissee": "Spiky",
+      "cloche": "Bell",
+      "ombrelle": "Umbrella",
+      "filaments": "Trailing",
+      "spirale": "Spiral",
+      "crosse": "Crozier",
+      "bourgeon": "Bud",
+      "eclose": "In bloom"
     },
     "overtones": {
       "argente": "silver",
@@ -3209,6 +3870,15 @@
           "There is something I never told you.",
           "At the bottom of the last drawer, there is a box I never opened. Neither did my mother. It was there before us.",
           "If one day a pearl seems too dark to you, too heavy, and a little warm in your palm… don’t sell it. Keep it near the box. And wait for my next letter."
+        ]
+      },
+      "barque": {
+        "title": "The boat and the tide chart",
+        "restoresLabel": "The boat",
+        "paragraphs": [
+          "I promised you another letter. Here it is, and it smells of tar.",
+          "Under the jetty, my boat is sleeping keel-up. Turn it over: it still floats, I caulked it last winter thinking of you. In the bench chest you will find my tide chart.",
+          "The first lagoon it shows is the Kelp Garden: a forest under the water, where the light falls green and gold. The oysters are the same as here, but their pearls… you will see. I went there looking for where the box in the drawer came from. I never found out. Maybe you will."
         ]
       }
     },
@@ -3409,6 +4079,20 @@
         "name": "Masterpiece",
         "description": "Create a 5-star jewel.",
         "title": "Master setter"
+      },
+      "jardin-cinq": {
+        "name": "Green fingers",
+        "description": "Find 5 of the 7 Kelp Garden pearls."
+      },
+      "jardin-complet": {
+        "name": "Not a leaf out of place",
+        "description": "Find all 7 Kelp Garden pearls.",
+        "title": "Deep-sea gardener"
+      },
+      "album-herbier": {
+        "name": "Pressed and kept",
+        "description": "Complete the “Garden herbarium” album.",
+        "title": "Seabed botanist"
       }
     },
     "recipes": {

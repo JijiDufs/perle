@@ -127,14 +127,15 @@ extension PlayerState {
         let done = switch achievement.measure {
         case .oysters: oystersOpened
         case .emptyOysters: stats.emptyOysters
-        case .pearlKinds: Set(pearlCards.map(\.pearlId)).count
+        case .pearlKinds: Set(pearlCards.map(\.pearlId)).filter { id in target.map { catalog.lagoon($0).pearls.contains(id) } ?? true }.count
         case .pearl: pearlCards.contains { $0.pearlId == target } ? 1 : 0
         case .finds: findCards.count
         case .find: findCards.contains { $0.findId == target } ? 1 : 0
         case .album: Set(findCards.map(\.findId)).filter { catalog.find($0).album == target }.count
         case .mark: traits.contains { $0.mark == target } ? 1 : 0
         case .overtone: traits.contains { $0.overtone == target } ? 1 : 0
-        case .shapes: Set(traits.map(\.shape)).count
+        // Les formes de la Crique : celles des autres lagons ont leur propre série.
+        case .shapes: Set(pearlCards.filter { catalog.homeLagoon.pearls.contains($0.pearlId) }.compactMap(\.traits?.shape)).count
         case .lustreS: stats.lustreS
         case .crackFreeStreak: stats.bestCrackFreeStreak
         case .loginStreak: login.bestStreak

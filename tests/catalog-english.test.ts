@@ -5,6 +5,7 @@ import { APP_ACHIEVEMENTS, APP_CONSUMABLES, APP_HOUSE, APP_SKINS } from '../src/
 import { METALS, RECIPES } from '../src/core/atelier';
 import { CHAPTERS } from '../src/core/house';
 import { PEARLS } from '../src/core/catalog';
+import { LAGOON_FIND_ALBUMS, LAGOON_FINDS, LAGOON_PEARLS, LAGOON_SHAPES, LAGOONS } from '../src/core/lagoons';
 import { RANKS } from '../src/core/levels';
 import { CATALOG_ENGLISH } from '../src/core/catalogEnglish';
 import { BOTTLE_MESSAGES, FINDS, FIND_ALBUMS } from '../src/core/finds';
@@ -15,18 +16,20 @@ const filled = (text: string | undefined) => typeof text === 'string' && text.tr
 
 describe('textes anglais du catalogue', () => {
   it('perles et albums', () => {
-    for (const pearl of PEARLS) expect(filled(CATALOG_ENGLISH.pearls[pearl.id]?.name) && filled(CATALOG_ENGLISH.pearls[pearl.id]?.flavor), pearl.id).toBe(true);
-    for (const album of FIND_ALBUMS) expect(filled(CATALOG_ENGLISH.findAlbums[album.id]?.name), album.id).toBe(true);
+    for (const lagoon of LAGOONS) expect(filled(CATALOG_ENGLISH.lagoons[lagoon.id]?.name) && filled(CATALOG_ENGLISH.lagoons[lagoon.id]?.description), lagoon.id).toBe(true);
+    for (const pearl of [...PEARLS, ...LAGOON_PEARLS]) expect(filled(CATALOG_ENGLISH.pearls[pearl.id]?.name) && filled(CATALOG_ENGLISH.pearls[pearl.id]?.flavor), pearl.id).toBe(true);
+    for (const album of [...FIND_ALBUMS, ...LAGOON_FIND_ALBUMS]) expect(filled(CATALOG_ENGLISH.findAlbums[album.id]?.name), album.id).toBe(true);
   });
 
   it('trouvailles et messages en bouteille', () => {
-    for (const find of FINDS) expect(filled(CATALOG_ENGLISH.finds[find.id]?.name) && filled(CATALOG_ENGLISH.finds[find.id]?.flavor), find.id).toBe(true);
-    expect(Object.keys(CATALOG_ENGLISH.finds).sort()).toEqual(FINDS.map((find) => find.id).sort());
+    const finds = [...FINDS, ...LAGOON_FINDS];
+    for (const find of finds) expect(filled(CATALOG_ENGLISH.finds[find.id]?.name) && filled(CATALOG_ENGLISH.finds[find.id]?.flavor), find.id).toBe(true);
+    expect(Object.keys(CATALOG_ENGLISH.finds).sort()).toEqual(finds.map((find) => find.id).sort());
     expect(CATALOG_ENGLISH.bottleMessages).toHaveLength(BOTTLE_MESSAGES.length);
   });
 
   it('formes, reflets et marques', () => {
-    for (const id of Object.keys(SHAPES)) expect(filled(CATALOG_ENGLISH.shapes[id as keyof typeof SHAPES]), id).toBe(true);
+    for (const id of Object.keys({ ...SHAPES, ...LAGOON_SHAPES })) expect(filled(CATALOG_ENGLISH.shapes[id as keyof typeof CATALOG_ENGLISH.shapes]), id).toBe(true);
     for (const id of Object.keys(OVERTONES)) expect(filled(CATALOG_ENGLISH.overtones[id as keyof typeof OVERTONES]), id).toBe(true);
     for (const id of Object.keys(MARKS)) expect(filled(CATALOG_ENGLISH.marks[id as keyof typeof MARKS]?.label), id).toBe(true);
   });
@@ -46,13 +49,14 @@ describe('textes anglais du catalogue', () => {
   });
 
   it('lettres de Rose : en anglais', () => {
-    for (const chapter of CHAPTERS) {
+    const chapters = [...CHAPTERS, ...APP_HOUSE.extraChapters];
+    for (const chapter of chapters) {
       const paragraphs = APP_HOUSE.letterParagraphs[chapter.id] ?? chapter.paragraphs;
       const text = CATALOG_ENGLISH.chapters[chapter.id];
       expect(filled(text?.title) && filled(text?.restoresLabel), chapter.id).toBe(true);
       expect(text?.paragraphs.length, chapter.id).toBe(paragraphs.length);
     }
-    expect(Object.keys(CATALOG_ENGLISH.chapters).sort()).toEqual(CHAPTERS.map((c) => c.id).sort());
+    expect(Object.keys(CATALOG_ENGLISH.chapters).sort()).toEqual(chapters.map((c) => c.id).sort());
   });
 
   it('atelier : recettes et métaux', () => {

@@ -7524,6 +7524,327 @@
           }
         }
       }
+    },
+    "Lagon : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagoon: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagon : %@"
+          }
+        }
+      }
+    },
+    "Ouvre la liste des lagons pour changer d’endroit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the list of lagoons to fish somewhere else."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la liste des lagons pour changer d’endroit."
+          }
+        }
+      }
+    },
+    "Lagons" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagoons"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagons"
+          }
+        }
+      }
+    },
+    "Tu pêches ici" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You fish here"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pêches ici"
+          }
+        }
+      }
+    },
+    "Pêcher ici" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish here"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pêcher ici"
+          }
+        }
+      }
+    },
+    "Série : %lld perles sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series: %lld of %lld pearls"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série : %lld perles sur %lld"
+          }
+        }
+      }
+    },
+    "Série · %lld / %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series · %lld / %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série · %lld / %lld"
+          }
+        }
+      }
+    },
+    "Masquer les probabilités" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the odds"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer les probabilités"
+          }
+        }
+      }
+    },
+    "Même huître et mêmes chances dans tous les lagons : seules les perles et les trouvailles changent. Chaque lagon garde son huître posée, et la garantie compte les huîtres ouvertes partout." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same oyster and same odds in every lagoon: only the pearls and the finds change. Each lagoon keeps its waiting oyster, and the guarantee counts the oysters you open everywhere."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Même huître et mêmes chances dans tous les lagons : seules les perles et les trouvailles changent. Chaque lagon garde son huître posée, et la garantie compte les huîtres ouvertes partout."
+          }
+        }
+      }
+    },
+    "Série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série"
+          }
+        }
+      }
+    },
+    "Mes perles · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My pearls · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes perles · %@"
+          }
+        }
+      }
+    },
+    "%@ · %lld / %lld perles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld / %lld pearls"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld / %lld perles"
+          }
+        }
+      }
+    },
+    "Prendre la barque : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the boat: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendre la barque : %@"
+          }
+        }
+      }
+    },
+    "Une pieuvre ! Touche-la vite pour récupérer ta perle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An octopus! Tap it quickly to get your pearl back"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pieuvre ! Touche-la vite pour récupérer ta perle"
+          }
+        }
+      }
+    },
+    "Une pieuvre a filé avec ta %@ !" : {
+      "comment" : "La pieuvre voleuse a emporté la perle",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An octopus made off with your %@!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pieuvre a filé avec ta %@ !"
+          }
+        }
+      }
+    },
+    "Attraper la pieuvre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catch the octopus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attraper la pieuvre"
+          }
+        }
+      }
+    },
+    "Pieuvre voleuse, sur une perle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thief octopus, on a pearl"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pieuvre voleuse, sur une perle"
+          }
+        }
+      }
+    },
+    "Une pieuvre emporte ta perle ! Action : l’attraper." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An octopus is taking your pearl! Action: catch it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pieuvre emporte ta perle ! Action : l’attraper."
+          }
+        }
+      }
+    },
+    "Elle emporte la perle qu’on vient de trouver, quelle que soit sa rareté : touche-la pendant qu’elle s’enfuit pour la récupérer (+ %lld ✦)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The octopus snatches the pearl you just found, whatever its rarity: tap it as it flees to get it back (+ %lld ✦)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle emporte la perle qu’on vient de trouver, quelle que soit sa rareté : touche-la pendant qu’elle s’enfuit pour la récupérer (+ %lld ✦)."
+          }
+        }
+      }
+    },
+    "Ça arrive aux meilleurs pêcheurs. La prochaine fois, touche-la pendant qu’elle s’enfuit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It happens to the best of us. Next time, tap it while it gets away."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça arrive aux meilleurs pêcheurs. La prochaine fois, touche-la pendant qu’elle s’enfuit."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

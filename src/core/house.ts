@@ -6,7 +6,8 @@ import type { PlayerState } from './player';
 import { isInTutorial } from './tutorial';
 
 /** Élément de la Maison restauré par une lettre (dessiné par art/house.ts). */
-export type HouseFeature = 'door' | 'lantern' | 'sign' | 'notebook' | 'workbench' | 'vitrine' | 'box';
+/** `boat` : la barque de Rose, rendue par la lettre des lagons (app iOS seulement, `APP_HOUSE.extraChapters`). */
+export type HouseFeature = 'door' | 'lantern' | 'sign' | 'notebook' | 'workbench' | 'vitrine' | 'box' | 'boat';
 
 export interface Chapter {
   id: string;

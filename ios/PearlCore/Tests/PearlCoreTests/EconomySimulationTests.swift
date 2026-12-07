@@ -36,6 +36,8 @@ struct SimulationResult {
     var firstSession: [Int] = []
     var dayAllKinds: [Int] = []
     var dayBenitier: [Int] = []
+    /// Jour où le Jardin d'algues s'ouvre (son niveau atteint).
+    var dayGarden: [Int] = []
     var oystersPerDay = 0.0
     var dustPerDay = 0.0
     var levelDay30 = 0.0
@@ -57,7 +59,7 @@ func simulate(_ profile: PlayerProfile, runs: Int) -> SimulationResult {
         let seed = UInt32(1000 + run)
         let rng = seededRng(seed), thief = seededRng(seed + 8000), play = seededRng(seed + 4000)
         var player = PlayerState.new(rng, tuning, now: firstDay + profile.sessionHours[0] * hour)
-        var allKinds = 31, benitier = 31
+        var allKinds = 31, benitier = 31, garden = 31
         for day in 0..<30 {
             let key = dayKey(day)
             var adsLeft = profile.adsPerDay
@@ -93,10 +95,12 @@ func simulate(_ profile: PlayerProfile, runs: Int) -> SimulationResult {
                 dust += player.dust - dustBefore
             }
             if allKinds == 31 && Set(player.pearlCards.map(\.pearlId)).count >= 7 { allKinds = day + 1 }
+            if garden == 31 && player.isLagoonOpen("jardin") { garden = day + 1 }
             if benitier == 31 && player.dust >= catalog.economy.skin("benitier")!.dustPrice! { benitier = day + 1 }
         }
         result.dayAllKinds.append(allKinds)
         result.dayBenitier.append(benitier)
+        result.dayGarden.append(garden)
         levels += catalog.levelProgress(reputation: player.reputation).level
     }
     result.oystersPerDay = Double(oysters) / Double(runs * 30)
@@ -109,9 +113,10 @@ func simulate(_ profile: PlayerProfile, runs: Int) -> SimulationResult {
     var regular = SimulationResult(), light = SimulationResult()
     for profile in [lightPlayer, regularPlayer, heavyPlayer] {
         let result = simulate(profile, runs: 40)
-        print(String(format: "%@ : 1re séance %d huîtres (max) · %.0f huîtres et %.0f ✦ par jour · niveau %.1f à J30 · 7 perles J%d · bénitier J%d",
+        print(String(format: "%@ : 1re séance %d huîtres (max) · %.0f huîtres et %.0f ✦ par jour · niveau %.1f à J30 · 7 perles J%d · bénitier J%d · Jardin J%d",
                      profile.name, result.firstSession.max()!, result.oystersPerDay, result.dustPerDay, result.levelDay30,
-                     SimulationResult.median(result.dayAllKinds), SimulationResult.median(result.dayBenitier)))
+                     SimulationResult.median(result.dayAllKinds), SimulationResult.median(result.dayBenitier),
+                     SimulationResult.median(result.dayGarden)))
         #expect(result.firstSession.max()! <= 40, "\(profile.name) : première séance trop longue")
         if profile.name == regularPlayer.name { regular = result }
         if profile.name == lightPlayer.name { light = result }
@@ -120,4 +125,8 @@ func simulate(_ profile: PlayerProfile, runs: Int) -> SimulationResult {
     #expect(SimulationResult.median(regular.dayAllKinds) >= 5, "7 perles trop vite")
     #expect(SimulationResult.median(light.dayAllKinds) <= 21, "collection décourageante")
     #expect(SimulationResult.median(regular.dayBenitier) >= 19, "bénitier trop vite")
+    // Le Jardin d'algues s'ouvre quand la Crique est finie ou presque (docs/lagons.md §4) : ni le premier jour, ni après
+    // trois semaines pour un joueur léger.
+    #expect(SimulationResult.median(regular.dayGarden) >= SimulationResult.median(regular.dayAllKinds) - 1, "Jardin trop tôt")
+    #expect(SimulationResult.median(light.dayGarden) <= 21, "Jardin trop loin")
 }

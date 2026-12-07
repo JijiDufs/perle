@@ -1183,6 +1183,7 @@ function anchor(v: View, p: Plan, feature: HouseFeature): Pt {
   const { P } = v;
   switch (feature) {
     case 'door':
+    case 'boat': // la barque n'existe que dans l'app iOS : jamais restaurée dans la webapp
       return P(0, 0.28, 0.28);
     case 'lantern':
       return lanternPos(v);

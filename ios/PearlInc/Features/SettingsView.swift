@@ -78,7 +78,12 @@ struct SettingsView: View {
                     NavigationLink {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 18) {
-                                OddsList()
+                                // Un tableau par lagon ouvert : mêmes cases, d'autres perles (docs/lagons.md §2).
+                                let lagoons = game.catalog.lagoons.filter { game.player.isLagoonOpen($0.id, catalog: game.catalog) }
+                                ForEach(lagoons) { lagoon in
+                                    if lagoons.count > 1 { Text(lagoon.name).font(.title3.weight(.bold)) }
+                                    OddsList(lagoon: lagoon)
+                                }
                                 if game.hasEcrins {
                                     Text("Écrins").font(.title3.weight(.bold))
                                     EcrinOddsList()

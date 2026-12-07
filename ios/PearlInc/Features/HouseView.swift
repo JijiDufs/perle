@@ -245,6 +245,7 @@ struct HouseView: View {
 private struct LetterView: View {
     @Environment(GameModel.self) private var game
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let chapter: Chapter
     /// Appelé quand la lettre vient d'être lue pour la première fois.
     var onRestored: () -> Void
@@ -283,6 +284,21 @@ private struct LetterView: View {
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Self.ink.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    // La lettre de la barque : on peut partir tout de suite vers le lagon qu'elle montre.
+                    if chapter.restores == .boat, let lagoon = game.lagoonToDiscover {
+                        Button {
+                            dismiss()
+                            game.sail(to: lagoon.id, reduceMotion: reduceMotion)
+                        } label: {
+                            Label("Prendre la barque : \(lagoon.name)", systemImage: "sailboat.fill")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .foregroundStyle(Self.paper)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Self.ink)
                     }
                 }
                 .foregroundStyle(Self.ink)
