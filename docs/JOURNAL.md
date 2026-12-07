@@ -3,6 +3,17 @@
 Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 
 ---
+## 2026-12-07 (build 16, version 1.3, sur TestFlight) · Jules · Claude Code · `main`
+
+**Fait**
+- **Le Jardin d'algues fusionné dans `main`** (branche `claude/ios-lagon-jardin`, commit `0c8d335`) et poussé sur GitHub.
+- **Build 16, version 1.3, envoyé sur TestFlight** (`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer VERSION=1.3 scripts/testflight.sh`, commit `0c8d335`) : tout le build 15, plus le Jardin d'algues (niveau 15), la feuille des lagons et ses bulles, la barque et la lettre de Rose, la pieuvre voleuse. Il arrive seul aux groupes internes MJH et Amis une fois traité par Apple. Mêmes avertissements sans gravité (pas de dSYM pour les bibliothèques de Google). **Rien n'est envoyé en revue.**
+
+**Reste à faire**
+- **Essayer sur iPhone** (Jules), puis sur un Duo : le Jardin, les bulles et la pieuvre n'ont tourné que sur le Mac. Pour voir le Jardin tout de suite, il faut une partie au niveau 15.
+- Valider la décision du 2026-12-07 (`AGENTS.md` §6) et relire les textes du Jardin avec Mathys (FR et EN).
+
+---
 ## 2026-12-07 (App iOS : le Jardin d'algues, premier nouveau lagon) · Jules · Claude Code · branche `claude/ios-lagon-jardin`
 
 **Fait**
