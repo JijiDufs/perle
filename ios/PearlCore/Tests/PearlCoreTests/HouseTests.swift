@@ -28,7 +28,8 @@ private func player(level: Int) -> PlayerState {
     let cases = try JSONDecoder().decode(HouseParity.self, from: Data(contentsOf: url)).house
     #expect(!cases.isEmpty)
     for expected in cases {
-        #expect(catalog.chapters(upTo: expected.level).map(\.id) == expected.chapters, "niveau \(expected.level)")
+        // La lettre de la barque (les lagons) est propre à l'app.
+        #expect(catalog.chapters(upTo: expected.level).filter { $0.restores != .boat }.map(\.id) == expected.chapters, "niveau \(expected.level)")
         #expect(catalog.houseStage(level: expected.level) == expected.stage, "niveau \(expected.level)")
     }
 }

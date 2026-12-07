@@ -8,6 +8,7 @@ import { RECIPES } from '../src/core/atelier';
 import { JEWEL_RARITIES } from '../src/core/jewels';
 import { INITIAL_LOGIN } from '../src/core/daily';
 import { FIND_ALBUMS, FINDS } from '../src/core/finds';
+import { LAGOON_FIND_ALBUMS, LAGOON_FINDS, lagoonById } from '../src/core/lagoons';
 import { MARKS, OVERTONES } from '../src/core/pearlTraits';
 import type { PlayerState } from '../src/core/player';
 import { INITIAL_STATS } from '../src/core/progression';
@@ -110,15 +111,20 @@ describe('économie de l’app iOS', () => {
 
   it('chaque succès vise quelque chose qui existe', () => {
     const targets: Partial<Record<string, readonly string[]>> = {
-      pearl: PEARLS.map((p) => p.id), find: FINDS.map((f) => f.id), album: FIND_ALBUMS.map((a) => a.id),
+      pearl: PEARLS.map((p) => p.id), find: [...FINDS, ...LAGOON_FINDS].map((f) => f.id), album: [...FIND_ALBUMS, ...LAGOON_FIND_ALBUMS].map((a) => a.id),
       mark: Object.keys(MARKS), overtone: Object.keys(OVERTONES), jewel: JEWEL_RARITIES.map((j) => j.id),
       craftedRecipe: RECIPES.map((r) => r.id),
     };
     for (const a of APP_ACHIEVEMENTS) {
+      if (a.measure === 'pearlKinds') {
+        // Sans cible : toutes les sortes ; avec : celles d'un lagon, qui en a bien `goal` ou plus.
+        if (a.target) expect(lagoonById(a.target).pearls.length, a.id).toBeGreaterThanOrEqual(a.goal);
+        continue;
+      }
       const ids = targets[a.measure];
       if (ids) expect(ids, a.id).toContain(a.target);
       else expect(a.target, a.id).toBeUndefined();
-      if (a.measure === 'album') expect(FINDS.filter((f) => f.album === a.target).length, a.id).toBe(a.goal);
+      if (a.measure === 'album') expect([...FINDS, ...LAGOON_FINDS].filter((f) => f.album === a.target).length, a.id).toBe(a.goal);
       if (a.album) expect(a.measure, a.id).toBe('album');
     }
   });

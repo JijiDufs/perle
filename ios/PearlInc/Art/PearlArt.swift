@@ -129,7 +129,8 @@ enum PearlArt {
     private static func photo(_ pearl: PearlLook) -> (Image, Bool)? {
         guard !ProcessInfo.processInfo.arguments.contains("-PearlDrawn") else { return nil }
         // Sans traits (encyclopédie) : la forme type de la perle (la maudite n'est jamais ronde).
-        let fallback = ["baroque": "baroque", "cursed": "presque-ronde"][pearl.id] ?? "ronde"
+        let fallback = ["baroque": "baroque", "cursed": "presque-ronde", "seagrape": "grappe", "urchin": "boule", "jelly": "cloche",
+                        "fern": "spirale", "bloom": "bourgeon"][pearl.id] ?? "ronde"
         let base = "pearl-\(pearl.id)-\(pearl.mark == "coeur" ? "coeur" : pearl.shape ?? fallback)"
         if let overtone = pearl.overtone, let image = load(base + "-" + overtone) { return (image, true) }
         return load(base).map { ($0, false) }

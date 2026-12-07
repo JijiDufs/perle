@@ -9,6 +9,7 @@ public struct CatalogEnglish: Codable, Sendable {
     public struct AchievementText: Codable, Sendable { public let name: String; public let description: String; public let title: String? }
 
     public let pearls: [String: NameFlavor]
+    public let lagoons: [String: NameDescription]?
     public let findAlbums: [String: NameDescription]
     public let finds: [String: NameFlavor]
     /// Même ordre que `Catalog.bottleMessages`.
@@ -50,6 +51,16 @@ extension Catalog {
             var pearl = pearl
             if let text = english.pearls[pearl.id] { pearl.name = text.name; pearl.flavor = text.flavor }
             return pearl
+        }
+        catalog.lagoonPearls = lagoonPearls.map { pearl in
+            var pearl = pearl
+            if let text = english.pearls[pearl.id] { pearl.name = text.name; pearl.flavor = text.flavor }
+            return pearl
+        }
+        catalog.lagoons = lagoons.map { lagoon in
+            var lagoon = lagoon
+            if let text = english.lagoons?[lagoon.id] { lagoon.name = text.name; lagoon.description = text.description }
+            return lagoon
         }
         catalog.findAlbums = findAlbums.map { album in
             var album = album

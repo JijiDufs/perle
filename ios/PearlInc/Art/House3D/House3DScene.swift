@@ -37,7 +37,7 @@ struct HouseLook: Equatable {
     /// l'établi, le bureau de Rose (fenêtre et carnet), le grenier (la boîte).
     static func room(for feature: HouseFeature) -> Kind {
         switch feature {
-        case .door, .lantern, .sign, .vitrine: .boutique
+        case .door, .lantern, .sign, .vitrine, .boat: .boutique  // la barque est amarrée au ponton, devant la boutique
         case .workbench: .atelier
         case .notebook: .bureau
         case .box: .grenier

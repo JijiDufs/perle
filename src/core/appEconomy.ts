@@ -2,6 +2,7 @@
 // skins et produits de la boutique. Données seulement : la webapp ne s'en sert pas, elles sont
 // exportées vers ios/ par `npm run ios:export`. Montants provisoires (AGENTS.md §6).
 import type { MetalId } from './atelier';
+import type { Chapter } from './house';
 import type { Lustre } from './lustre';
 
 /** Poussière d'or d'un doublon revendu, selon sa rareté (— ◆ ◆◆ ◆◆◆ ★ ★★). Plus bas que la webapp. */
@@ -177,7 +178,7 @@ export const APP_CONSUMABLES: readonly { id: string; name: string; oysters: numb
 export type AppAchievementMeasure =
   | 'oysters' // huîtres ouvertes
   | 'emptyOysters' // huîtres vides (pas les trouvailles)
-  | 'pearlKinds' // sortes de perles dans la collection
+  | 'pearlKinds' // sortes de perles dans la collection (`target` : seulement celles de ce lagon)
   | 'pearl' // une perle de cette sorte
   | 'finds' // cartes de trouvailles
   | 'find' // cette trouvaille
@@ -232,12 +233,16 @@ export const APP_ACHIEVEMENTS: readonly AppAchievement[] = [
   { id: 'perle-geante', name: 'Trop grande pour la main', description: 'Trouver une perle géante.', tier: 'or', measure: 'pearl', target: 'giant', goal: 1, title: 'Chasseur de géantes' },
   { id: 'perle-maudite', name: 'Ce qui dormait', description: 'Trouver la perle maudite.', tier: 'or', measure: 'pearl', target: 'cursed', goal: 1, secret: true, title: 'Porteur de la maudite' },
   // « La Crique » dans la webapp : l'app n'a pas encore de carte des lagons.
-  { id: 'crique-complete', name: 'Plus de secrets', description: 'Trouver les 7 sortes de perles.', tier: 'or', measure: 'pearlKinds', goal: 7, title: 'Gardien du lagon' },
+  { id: 'crique-complete', name: 'Plus de secrets', description: 'Trouver les 7 sortes de perles.', tier: 'or', measure: 'pearlKinds', target: 'crique', goal: 7, title: 'Gardien du lagon' },
+  // Le Jardin d'algues (docs/lagons.md §7) : un palier à 5 sur 7, pour ne pas tout faire reposer sur la perle à 0,3 %.
+  { id: 'jardin-cinq', name: 'Main verte', description: 'Trouver 5 des 7 perles du Jardin d’algues.', tier: 'argent', measure: 'pearlKinds', target: 'jardin', goal: 5 },
+  { id: 'jardin-complet', name: 'Pas une algue de travers', description: 'Trouver les 7 perles du Jardin d’algues.', tier: 'or', measure: 'pearlKinds', target: 'jardin', goal: 7, title: 'Jardinier des profondeurs' },
   // Les trouvailles
   { id: 'premiere-trouvaille', name: 'Ce n’est pas une perle', description: 'Trouver ta première trouvaille.', tier: 'bronze', measure: 'finds', goal: 1 },
   { id: 'album-port', name: 'Brocante des marées', description: 'Compléter l’album « Le bric-à-brac du port ».', tier: 'argent', measure: 'album', target: 'port', goal: 9, album: true, title: 'Brocanteur des marées' },
   { id: 'album-clins', name: 'Ça me rappelle quelque chose', description: 'Compléter l’album « Clins d’œil ».', tier: 'or', measure: 'album', target: 'clins', goal: 12, album: true, title: 'Cinéphile des abysses' },
   { id: 'album-tresors', name: 'Chasseur d’épaves', description: 'Compléter l’album « Trésors engloutis ».', tier: 'or', measure: 'album', target: 'tresors', goal: 4, album: true, title: 'Chasseur d’épaves' },
+  { id: 'album-herbier', name: 'Herbier complet', description: 'Compléter l’album « Herbier du jardin ».', tier: 'argent', measure: 'album', target: 'herbier', goal: 8, album: true, title: 'Botaniste des fonds' },
   { id: 'grand-bateau', name: 'Il était une fois un grand bateau', description: 'Trouver le grand diamant bleu.', tier: 'or', measure: 'find', target: 'coeur-ocean', goal: 1, secret: true },
   // Les perles uniques
   { id: 'perle-jumelle', name: 'Deux pour le prix d’une', description: 'Trouver une perle jumelle.', tier: 'argent', measure: 'mark', target: 'jumelle', goal: 1 },
@@ -321,6 +326,36 @@ export const APP_HOUSE = {
       'L’établi est sous la bâche, au fond. Les outils ont rouillé, mais une pince, ça se dérouille. Assieds-toi, ouvre mon carnet, pose tes perles sur le velours et referme la presse : c’est comme ça que naissent les bijoux de la Maison.',
     ],
   } as Readonly<Record<string, readonly string[]>>,
+  /** Lettres propres à l'app, après les 7 de la webapp : la barque et la carte des marées ouvrent les lagons
+   * (docs/lagons.md §4). Elle arrive au niveau du Jardin d'algues (`LAGOONS`, core/lagoons.ts). */
+  extraChapters: [
+    {
+      id: 'barque',
+      number: 8,
+      title: 'La barque et la carte des marées',
+      level: 15,
+      restores: 'boat',
+      restoresLabel: 'La barque',
+      paragraphs: [
+        'Je t’avais promis une autre lettre. La voici, et elle sent le goudron.',
+        'Sous le ponton, ma barque dort la quille en l’air. Retourne-la : elle flotte encore, je l’ai calfatée l’hiver dernier en pensant à toi. Dans le coffre du banc, tu trouveras ma carte des marées.',
+        'Le premier lagon qu’elle montre, c’est le Jardin d’algues : une forêt sous l’eau, où la lumière tombe en vert et or. Les huîtres y sont les mêmes qu’ici, mais leurs perles… tu verras. J’y allais chercher d’où venait la boîte du tiroir. Je ne l’ai jamais su. Toi, peut-être.',
+      ],
+    },
+  ] as readonly Chapter[],
+} as const;
+
+/**
+ * Les lagons dans l'app (docs/lagons.md, AGENTS.md §6). Le contenu (perles, album, niveau) est dans core/lagoons.ts ;
+ * ici, le voyage. On change de lagon depuis la Pêche, à tout moment entre deux huîtres : une gerbe de bulles couvre
+ * l'écran et découvre le nouveau lagon. Gratuit et sans limite ; chaque lagon garde son huître posée. La première fois
+ * qu'on part pour un lagon, la barque de Rose fait la traversée (récit), plus longue. **Durées à régler sur iPhone.**
+ */
+export const APP_LAGOONS = {
+  /** Gerbe de bulles : montée jusqu'à couvrir l'écran, puis dissipation sur le nouveau lagon (ms, en tout). */
+  bubblesMs: 1000,
+  /** Première traversée en barque vers un lagon (ms) ; on ne la passe pas, c'est la seule fois. */
+  firstVoyageMs: 3600,
 } as const;
 
 /**

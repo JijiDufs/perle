@@ -20,11 +20,12 @@ extension Catalog {
 
 /// L'huître à poser quand `oystersOpened` huîtres ont déjà été ouvertes : écrite à l'avance
 /// pendant le tutoriel, tirée au hasard ensuite.
-public func nextOyster(oystersOpened: Int, _ drawState: DrawState, _ rng: Rng, _ tuning: Tuning, catalog: Catalog = .shared)
+public func nextOyster(oystersOpened: Int, _ drawState: DrawState, _ rng: Rng, _ tuning: Tuning, lagoon: Lagoon? = nil,
+                       catalog: Catalog = .shared)
     -> (oyster: Oyster, drawState: DrawState)
 {
     guard let scripted = catalog.scriptedPearl(oystersOpened: oystersOpened) else {
-        return createOyster(drawState, rng, tuning, catalog: catalog)
+        return createOyster(drawState, rng, tuning, lagoon: lagoon ?? catalog.homeLagoon, catalog: catalog)
     }
     let goldenOrBetter = catalog.pearl(scripted).goldenOrBetter
     return (oysterWith(scripted, rng, catalog: catalog),

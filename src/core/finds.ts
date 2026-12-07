@@ -5,7 +5,8 @@ import type { RevealTier } from './catalog';
 import { RARITY_SYMBOLS } from './jewels';
 import type { Rng } from './rng';
 
-export type FindAlbumId = 'port' | 'clins' | 'tresors';
+/** `herbier` : l'album du Jardin d'algues (core/lagoons.ts), seulement dans l'app iOS. */
+export type FindAlbumId = 'port' | 'clins' | 'tresors' | 'herbier';
 
 /** Ce que la trouvaille fait en plus d'entrer dans la collection. */
 export type FindEffect = 'dust' | 'ecrin' | 'message';

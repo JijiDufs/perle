@@ -59,7 +59,12 @@ public struct Catalog: Codable, Sendable {
     public let tuning: Tuning
     /// Musique et effets sonores de l'app (src/tuning.ts, `APP_AUDIO`).
     public let audio: AudioTuning
+    /// La table de tirage : les perles de la Crique (et l'huître vide).
     public internal(set) var pearls: [PearlType]
+    /// Les perles des autres lagons, posées sur les cases de la table (Lagoons.swift).
+    public internal(set) var lagoonPearls: [PearlType]
+    /// Les lagons, la Crique en premier.
+    public internal(set) var lagoons: [Lagoon]
     public let findProbability: Double
     public let findTierWeights: [Weighted]
     public internal(set) var findAlbums: [FindAlbum]
@@ -96,7 +101,7 @@ public struct Catalog: Codable, Sendable {
     }()
 
     public func pearl(_ id: String) -> PearlType {
-        guard let pearl = pearls.first(where: { $0.id == id }) else { fatalError("Perle inconnue : \(id)") }
+        guard let pearl = pearls.first(where: { $0.id == id }) ?? lagoonPearls.first(where: { $0.id == id }) else { fatalError("Perle inconnue : \(id)") }
         return pearl
     }
 
@@ -105,9 +110,10 @@ public struct Catalog: Codable, Sendable {
         return find
     }
 
-    /// Chance qu'une huître cache une trouvaille de cette rareté (probabilités affichées).
-    public func findChance(tier: Int) -> Double {
-        findProbability * finds.filter { $0.tier == tier }.reduce(0) { $0 + findShare($1) }
+    /// Chance qu'une huître de ce lagon (la Crique par défaut) cache une trouvaille de cette rareté (probabilités affichées).
+    public func findChance(tier: Int, lagoon: Lagoon? = nil) -> Double {
+        let pool = finds(in: lagoon ?? homeLagoon)
+        return findProbability * pool.filter { $0.tier == tier }.reduce(0) { $0 + findShare($1, among: pool) }
     }
 
     /// Chance qu'une perle porte cette marque rare (probabilités affichées).
@@ -116,10 +122,10 @@ public struct Catalog: Codable, Sendable {
         return tuning.pearlMarkChance * (markWeights.first { $0.id == markId }?.weight ?? 0) / total
     }
 
-    /// Chance d'une trouvaille parmi toutes les trouvailles (0…1).
-    func findShare(_ find: FindType) -> Double {
+    /// Chance d'une trouvaille parmi celles qui peuvent tomber (0…1).
+    func findShare(_ find: FindType, among pool: [FindType]) -> Double {
         let weightOf = { (tier: Int) in findTierWeights.first(where: { $0.id == String(tier) })?.weight ?? 0 }
-        let total = finds.reduce(0) { $0 + weightOf($1.tier) }
+        let total = pool.reduce(0) { $0 + weightOf($1.tier) }
         return weightOf(find.tier) / total
     }
 }

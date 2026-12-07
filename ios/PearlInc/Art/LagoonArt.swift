@@ -30,8 +30,12 @@ struct LagoonArt {
         var causticGain: Double
         var seaweedAlpha: Double, starfish = true
         var vignetteTint: (Double, Double, Double), vignetteAlpha: Double
-        /// Plancton lumineux.
+        /// Plancton lumineux (halo et grain).
         var glowMotes = false
+        var moteGlow: (Double, Double, Double) = (120, 240, 230), moteColor: (Double, Double, Double) = (235, 255, 245)
+        /// Forêt de kelp en trois plans (le Jardin d'algues) à la place des algues des bords.
+        var kelp = false
+        var fishColor: (Double, Double, Double) = (8, 70, 80)
 
         static let lagoon = Style(water: ["#7fe3dc", "#2fb7bd", "#11808c", "#0b5f6c"], sand: ["#2c8f8e", "#6fb3a0", "#c9c39a", "#a8a07a"],
                                   haze: (24, 128, 138), hazeAlpha: 0.85, reef: ["#0f6c78", "#0d6170"], rayTint: (255, 255, 225), rayGain: 1,
@@ -40,6 +44,16 @@ struct LagoonArt {
         static let night = Style(water: ["#1b5a7a", "#0e3a58", "#07233a", "#03131f"], sand: ["#0a2a3c", "#1b4254", "#4f5a5e", "#2f3c42"],
                                  haze: (12, 50, 70), hazeAlpha: 0.9, reef: ["#0a2e44", "#071f30"], blurReef: true, rayTint: (210, 235, 255), rayGain: 0.9,
                                  causticGain: 0.7, seaweedAlpha: 0.35, starfish: false, vignetteTint: (0, 5, 12), vignetteAlpha: 0.75, glowMotes: true)
+        /// Le Jardin d'algues (docs/lagons.md §12.4) : eau vert bouteille → vert mousse, rais vert doré, forêt de kelp,
+        /// sable vert-gris, poissons-feuilles et pollen lumineux.
+        static let garden = Style(water: ["#b4e6b0", "#4fa67a", "#22694c", "#123a2c"], sand: ["#2a5a44", "#557e62", "#93a184", "#6f7c5e"],
+                                  haze: (34, 96, 66), hazeAlpha: 0.85, reef: nil, rayTint: (240, 255, 160), rayGain: 1.35,
+                                  causticGain: 0.45, seaweedAlpha: 0, starfish: false, vignetteTint: (0, 18, 8), vignetteAlpha: 0.6,
+                                  glowMotes: true, moteGlow: (255, 214, 100), moteColor: (255, 244, 190), kelp: true, fishColor: (40, 90, 40))
+
+        /// Le décor d'un lagon : le Jardin d'algues, ou la Crique (le jour ou la nuit).
+        static func of(lagoon: String) -> Style { lagoon == "jardin" ? garden : current }
+
         /// Le jour, le lagon ; la nuit (21 h – 6 h, heure du téléphone), la nuit de nacre. Réglage de test `LagoonStyle` = nuit | jour.
         static var current: Style {
             switch UserDefaults.standard.string(forKey: "LagoonStyle") {
@@ -73,10 +87,11 @@ struct LagoonArt {
         let w = Double(size.width), h = Double(size.height)
         let horizon = min(h * 0.8, max(h * 0.2, (focus.y - focus.size * 0.32).rounded()))
         drawBase(&c, w, h, horizon)
+        if style.kelp { drawKelp(&c, w, h, horizon, time, plane: 0) }
         drawSurface(&c, w, horizon, time)
         drawRays(&c, w, h, horizon, time)
         drawCaustics(&c, w, h, horizon, time)
-        drawSeaweed(&c, w, h, horizon, time)
+        if style.kelp { drawKelp(&c, w, h, horizon, time, plane: 1) } else { drawSeaweed(&c, w, h, horizon, time) }
         drawFish(&c, w, horizon, time)
         drawParticles(&c, w, h, horizon, time)
         if shadow {
@@ -96,6 +111,10 @@ struct LagoonArt {
     func drawOverlay(_ c: inout GraphicsContext, size: CGSize) {
         if Self.matte != nil { return }
         let w = Double(size.width), h = Double(size.height)
+        if style.kelp {
+            let horizon = min(h * 0.8, max(h * 0.2, (focus.y - focus.size * 0.32).rounded()))
+            drawKelp(&c, w, h, horizon, time, plane: 2)
+        }
         c.fill(Path(CGRect(origin: .zero, size: size)), with: .radialGradient(
             Gradient(colors: [rgba(style.vignetteTint.0, style.vignetteTint.1, style.vignetteTint.2, 0),
                               rgba(style.vignetteTint.0, style.vignetteTint.1, style.vignetteTint.2, style.vignetteAlpha)]),
@@ -331,6 +350,62 @@ struct LagoonArt {
         }
     }
 
+    /// Forêt de kelp : de grandes lames qui montent et ondulent lentement. Plan 0 au loin (pâle, derrière l'huître),
+    /// plan 1 sur les côtés, plan 2 au premier plan, sombre, au bord de l'écran (par-dessus l'huître).
+    private func drawKelp(_ c: inout GraphicsContext, _ w: Double, _ h: Double, _ horizon: Double, _ t: Double, plane: Int) {
+        let rand = Self.seeded(Int64(31 + plane * 17))
+        let count = [10, 6, 4][plane]
+        let stem = [Color(hex: "#7c9a74"), Color(hex: "#5a6e2e"), Color(hex: "#26391a")][plane]
+        let blade = [Color(hex: "#93b58c"), Color(hex: "#7d8f34"), Color(hex: "#3a5222")][plane]
+        let float = [Color(hex: "#a9c08e"), Color(hex: "#a39a45"), Color(hex: "#58662a")][plane]
+        let alpha = [0.45, 0.92, 1][plane]
+        let baseY = [horizon + (h - horizon) * 0.06, horizon + (h - horizon) * 0.55, h + 12][plane]
+        let thickness = [4.0, 7, 12][plane]
+        let sway = [8.0, 16, 22][plane]
+        for i in 0..<count {
+            // Les côtés seulement au plus près : l'huître reste dans sa clairière.
+            let x: Double = switch plane {
+            case 0: rand() * w
+            case 1: i % 2 == 0 ? rand() * w * 0.26 : w - rand() * w * 0.26
+            default: i % 2 == 0 ? rand() * w * 0.1 : w - rand() * w * 0.1
+            }
+            let height = baseY * (0.62 + rand() * 0.36)
+            let phase = rand() * Self.tau
+            let steps = 16
+            var spine: [CGPoint] = []
+            var stipe = Path()
+            for s in 0...steps {
+                let k = Double(s) / Double(steps)
+                let p = CGPoint(x: x + sin(t * 0.55 + phase + k * 2.2) * sway * k, y: baseY - height * k)
+                spine.append(p)
+                if s == 0 { stipe.move(to: p) } else { stipe.addLine(to: p) }
+            }
+            // Le stipe, fin et souple…
+            c.stroke(stipe, with: .color(stem.opacity(alpha)), style: StrokeStyle(lineWidth: thickness * 0.35, lineCap: .round))
+            // … et ses lames, longues et ondulées, chacune portée par un petit flotteur.
+            for s in stride(from: 2, through: steps, by: 2) {
+                let p = spine[s], side = s % 4 == 0 ? 1.0 : -1.0
+                let k = Double(s) / Double(steps)
+                let wobble = 0.22 * sin(t * 0.9 + phase + k * 3)
+                var leaf = c
+                leaf.translateBy(x: p.x, y: p.y)
+                leaf.rotate(by: .radians(side > 0 ? -1.05 + wobble : .pi + 1.05 + wobble))  // vers le haut, en V
+                let length = thickness * (6.5 - k * 3), width = thickness * 1.1
+                var shape = Path()
+                shape.move(to: CGPoint(x: thickness * 0.3, y: 0))
+                shape.addCurve(to: CGPoint(x: length, y: 0),
+                               control1: CGPoint(x: length * 0.3, y: -width), control2: CGPoint(x: length * 0.75, y: -width * 0.6 + sin(t + k * 5) * 2))
+                shape.addCurve(to: CGPoint(x: thickness * 0.3, y: 0),
+                               control1: CGPoint(x: length * 0.7, y: width * 0.5), control2: CGPoint(x: length * 0.25, y: width * 0.8))
+                leaf.fill(shape, with: .color(blade.opacity(alpha)))
+                leaf.stroke(Path { $0.move(to: CGPoint(x: thickness * 0.3, y: 0)); $0.addLine(to: CGPoint(x: length * 0.9, y: 0)) },
+                            with: .color(stem.opacity(alpha * 0.6)), lineWidth: 0.8)
+                let r = thickness * 0.32
+                leaf.fill(Path(ellipseIn: CGRect(x: 0, y: -r, width: r * 2, height: r * 2)), with: .color(float.opacity(alpha)))
+            }
+        }
+    }
+
     /// Un petit banc de poissons traverse au loin, de temps en temps.
     private func drawFish(_ c: inout GraphicsContext, _ w: Double, _ horizon: Double, _ t: Double) {
         let period = 22.0
@@ -354,7 +429,7 @@ struct LagoonArt {
             body.addLine(to: CGPoint(x: -11, y: -3.2 + flap))
             body.addLine(to: CGPoint(x: -11, y: 3.2 + flap))
             body.closeSubpath()
-            fish.fill(body, with: .color(rgba(8, 70, 80, 0.55)))
+            fish.fill(body, with: .color(rgba(style.fishColor.0, style.fishColor.1, style.fishColor.2, 0.55)))
         }
     }
 
@@ -374,11 +449,12 @@ struct LagoonArt {
                 var glow = c
                 glow.blendMode = .plusLighter
                 glow.fill(Path(ellipseIn: CGRect(x: x - m.r * 4, y: y - m.r * 4, width: m.r * 8, height: m.r * 8)),
-                          with: .radialGradient(Gradient(colors: [rgba(120, 240, 230, pulse * 0.9), rgba(120, 240, 230, 0)]),
+                          with: .radialGradient(Gradient(colors: [rgba(style.moteGlow.0, style.moteGlow.1, style.moteGlow.2, pulse * 0.9),
+                                                                  rgba(style.moteGlow.0, style.moteGlow.1, style.moteGlow.2, 0)]),
                                                 center: CGPoint(x: x, y: y), startRadius: 0, endRadius: m.r * 4))
             }
             c.fill(Path(ellipseIn: CGRect(x: x - m.r, y: y - m.r, width: m.r * 2, height: m.r * 2)),
-                   with: .color(rgba(235, 255, 245, pulse)))
+                   with: .color(rgba(style.moteColor.0, style.moteColor.1, style.moteColor.2, pulse)))
         }
         let travel = h - horizon * 0.2
         for b in bubbles {

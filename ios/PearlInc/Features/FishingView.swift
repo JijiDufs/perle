@@ -10,6 +10,9 @@ struct FishingView: View {
     @State private var showSettings = false
     /// « Ma progression » (toucher l'anneau de niveau).
     @State private var showProgress = false
+    @State private var showLagoons = false
+    /// Le lagon choisi dans la feuille : on y part quand elle est refermée.
+    @State private var chosenLagoon: String?
     /// La bulle sur le stock (première huître après le tutoriel) s'efface toute seule.
     @State private var stockTipExpired = false
     /// Taille de la scène, pour savoir si le doigt touche le poisson voleur.
@@ -24,7 +27,7 @@ struct FishingView: View {
                 ZStack {
                     Canvas { context, size in
                         let layout = OysterArt.layout(size: size, look: oyster.look, pose: oyster.pose)
-                        LagoonArt(time: reduceMotion ? 0 : oyster.time, focus: layout.focus).draw(&context, size: size)
+                        LagoonArt(time: reduceMotion ? 0 : oyster.time, focus: layout.focus, style: .of(lagoon: game.player.lagoon)).draw(&context, size: size)
                         if !in3D {
                             oyster.draw(&context, size: size)
                             drawFront(&context, size: size, oyster: oyster, date: timeline.date)
@@ -89,6 +92,12 @@ struct FishingView: View {
                     .padding(.horizontal)
                     .padding(.top, 8)
                     .opacity(Self.storeShot ? 0 : 1)
+                if !game.inTutorial && !Self.storeShot {
+                    LagoonChip(showLagoons: $showLagoons)
+                        .frame(maxWidth: .infinity, alignment: game.foldX == nil ? .center : .trailing)
+                        .padding(.horizontal)
+                        .transition(.opacity)
+                }
                 VStack(spacing: 14) {
                     if let coach = coachText {
                         CoachBubble(text: coach)
@@ -105,6 +114,11 @@ struct FishingView: View {
                 }
                 .besideFold(game.foldX)
                 .allowsHitTesting(false)
+            }
+
+            // Changement de lagon : le mur de bulles passe par-dessus tout l'écran.
+            if let voyage = game.voyage {
+                LagoonVoyageView(voyage: voyage)
             }
 
             if duoPrompt {
@@ -229,6 +243,10 @@ struct FishingView: View {
         }
         .sheet(isPresented: $showMissions) { MissionsView() }
         .sheet(isPresented: $showSettings) { SettingsView() }
+        .sheet(isPresented: $showLagoons, onDismiss: {
+            if let id = chosenLagoon { game.travel(to: id, reduceMotion: reduceMotion) }
+            chosenLagoon = nil
+        }) { LagoonSheet { chosenLagoon = $0 }.environment(game) }
         .onChange(of: scenePhase) { _, phase in if phase == .active { game.refresh() } }
         .task {
             // Recharge du stock et changement de jour, même si l'app reste ouverte.
@@ -312,7 +330,7 @@ struct FishingView: View {
     /// Ce qui passe devant la coquille : reflets du lagon, halo de la révélation, poisson voleur.
     private func drawFront(_ context: inout GraphicsContext, size: CGSize, oyster: OysterArt, date: Date) {
         let layout = OysterArt.layout(size: size, look: oyster.look, pose: oyster.pose)
-        LagoonArt(time: reduceMotion ? 0 : oyster.time, focus: layout.focus).drawOverlay(&context, size: size)
+        LagoonArt(time: reduceMotion ? 0 : oyster.time, focus: layout.focus, style: .of(lagoon: game.player.lagoon)).drawOverlay(&context, size: size)
         oyster.drawRevealEffects(&context, size: size)
         if let fish = thief(at: date, size: size, oyster: oyster, layout: layout) {
             fish.draw(&context, pearl: oyster.pearl, pearlRadius: oyster.pearlRadius(layout.L), glow: oyster.glowColor)

@@ -9,8 +9,9 @@ import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../src/core/achievements';
 import { METALS, RECIPES } from '../src/core/atelier';
 import { APP_ATELIER, appCraftHarmony, appCraftQuality, appCraftStars, appCraftValue, type AppCraftPearl } from '../src/core/appEconomy';
-import { APP_ACHIEVEMENT_REWARDS, APP_ACHIEVEMENTS, APP_CALENDAR, APP_CONSUMABLES, APP_ECONOMY, APP_ECRINS, APP_FISH_THIEF, APP_HOUSE, APP_REVIEW, APP_LEVELS, APP_MISSIONS, APP_RARE_MISSION_TIER, APP_SELL_DUST_BY_TIER, APP_SKINS } from '../src/core/appEconomy';
+import { APP_ACHIEVEMENT_REWARDS, APP_ACHIEVEMENTS, APP_CALENDAR, APP_CONSUMABLES, APP_ECONOMY, APP_ECRINS, APP_FISH_THIEF, APP_HOUSE, APP_LAGOONS, APP_REVIEW, APP_LEVELS, APP_MISSIONS, APP_RARE_MISSION_TIER, APP_SELL_DUST_BY_TIER, APP_SKINS } from '../src/core/appEconomy';
 import { FIND_PROBABILITY, PEARLS } from '../src/core/catalog';
+import { LAGOON_FIND_ALBUMS, LAGOON_FINDS, LAGOON_OVERTONE_WEIGHTS, LAGOON_PEARLS, LAGOON_SHAPE_WEIGHTS, LAGOON_SHAPES, LAGOONS } from '../src/core/lagoons';
 import { INITIAL_LOGIN, streakIfClaimed, type LoginState } from '../src/core/daily';
 import { CATALOG_ENGLISH } from '../src/core/catalogEnglish';
 import {
@@ -49,24 +50,27 @@ function catalog() {
   return {
     tuning: DEFAULT_TUNING,
     audio: APP_AUDIO,
+    // `pearls` reste la table de tirage (la Crique) ; les perles des autres lagons sont posées sur ses cases (`lagoons`).
     pearls: PEARLS,
+    lagoonPearls: LAGOON_PEARLS,
+    lagoons: LAGOONS,
     findProbability: FIND_PROBABILITY,
     findTierWeights: pairs(FIND_TIER_WEIGHTS),
-    findAlbums: FIND_ALBUMS,
-    finds: FINDS,
+    findAlbums: [...FIND_ALBUMS, ...LAGOON_FIND_ALBUMS],
+    finds: [...FINDS, ...LAGOON_FINDS],
     bottleMessages: BOTTLE_MESSAGES,
-    shapes: SHAPES,
+    shapes: { ...SHAPES, ...LAGOON_SHAPES },
     overtones: OVERTONES,
     marks: MARKS,
-    shapeWeights: perPearl(SHAPE_WEIGHTS),
-    overtoneWeights: perPearl(OVERTONE_WEIGHTS),
+    shapeWeights: perPearl({ ...SHAPE_WEIGHTS, ...LAGOON_SHAPE_WEIGHTS }),
+    overtoneWeights: perPearl({ ...OVERTONE_WEIGHTS, ...LAGOON_OVERTONE_WEIGHTS }),
     raritySymbols: RARITY_SYMBOLS,
     tutorialPearls: TUTORIAL_PEARLS,
     // Ce que le rang ouvre (`opens`) n'est pas exporté : l'app ne parle pas des fonctions à venir (règle Apple 2.1).
     ranks: RANKS.map(({ id, title, level }) => ({ id, title, level })),
     // Les lettres de Rose (src/core/house.ts), sans les annonces (`teaser`) et avec les paragraphes réécrits de l'app
     // (la lettre de l'établi ouvre l'atelier, elle ne l'annonce pas pour plus tard).
-    chapters: CHAPTERS.map(({ id, number, title, level, restores, restoresLabel, paragraphs }) => ({
+    chapters: [...CHAPTERS, ...APP_HOUSE.extraChapters].map(({ id, number, title, level, restores, restoresLabel, paragraphs }) => ({
       id, number, title, level, restores, restoresLabel, paragraphs: APP_HOUSE.letterParagraphs[id] ?? paragraphs,
     })),
     economy: {
@@ -84,6 +88,7 @@ function catalog() {
       achievementRewards: APP_ACHIEVEMENT_REWARDS,
       ecrins: APP_ECRINS,
       house: { letterRewardDust: APP_HOUSE.letterRewardDust },
+      lagoons: APP_LAGOONS,
     },
     // Les bijoux des écrins (src/core/jewels.ts) : les poids en listes de paires, car leur ordre compte pour le tirage.
     jewels: {

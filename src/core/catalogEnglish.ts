@@ -5,15 +5,18 @@
 import type { PearlId } from './catalog';
 import type { FindAlbumId } from './finds';
 import type { GemCut, JewelRarityId, JewelType, JewelVariantId, Ornament } from './jewels';
+import type { LagoonId, LagoonPearlId, LagoonShape } from './lagoons';
 import type { PearlMark, PearlOvertone, PearlShape } from './pearlTraits';
 
 export interface CatalogEnglish {
-  pearls: Readonly<Record<PearlId, { name: string; flavor: string }>>;
+  pearls: Readonly<Record<PearlId | LagoonPearlId, { name: string; flavor: string }>>;
+  /** Les lagons de l'app (core/lagoons.ts). */
+  lagoons: Readonly<Record<LagoonId, { name: string; description: string }>>;
   findAlbums: Readonly<Record<FindAlbumId, { name: string; description: string }>>;
   finds: Readonly<Record<string, { name: string; flavor: string }>>;
   /** Même ordre que BOTTLE_MESSAGES. */
   bottleMessages: readonly string[];
-  shapes: Readonly<Record<PearlShape, string>>;
+  shapes: Readonly<Record<PearlShape | LagoonShape, string>>;
   overtones: Readonly<Record<PearlOvertone, string>>;
   marks: Readonly<Record<PearlMark, { label: string; description: string }>>;
   skins: Readonly<Record<string, { name: string; description: string }>>;
@@ -53,11 +56,23 @@ export const CATALOG_ENGLISH: CatalogEnglish = {
     golden: { name: 'Golden pearl', flavor: 'It feels a little warm in your palm. Probably just you.' },
     giant: { name: 'Giant pearl', flavor: 'That oyster hasn’t slept a wink in years.' },
     cursed: { name: 'Cursed pearl', flavor: 'It was there before the oyster.' },
+    bubble: { name: 'Bubble pearl', flavor: 'Don’t squeeze it too hard.' },
+    pollen: { name: 'Pollen pearl', flavor: 'It makes the fish sneeze.' },
+    seagrape: { name: 'Sea-grape pearl', flavor: 'You only eat one. Well, not twice.' },
+    urchin: { name: 'Urchin pearl', flavor: 'It stings a little. It finds that funny.' },
+    jelly: { name: 'Jellyfish pearl', flavor: 'It lights up when it’s happy. It’s often happy.' },
+    fern: { name: 'Fern pearl', flavor: 'It has been spinning forever. It never gets dizzy.' },
+    bloom: { name: 'Nacre bloom', flavor: 'It only blooms once every hundred years. Good timing.' },
+  },
+  lagoons: {
+    crique: { name: 'The Cove', description: 'The turquoise lagoon under Rose’s House.' },
+    jardin: { name: 'The Kelp Garden', description: 'A kelp forest where the light falls green and gold.' },
   },
   findAlbums: {
     port: { name: 'Harbour odds and ends', description: 'Whatever tourists lose, the sea gives back one day.' },
     clins: { name: 'Nods and winks', description: 'Objects that remind you of something. Surely a coincidence.' },
     tresors: { name: 'Sunken treasures', description: 'They’re good for something. Well, most of them.' },
+    herbier: { name: 'Garden herbarium', description: 'What the deep gardener sowed, lost or forgot.' },
   },
   finds: {
     tong: { name: 'Orphan flip-flop', flavor: 'The left one. The right one started a new life out at sea.' },
@@ -85,6 +100,14 @@ export const CATALOG_ENGLISH: CatalogEnglish = {
     bouteille: { name: 'Message in a bottle', flavor: 'There’s a message inside. Obviously.' },
     'pierre-brute': { name: 'Rough stone', flavor: 'A gem, under the crust. You’ll have to learn to cut it.' },
     'cle-epave': { name: 'Shipwreck key', flavor: 'It opened a chest. The chest is waiting for you in the Cases tab.' },
+    'bouton-scaphandre': { name: 'Diving-suit button', flavor: 'Too small for a suit. Far too heavy for a toy.' },
+    'galet-pollen': { name: 'Pollen pebble', flavor: 'It leaves green sparkles on your fingers.' },
+    'peigne-arete': { name: 'Fishbone comb', flavor: 'Three teeth missing. The fish, though, got away fine.' },
+    'bracelet-liane': { name: 'Vine bracelet', flavor: 'A braided seaweed that never dries.' },
+    arrosoir: { name: 'Tiny watering can', flavor: 'For watering a garden under water. Someone believed in it.' },
+    epouvantail: { name: 'Fish scarecrow', flavor: 'It scares no one. The fish tell it about their day.' },
+    'graine-lumineuse': { name: 'Glowing seed', flavor: 'Plant it. Or don’t. Nobody knows what comes out.' },
+    'secateur-or': { name: 'Golden pruning shears', flavor: 'The deep gardener trims his kelp into topiaries. He lost these.' },
   },
   bottleMessages: [
     'If you’re reading this, sea mail still works.',
@@ -103,6 +126,22 @@ export const CATALOG_ENGLISH: CatalogEnglish = {
     bouton: 'Button',
     cerclee: 'Circled',
     baroque: 'Baroque',
+    chapelet: 'Chaplet',
+    graine: 'Seed',
+    etoilee: 'Star',
+    grappe: 'Cluster',
+    brin: 'Sprig',
+    'grande-grappe': 'Big cluster',
+    boule: 'Studded ball',
+    galette: 'Disc',
+    herissee: 'Spiky',
+    cloche: 'Bell',
+    ombrelle: 'Umbrella',
+    filaments: 'Trailing',
+    spirale: 'Spiral',
+    crosse: 'Crozier',
+    bourgeon: 'Bud',
+    eclose: 'In bloom',
   },
   overtones: {
     argente: 'silver',
@@ -206,6 +245,15 @@ export const CATALOG_ENGLISH: CatalogEnglish = {
         'If one day a pearl seems too dark to you, too heavy, and a little warm in your palm… don’t sell it. Keep it near the box. And wait for my next letter.',
       ],
     },
+    barque: {
+      title: 'The boat and the tide chart',
+      restoresLabel: 'The boat',
+      paragraphs: [
+        'I promised you another letter. Here it is, and it smells of tar.',
+        'Under the jetty, my boat is sleeping keel-up. Turn it over: it still floats, I caulked it last winter thinking of you. In the bench chest you will find my tide chart.',
+        'The first lagoon it shows is the Kelp Garden: a forest under the water, where the light falls green and gold. The oysters are the same as here, but their pearls… you will see. I went there looking for where the box in the drawer came from. I never found out. Maybe you will.',
+      ],
+    },
   },
   achievements: {
     'premiere-perle': { name: 'First pearl', description: 'Find your first pearl.' },
@@ -252,6 +300,9 @@ export const CATALOG_ENGLISH: CatalogEnglish = {
     'fait-main': { name: 'Handmade', description: 'Make your first jewel at the workbench.' },
     rivage: { name: 'The recipe of always', description: 'Make the “Shoreline” necklace.' },
     'cinq-etoiles': { name: 'Masterpiece', description: 'Create a 5-star jewel.', title: 'Master setter' },
+    'jardin-cinq': { name: 'Green fingers', description: 'Find 5 of the 7 Kelp Garden pearls.' },
+    'jardin-complet': { name: 'Not a leaf out of place', description: 'Find all 7 Kelp Garden pearls.', title: 'Deep-sea gardener' },
+    'album-herbier': { name: 'Pressed and kept', description: 'Complete the “Garden herbarium” album.', title: 'Seabed botanist' },
   },
   recipes: {
     'premiere-lueur': { name: '“First Glow” ring', flavor: 'The first one Rose ever set. Her hands were shaking a little.' },

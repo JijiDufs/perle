@@ -218,7 +218,8 @@ final class GameModel {
 
     /// On peut ouvrir l'huître posée : celles du tutoriel sont offertes, les autres coûtent une huître du stock.
     private var canOpen: Bool {
-        inTutorial || player.oystersAvailable(now: Clock.nowMs, tuning: tuning) > 0
+        guard voyage == nil else { return false }
+        return inTutorial || player.oystersAvailable(now: Clock.nowMs, tuning: tuning) > 0
     }
 
     func oystersAvailable(at date: Date) -> Int {
@@ -236,7 +237,7 @@ final class GameModel {
     var showingCalendar = false
 
     /// Moment calme : huître posée, fermée, hors du tutoriel (jamais pendant la révélation, la carte ni le calendrier).
-    private var isCalm: Bool { stage == .playing && phase == .closed && angle == 0 && !inTutorial && !showingCalendar }
+    private var isCalm: Bool { stage == .playing && phase == .closed && angle == 0 && !inTutorial && !showingCalendar && voyage == nil }
 
     /// Version plus récente sur l'App Store, lue au lancement ; « Plus tard » l'oublie jusqu'au lancement suivant.
     var availableUpdate: String?
@@ -445,6 +446,52 @@ final class GameModel {
         audio.reveal(.pearl, tier: 1)
         theftStartedAt = nil
         stage = .card(reveal)
+    }
+
+    // MARK: - Les lagons (docs/lagons.md)
+
+    /// Le lagon où l'on pêche.
+    var lagoon: PearlCore.Lagoon { catalog.lagoon(player.lagoon) }
+
+    /// Le passage d'un lagon à l'autre : une gerbe de bulles (la première fois, la traversée en barque).
+    struct Voyage: Equatable {
+        let to: String
+        let boat: Bool
+        let startedAt: Date
+        let ms: Double
+    }
+    private(set) var voyage: Voyage?
+
+    /// On change de lagon entre deux huîtres : huître posée et fermée, hors tutoriel, sans fenêtre ouverte.
+    var canTravel: Bool {
+        stage == .playing && phase == .closed && angle == 0 && thumb.distance == 0 && !inTutorial && voyage == nil && !hingeDriving
+    }
+
+    /// Part pêcher dans un autre lagon. Le décor et l'huître changent quand les bulles couvrent l'écran (à mi-chemin).
+    func travel(to id: String, reduceMotion: Bool) {
+        guard canTravel, id != player.lagoon, player.isLagoonOpen(id, catalog: catalog) else { return }
+        let boat = player.isFirstVisit(id) && !reduceMotion
+        let ms = boat ? economy.lagoons.firstVoyageMs : economy.lagoons.bubblesMs
+        // Comme un changement d'onglet : sur le Duo, il faudra refermer le téléphone avant d'ouvrir.
+        hinge.disarmIfOpen()
+        hingeArmed = hinge.armed
+        voyage = Voyage(to: id, boat: boat, startedAt: Date(), ms: ms)
+        audio.lid()
+        Analytics.send(.lagoon, ["lagoon": id, "boat": String(boat)])
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(Int(ms / 2)))
+            self?.arrive(at: id)
+            try? await Task.sleep(for: .milliseconds(Int(ms / 2)))
+            self?.voyage = nil
+        }
+    }
+
+    private func arrive(at id: String) {
+        guard player.travel(to: id, rng: rng, tuning: tuning, catalog: catalog) else { return }
+        current = player.oyster
+        shapeSeed = player.nextSerial
+        haptics.softPop()
+        save()
     }
 
     /// Toucher la carte (sur le Duo : refermer le téléphone) : huître suivante.

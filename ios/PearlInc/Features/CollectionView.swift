@@ -708,23 +708,27 @@ struct JewelThumb: View {
 /// rareté, marques rares, poisson voleur, garantie (avec ce qu'il reste au joueur).
 struct OddsList: View {
     @Environment(GameModel.self) private var game
+    /// Le lagon dont on montre les chances (par défaut, celui où l'on pêche) : mêmes cases partout, d'autres perles.
+    var lagoon: PearlCore.Lagoon?
 
     var body: some View {
         let catalog = game.catalog
+        let lagoon = lagoon ?? game.lagoon
         VStack(spacing: 10) {
-            ForEach(catalog.pearls) { pearl in
+            ForEach(catalog.pearls) { slot in
+                let pearl = catalog.pearl(catalog.pearlId(onSlot: slot.id, in: lagoon))
                 row(Text(verbatim: "\(pearl.name)  \(pearl.rarity)"), pearl.probability)
             }
             ForEach(1..<catalog.raritySymbols.count, id: \.self) { tier in
-                let chance = catalog.findChance(tier: tier)
+                let chance = catalog.findChance(tier: tier, lagoon: lagoon)
                 if chance > 0 { row(Text("Trouvaille \(catalog.raritySymbols[tier]), à la place de la perle"), chance) }
             }
             note(Text("Garantie : une perle dorée ou plus rare en \(game.tuning.pityThreshold + 1) huîtres au plus. Encore \(game.player.guaranteeIn(tuning: game.tuning))."))
             Divider().overlay(.white.opacity(0.2))
-            ForEach(catalog.markWeights, id: \.id) { mark in
+            ForEach(lagoon.marks ? catalog.markWeights : [], id: \.id) { mark in
                 row(Text("Marque « \(catalog.marks[mark.id]?.label ?? mark.id) », sur une perle"), catalog.markChance(mark.id, tuning: game.tuning))
             }
-            note(Text("Une marque rare augmente la valeur de la perle, pas sa rareté."))
+            if lagoon.marks { note(Text("Une marque rare augmente la valeur de la perle, pas sa rareté.")) }
             row(Text("Poisson voleur, sur une perle"), game.economy.fishThief.chance)
             note(Text("Il emporte la perle qu’on vient de trouver, quelle que soit sa rareté : touche-le pendant qu’il s’enfuit pour la récupérer (+ \(game.economy.fishThief.catchBonusDust) ✦)."))
         }

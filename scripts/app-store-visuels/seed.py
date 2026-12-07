@@ -87,9 +87,9 @@ state = {
     'login': {'lastClaimDay': day, 'calendarIndex': 5, 'streak': 5, 'bestStreak': 12, 'jokerUsedDay': None},
     'reputation': 0, 'rewardedLevel': 1, 'ecrins': 0,
 }
-# Niveau 14, écrins, bijoux, succès et titre « Chasseur de géantes » par le vrai moteur (vitrine/).
+# Niveau 14 (SEED_LEVEL=15 : le Jardin d’algues ouvert), écrins, bijoux, succès et titre « Chasseur de géantes » par le vrai moteur (vitrine/).
 data = subprocess.run(['swift', 'run', '-c', 'release', '--package-path', os.path.join(os.path.dirname(__file__), 'vitrine'), 'vitrine',
-                       '14', ecrins, ecrin or '-', '82', variant or '-', 'perle-geante'],
+                       os.environ.get('SEED_LEVEL', '14'), ecrins, ecrin or '-', '82', variant or '-', 'perle-geante'],
                       input=json.dumps(state, ensure_ascii=False).encode(), capture_output=True, check=True).stdout
 hexdata = data.hex()
 # SEED_MAC=1 : l'app lancée directement sur le Mac (« Mon Mac, conçu pour iPhone », voir scripts/mac-run.sh), sans simulateur.
