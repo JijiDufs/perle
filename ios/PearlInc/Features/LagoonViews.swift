@@ -293,3 +293,8 @@ private struct SplitMix {
         return Double((z ^ (z >> 31)) >> 11) / Double(1 << 53)
     }
 }
+
+extension PearlCore.Lagoon {
+    /// Le voleur du lagon est la pieuvre (le Jardin d'algues) : ses textes au féminin.
+    var octopus: Bool { thief == "octopus" }
+}

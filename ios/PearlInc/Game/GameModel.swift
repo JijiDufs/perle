@@ -1267,7 +1267,8 @@ final class GameModel {
             self.haptics.pop()
             self.audio.fish()
             UIAccessibility.post(notification: .announcement,
-                                 argument: String(localized: "Un poisson emporte ta perle ! Action : l’attraper."))
+                                 argument: self.lagoon.octopus ? String(localized: "Une pieuvre emporte ta perle ! Action : l’attraper.")
+                                                          : String(localized: "Un poisson emporte ta perle ! Action : l’attraper."))
             try? await Task.sleep(for: .milliseconds(Int(fish.fleeMs)))
             guard case .theft = self.stage else { return }
             _ = self.player.resolveTheft(caught: false)

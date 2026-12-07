@@ -74,7 +74,7 @@ struct FishingView: View {
             .accessibilityLabel("Huître fermée")
             .accessibilityHint("Glisse le doigt vers le haut pour l'ouvrir doucement.")
             .accessibilityAction(named: "Ouvrir l'huître") { game.openForAccessibility() }
-            .accessibilityAction(named: "Attraper le poisson") { game.catchFish() }
+            .accessibilityAction(named: game.lagoon.octopus ? "Attraper la pieuvre" : "Attraper le poisson") { game.catchFish() }
 
             // Premières minutes : la main fantôme montre le geste sur la toute première huître.
             if showsGhostHand {
@@ -143,7 +143,8 @@ struct FishingView: View {
 
             if case .theft = game.stage {
                 VStack {
-                    CoachBubble(text: String(localized: "Un poisson ! Touche-le vite pour récupérer ta perle"))
+                    CoachBubble(text: game.lagoon.octopus ? String(localized: "Une pieuvre ! Touche-la vite pour récupérer ta perle")
+                                                         : String(localized: "Un poisson ! Touche-le vite pour récupérer ta perle"))
                         .padding(.horizontal, 24)
                         .padding(.top, 70)
                     Spacer()
@@ -343,7 +344,7 @@ struct FishingView: View {
         guard let elapsed = game.theftElapsedMs(at: date) else { return nil }
         let fish = game.fishThief
         return ThiefFishArt(elapsedMs: elapsed, arriveMs: fish.arriveMs, fleeMs: fish.fleeMs, target: layout.pearlCenter, L: layout.L,
-                            size: size, fromLeft: game.shapeSeed % 2 == 0, time: date.timeIntervalSinceReferenceDate)
+                            size: size, fromLeft: game.shapeSeed % 2 == 0, time: date.timeIntervalSinceReferenceDate, thief: game.lagoon.thief)
     }
 
     /// Le doigt touche-t-il le poisson ? (Le Core décide s'il est encore temps.)

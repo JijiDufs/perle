@@ -12,11 +12,11 @@ Entrée la plus récente en haut. Format : date · qui · avec quel outil.
 - **Chaque lagon garde son huître posée** (invariant 5) ; la garantie compte les huîtres **ouvertes** partout (`openedSinceGolden`) : une huître qui attendait sans perle dorée est retirée à l'arrivée si la garantie est due.
 - **La lettre de Rose « La barque et la carte des marées »** (niveau 15, FR / EN) restaure la barque et propose « Prendre la barque : le Jardin d'algues » : **la première traversée** se fait en barque (3,6 s, une seule fois par lagon), les suivantes en bulles. Parties d'avant déjà au-dessus du niveau 15 : le Jardin est là d'emblée, la lettre attend dans la Maison, sans fenêtre.
 - **Collection par série** (sélecteur « La Crique / Le Jardin d'algues » dès qu'un 2e lagon est ouvert), albums de trouvailles du lagon, probabilités par lagon dans Réglages → Probabilités, « Ma progression » compte toutes les séries.
-- Joué sur le Mac (`mac-run.sh`) : feuille, bulles Crique ↔ Jardin, lettre puis traversée en barque, collection par série, en **français et en anglais**, et en **Duo simulé** (bouton du lagon à droite du pli). Captures dans `docs/lagons/`. `npm test`, `npm run build`, `swift test` (simulation comprise) : passent.
+- **La pieuvre voleuse du Jardin** (accord de Jules) : même règle que le poisson (3 % des perles, même fuite, même bonus), photo générée par Higgsfield (GPT Image 2.6, 1,25 crédit, fond transparent, le poisson donné en modèle de style) dans `ios/PearlInc/Art/thief-octopus.png`. Chaque lagon nomme son voleur (`thief` dans `lagoons.ts`) ; textes au féminin en FR, en anglais, VoiceOver et probabilités. La mission « Rattraper le poisson voleur » compte aussi la pieuvre (son texte ne change pas).
+- Joué sur le Mac (`mac-run.sh`) : feuille, bulles Crique ↔ Jardin, lettre puis traversée en barque, collection par série, en **français et en anglais**, et en **Duo simulé** (bouton du lagon à droite du pli). Vol de la pieuvre joué avec `-AlwaysFishThief`. Captures dans `docs/lagons/`. `npm test`, `npm run build`, `swift test` (simulation comprise) : passent.
 
 **Reste à faire**
 - **Décision à valider par Jules** (proposée dans `AGENTS.md` §6) : on change de lagon depuis la Pêche, en bulles ; la barque seulement la première fois.
-- **Voleur du Jardin** : c'est toujours le poisson. Une pieuvre en photo coûterait ≈ 2 crédits Higgsfield : à demander à Jules.
 - Pas encore essayé sur un iPhone ni sur un vrai Duo. Noms des perles, de l'album et textes à relire avec Mathys (FR et EN).
 
 **Fragile**

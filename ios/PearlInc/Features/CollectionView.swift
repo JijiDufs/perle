@@ -753,8 +753,12 @@ struct OddsList: View {
                 row(Text("Marque « \(catalog.marks[mark.id]?.label ?? mark.id) », sur une perle"), catalog.markChance(mark.id, tuning: game.tuning))
             }
             if lagoon.marks { note(Text("Une marque rare augmente la valeur de la perle, pas sa rareté.")) }
-            row(Text("Poisson voleur, sur une perle"), game.economy.fishThief.chance)
+            row(lagoon.octopus ? Text("Pieuvre voleuse, sur une perle") : Text("Poisson voleur, sur une perle"), game.economy.fishThief.chance)
+            if lagoon.octopus {
+                note(Text("Elle emporte la perle qu’on vient de trouver, quelle que soit sa rareté : touche-la pendant qu’elle s’enfuit pour la récupérer (+ \(game.economy.fishThief.catchBonusDust) ✦)."))
+            } else {
             note(Text("Il emporte la perle qu’on vient de trouver, quelle que soit sa rareté : touche-le pendant qu’il s’enfuit pour la récupérer (+ \(game.economy.fishThief.catchBonusDust) ✦)."))
+            }
         }
     }
 

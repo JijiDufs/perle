@@ -28,6 +28,8 @@ export interface Lagoon {
   /** Marques rares (jumelle, étoilée…) possibles sur ses perles. Pas sur les formes du Jardin : elles sont dessinées
    * pour des perles rondes (docs/lagons.md §12.1), à revoir avec une marque propre au lagon. */
   marks: boolean;
+  /** Le voleur du lagon (même règle partout, `APP_FISH_THIEF`) : sa photo `thief-<voleur>.png` et ses textes. */
+  thief: 'fish' | 'octopus';
 }
 
 /** Les cases de la table, dans l'ordre (la Crique). */
@@ -36,11 +38,11 @@ export const LAGOON_SLOTS: readonly PearlId[] = ['white', 'rose', 'baroque', 'bl
 export const LAGOONS: readonly Lagoon[] = [
   {
     id: 'crique', name: 'La Crique', description: 'Le lagon turquoise sous la Maison de Rose.',
-    pearls: LAGOON_SLOTS, albums: ['port', 'clins', 'tresors'], level: 1, marks: true,
+    pearls: LAGOON_SLOTS, albums: ['port', 'clins', 'tresors'], level: 1, marks: true, thief: 'fish',
   },
   {
     id: 'jardin', name: 'Le Jardin d’algues', description: 'Une forêt de kelp où la lumière tombe en vert et or.',
-    pearls: ['bubble', 'pollen', 'seagrape', 'urchin', 'jelly', 'fern', 'bloom'], albums: ['herbier', 'clins', 'tresors'], level: 15, marks: false,
+    pearls: ['bubble', 'pollen', 'seagrape', 'urchin', 'jelly', 'fern', 'bloom'], albums: ['herbier', 'clins', 'tresors'], level: 15, marks: false, thief: 'octopus',
   },
 ];
 

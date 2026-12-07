@@ -7732,6 +7732,119 @@
           }
         }
       }
+    },
+    "Une pieuvre ! Touche-la vite pour récupérer ta perle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An octopus! Tap it quickly to get your pearl back"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pieuvre ! Touche-la vite pour récupérer ta perle"
+          }
+        }
+      }
+    },
+    "Une pieuvre a filé avec ta %@ !" : {
+      "comment" : "La pieuvre voleuse a emporté la perle",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An octopus made off with your %@!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pieuvre a filé avec ta %@ !"
+          }
+        }
+      }
+    },
+    "Attraper la pieuvre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catch the octopus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attraper la pieuvre"
+          }
+        }
+      }
+    },
+    "Pieuvre voleuse, sur une perle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thief octopus, on a pearl"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pieuvre voleuse, sur une perle"
+          }
+        }
+      }
+    },
+    "Une pieuvre emporte ta perle ! Action : l’attraper." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An octopus is taking your pearl! Action: catch it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pieuvre emporte ta perle ! Action : l’attraper."
+          }
+        }
+      }
+    },
+    "Elle emporte la perle qu’on vient de trouver, quelle que soit sa rareté : touche-la pendant qu’elle s’enfuit pour la récupérer (+ %lld ✦)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The octopus snatches the pearl you just found, whatever its rarity: tap it as it flees to get it back (+ %lld ✦)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle emporte la perle qu’on vient de trouver, quelle que soit sa rareté : touche-la pendant qu’elle s’enfuit pour la récupérer (+ %lld ✦)."
+          }
+        }
+      }
+    },
+    "Ça arrive aux meilleurs pêcheurs. La prochaine fois, touche-la pendant qu’elle s’enfuit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It happens to the best of us. Next time, tap it while it gets away."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça arrive aux meilleurs pêcheurs. La prochaine fois, touche-la pendant qu’elle s’enfuit."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

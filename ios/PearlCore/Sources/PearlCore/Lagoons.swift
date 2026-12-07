@@ -16,6 +16,8 @@ public struct Lagoon: Codable, Sendable, Identifiable, Equatable {
     public let level: Int
     /// Marques rares possibles sur ses perles.
     public let marks: Bool
+    /// Le voleur du lagon (même règle partout) : « fish » ou « octopus », sa photo `thief-<voleur>.png` et ses textes.
+    public let thief: String
 }
 
 /// Le voyage d'un lagon à l'autre (`APP_LAGOONS`, src/core/appEconomy.ts).

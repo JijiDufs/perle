@@ -15,6 +15,8 @@ struct ThiefFishArt {
     /// Il arrive par la gauche (et s'enfuit à droite), ou l'inverse.
     var fromLeft: Bool
     var time: Double
+    /// Le voleur du lagon (`Lagoon.thief`) : sa photo est `thief-<voleur>.png`.
+    var thief = "fish"
 
     /// Longueur du poisson.
     var length: Double { L * 0.46 }
@@ -77,23 +79,23 @@ struct ThiefFishArt {
         }
 
         let flap = sin(time * (carrying ? 22 : 14)) * (carrying ? 0.4 : 0.25)
-        Self.drawFish(&c, at: here, length: length, heading: heading, flap: flap, time: time,
+        Self.drawFish(&c, at: here, length: length, heading: heading, flap: flap, time: time, thief: thief,
                       carrying: carrying ? pearl : nil, pearlRadius: pearlRadius, glow: glow)
     }
 
-    /// La photo du poisson et son rapport hauteur / largeur (`thief-fish.png`, à côté de ce fichier).
-    nonisolated(unsafe) private static var photoCache: (Image, Double)??  // lu et écrit seulement en dessinant (fil principal)
-    private static var photo: (Image, Double)? {
-        if photoCache == nil {
-            photoCache = .some(Bundle.main.url(forResource: "thief-fish", withExtension: "png")
+    /// La photo du voleur et son rapport hauteur / largeur (`thief-<voleur>.png`, à côté de ce fichier).
+    nonisolated(unsafe) private static var photoCache: [String: (Image, Double)?] = [:]  // lu et écrit seulement en dessinant (fil principal)
+    private static func photo(_ thief: String) -> (Image, Double)? {
+        if photoCache[thief] == nil {
+            photoCache[thief] = .some(Bundle.main.url(forResource: "thief-\(thief)", withExtension: "png")
                 .flatMap { UIImage(contentsOfFile: $0.path) }.map { (Image(uiImage: $0), $0.size.height / $0.size.width) })
         }
-        return photoCache ?? nil
+        return photoCache[thief] ?? nil
     }
 
     /// Le poisson lui-même (la photo, ou rien si elle manque), tête vers `heading`.
     /// `carrying` : la perle qu'il tient dans la bouche.
-    static func drawFish(_ c: inout GraphicsContext, at center: CGPoint, length: Double, heading: Double, flap: Double, time: Double,
+    static func drawFish(_ c: inout GraphicsContext, at center: CGPoint, length: Double, heading: Double, flap: Double, time: Double, thief: String = "fish",
                          carrying pearl: PearlLook? = nil, pearlRadius: Double = 0, glow: String? = nil) {
         var g = c
         g.translateBy(x: center.x, y: center.y)
@@ -108,7 +110,7 @@ struct ThiefFishArt {
 
         // Le poisson en photo (essai assets : Kling 3.0, détouré par la luminosité), le nez vers +x, la bouche au bord droit ;
         // il tangue un peu au rythme de la queue.
-        if let (photo, aspect) = Self.photo {
+        if let (photo, aspect) = Self.photo(thief) {
             var fish = g
             fish.rotate(by: .radians(flap * 0.12))
             fish.draw(photo, in: CGRect(x: -0.5, y: -aspect / 2, width: 1, height: aspect))

@@ -591,7 +591,8 @@
         "tresors"
       ],
       "level": 1,
-      "marks": true
+      "marks": true,
+      "thief": "fish"
     },
     {
       "id": "jardin",
@@ -612,7 +613,8 @@
         "tresors"
       ],
       "level": 15,
-      "marks": false
+      "marks": false,
+      "thief": "octopus"
     }
   ],
   "findProbability": 0.05,
